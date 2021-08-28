@@ -6,6 +6,10 @@ public class MagicScriptCompileException extends RuntimeException{
 		super(cause);
 	}
 
+	public MagicScriptCompileException(String message, Throwable cause) {
+		super(message, cause);
+	}
+
 	public MagicScriptCompileException(String message) {
 		super(message);
 	}

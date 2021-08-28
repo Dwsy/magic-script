@@ -1,6 +1,7 @@
 package org.ssssssss.script.parsing.ast.linq;
 
 import org.ssssssss.script.MagicScriptContext;
+import org.ssssssss.script.MagicScriptError;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.ast.Expression;
@@ -42,6 +43,14 @@ public class LinqSelect extends Expression {
 		this.orders = orders;
 		this.limit = limit;
 		this.offset = offset;
+		if(from.getVarIndex() == null){
+			MagicScriptError.error("LINQ中，别名是必须的", from.getSpan());
+		}
+		joins.forEach(join -> {
+			if(join.getTarget().getVarIndex() == null){
+				MagicScriptError.error("LINQ中，别名是必须的", join.getTarget().getSpan());
+			}
+		});
 	}
 
 	@Override

@@ -105,24 +105,24 @@ public class MagicScript extends CompiledScript {
 		if (runtime != null) {
 			return runtime;
 		}
-		MagicScriptCompiler compiler = new MagicScriptCompiler(this.varIndices, this.spans, this.debug);
-		// 如果只是一个表达式
-		if (nodes.size() == 1 && nodes.get(0) instanceof Expression) {
-			Node node = nodes.get(0);
-			compiler.loadVars();
-			compiler.compile(new Return(node.getSpan(), node));
-		} else {
-			// 根据是否有 import "xxx.xx.xx.*" 来分组
-			Map<Boolean, List<Node>> nodeMap = nodes.stream().collect(Collectors.partitioningBy(it -> it instanceof Import && ((Import) it).isImportPackage()));
-			// 编译需要的方法
-			nodes.forEach(node -> node.visitMethod(compiler));
-			compiler.compile(nodeMap.get(Boolean.TRUE));    // 先编译 import "xxx.xxx.x.*"
-			// 加载变量信息
-			compiler.loadVars();
-			// 编译其它语句
-			compiler.compile(nodeMap.get(Boolean.FALSE));
-		}
 		try {
+			MagicScriptCompiler compiler = new MagicScriptCompiler(this.varIndices, this.spans, this.debug);
+			// 如果只是一个表达式
+			if (nodes.size() == 1 && nodes.get(0) instanceof Expression) {
+				Node node = nodes.get(0);
+				compiler.loadVars();
+				compiler.compile(new Return(node.getSpan(), node));
+			} else {
+				// 根据是否有 import "xxx.xx.xx.*" 来分组
+				Map<Boolean, List<Node>> nodeMap = nodes.stream().collect(Collectors.partitioningBy(it -> it instanceof Import && ((Import) it).isImportPackage()));
+				// 编译需要的方法
+				nodes.forEach(node -> node.visitMethod(compiler));
+				compiler.compile(nodeMap.get(Boolean.TRUE));    // 先编译 import "xxx.xxx.x.*"
+				// 加载变量信息
+				compiler.loadVars();
+				// 编译其它语句
+				compiler.compile(nodeMap.get(Boolean.FALSE));
+			}
 			Class<MagicScriptRuntime> clazz = classLoader.load(compiler.getClassName(), compiler.bytecode());
 			Constructor<MagicScriptRuntime> constructor = clazz.getConstructor();
 			this.runtime = constructor.newInstance();    // 创建运行时实例
@@ -131,6 +131,8 @@ public class MagicScript extends CompiledScript {
 			// 设置所有Span
 			runtime.setSpans(this.spans);
 			return runtime;
+		} catch (MagicScriptException mse){
+			throw new MagicScriptCompileException(mse.getSimpleMessage(), mse);
 		} catch (Exception e) {
 			throw new MagicScriptCompileException(e);
 		}
