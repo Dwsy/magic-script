@@ -46,11 +46,6 @@ public class LinqSelect extends Expression {
 		if(from.getVarIndex() == null){
 			MagicScriptError.error("LINQ中，别名是必须的", from.getSpan());
 		}
-		joins.forEach(join -> {
-			if(join.getTarget().getVarIndex() == null){
-				MagicScriptError.error("LINQ中，别名是必须的", join.getTarget().getSpan());
-			}
-		});
 	}
 
 	@Override
