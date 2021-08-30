@@ -89,17 +89,7 @@ public class MagicScriptDebugContext extends MagicScriptContext {
 			}
 			varList.add(variable);
 		}
-		varList.sort((o1, o2) -> {
-			Object k1 = o1.get("name");
-			Object k2 = o2.get("name");
-			if (k1 == null) {
-				return -1;
-			}
-			if (k2 == null) {
-				return 1;
-			}
-			return k1.toString().compareTo(k2.toString());
-		});
+		Collections.reverse(varList);
 		Map<String, Object> info = new HashMap<>();
 		info.put("variables", varList);
 		info.put("range", line);
