@@ -62,4 +62,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_visit_inner_class() {
 		Assert.assertEquals(Constants.Test.OK, execute("issues/bug_visit_inner_class.ms"));
 	}
+
+	@Test
+	public void bug_dynamic_method() {
+		Assert.assertEquals("abc", execute("issues/bug_dynamic_method.ms"));
+	}
 }

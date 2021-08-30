@@ -3,10 +3,12 @@ package org.ssssssss.script.runtime.handle;
 import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.exception.MagicScriptRuntimeException;
 import org.ssssssss.script.functions.ClassExtension;
+import org.ssssssss.script.functions.DynamicMethod;
 import org.ssssssss.script.parsing.ast.statement.AsyncCall;
 import org.ssssssss.script.parsing.ast.statement.ClassConverter;
 import org.ssssssss.script.reflection.JavaInvoker;
 import org.ssssssss.script.reflection.JavaReflection;
+import org.ssssssss.script.reflection.MethodInvoker;
 import org.ssssssss.script.runtime.SpreadValue;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 import org.ssssssss.script.runtime.function.MagicScriptLanguageFunction;
@@ -92,13 +94,21 @@ public class FunctionCallHandle {
 				context.restore();
 			}
 			return value;
-		} else if (target instanceof Function){
-			return ((Function)target).apply(args);
+		} else if (target instanceof Function) {
+			return ((Function) target).apply(args);
 		} else {
 			method = JavaReflection.getMethod(target, name, args);
 		}
 		if (method != null) {
 			return method.invoke0(target, context, args);
+		}
+		if (target instanceof DynamicMethod) {
+			MethodInvoker invoker = new MethodInvoker(DynamicMethod.class.getDeclaredMethod("execute", String.class, List.class));
+			Object[] newArgumentValues = new Object[]{name, Arrays.asList(args)};
+			return invoker.invoke0(target, context, newArgumentValues);
+		}
+		if (target == null) {
+			throw new NullPointerException("对象为空");
 		}
 		throw new NoSuchMethodException(String.format("在'%s'中找不到方法%s(%s)", target, name, String.join(",", JavaReflection.getStringTypes(args))));
 	}
@@ -158,8 +168,8 @@ public class FunctionCallHandle {
 			List<?> list = (List<?>) target;
 			if (inLinq) {
 				return list.stream().map(it -> member_access(it, name, optional)).collect(Collectors.toList());
-			}else if(list.size() > 0){
-				return member_access(list.get(0), name, optional,false);
+			} else if (list.size() > 0) {
+				return member_access(list.get(0), name, optional, false);
 			}
 			return null;
 		}
@@ -182,7 +192,7 @@ public class FunctionCallHandle {
 		if (!hasSpread) {
 			ArrayList<Object> list = new ArrayList<>();
 			// 使用反射是因为不需要对数组进行clone操作，为了避免clone，故采用反射绕过。
-			if(args != null && args.length > 0){
+			if (args != null && args.length > 0) {
 				JavaReflection.setFieldValue(list, ARRAYLIST_FIELD_ELEMENT_DATA, args);
 				JavaReflection.setFieldValue(list, ARRAYLIST_FIELD_SIZE, args.length);
 			}
