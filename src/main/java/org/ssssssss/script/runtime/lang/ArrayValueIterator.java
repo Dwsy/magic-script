@@ -23,6 +23,6 @@ public class ArrayValueIterator implements Iterator<Object> {
 
 	@Override
 	public Object next() {
-		return Array.get(target, index);
+		return Array.get(target, index++);
 	}
 }
