@@ -26,7 +26,9 @@ public class Return extends Node {
 
 	@Override
 	public void visitMethod(MagicScriptCompiler compiler) {
-		returnValue.visitMethod(compiler);
+		if(returnValue != null){
+			returnValue.visitMethod(compiler);
+		}
 	}
 
 	@Override

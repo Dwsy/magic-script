@@ -44,6 +44,11 @@ public class IssuesTests extends BaseTest {
 	}
 
 	@Test
+	public void i47vni() {
+		Assert.assertNull(execute("issues/I47VNI.ms"));
+	}
+
+	@Test
 	public void i398nd() {
 		Assert.assertEquals(true, execute("issues/I398ND.ms"));
 	}
