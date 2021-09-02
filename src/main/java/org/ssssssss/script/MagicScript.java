@@ -89,11 +89,14 @@ public class MagicScript extends CompiledScript {
 
 	Object execute(MagicScriptContext magicScriptContext) {
 		try {
+			MagicScriptContext.set(magicScriptContext);
 			return compile().execute(magicScriptContext);
 		} catch (MagicExitException e) {
 			return e.getExitValue();
 		} catch (Throwable t) {
 			MagicScriptError.transfer(runtime, t);
+		} finally {
+			MagicScriptContext.remove();
 		}
 		return null;
 	}
