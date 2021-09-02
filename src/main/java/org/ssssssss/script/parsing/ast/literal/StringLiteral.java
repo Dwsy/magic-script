@@ -28,8 +28,12 @@ public class StringLiteral extends Literal {
 		super(token.getSpan());
 		this.token = token;
 		this.expressionList = expressionList;
-		if (!isTemplateString()) {
-			setValue(transferString(getSpan().getText()));
+	}
+
+	@Override
+	public void visitMethod(MagicScriptCompiler compiler) {
+		if(expressionList != null){
+			expressionList.forEach(expr -> expr.visitMethod(compiler));
 		}
 	}
 
@@ -87,7 +91,7 @@ public class StringLiteral extends Literal {
 		if (token.getTokenStream() != null) {
 			MagicScriptError.error("此处不支持模板字符串", getSpan());
 		}
-		return getSpan().getText();
+		return transferString(getSpan().getText());
 	}
 
 }
