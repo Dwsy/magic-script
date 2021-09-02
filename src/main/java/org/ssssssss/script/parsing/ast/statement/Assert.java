@@ -26,6 +26,7 @@ public class Assert extends Node {
 
 	@Override
 	public void visitMethod(MagicScriptCompiler compiler) {
+		condition.visitMethod(compiler);
 		expressions.forEach(it -> it.visitMethod(compiler));
 	}
 

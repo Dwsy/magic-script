@@ -21,6 +21,11 @@ public class ListLiteral extends Literal {
 	}
 
 	@Override
+	public void visitMethod(MagicScriptCompiler compiler) {
+		values.forEach(expr -> expr.visitMethod(compiler));
+	}
+
+	@Override
 	public void compile(MagicScriptCompiler compiler) {
 		int size = values.size();
 		if (size == 0) {
