@@ -72,4 +72,8 @@ public class IssuesTests extends BaseTest {
 	public void bug_compile1() {
 		Assert.assertEquals("a,b\r\n1,2\r\n3,4", execute("issues/bug_compile.ms"));
 	}
+	@Test
+	public void bug_finally() {
+		Assert.assertEquals(2, execute("issues/bug_finally.ms"));
+	}
 }
