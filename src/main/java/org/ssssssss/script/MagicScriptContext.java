@@ -120,9 +120,6 @@ public class MagicScriptContext {
 	public Object[] createVariables(MagicScriptRuntime runtime, int size) {
 		this.runtime = runtime;
 		Object[] variables = new Object[size];
-		for (int i = 0; i < size; i++) {
-			variables[i] = NULL_VALUE;
-		}
 		setVars(variables);
 		return variables;
 	}
