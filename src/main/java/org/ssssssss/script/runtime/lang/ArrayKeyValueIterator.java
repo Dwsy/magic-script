@@ -7,6 +7,6 @@ public class ArrayKeyValueIterator extends ArrayValueIterator implements KeyIter
 	}
 
 	public Object getKey(){
-		return index;
+		return index - 1;
 	}
 }
