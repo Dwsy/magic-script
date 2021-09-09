@@ -181,7 +181,13 @@ public class FunctionCallHandle {
 	}
 
 	public static Object member_access(Map map, String name, boolean optional) {
-		return map == null && optional ? null : map.get(name);
+		if(map == null){
+			if(optional){
+				return null;
+			}
+			throw new NullPointerException("target is null");
+		}
+		return  map.get(name);
 	}
 
 	public static Object invoke_new_instance(Object target, Object[] args) throws Throwable {
