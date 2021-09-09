@@ -35,6 +35,8 @@ public class FunctionCallHandle {
 
 	private static final MethodHandle INVOKE_METHOD;
 
+	private static final MethodHandle INVOKE_FUNCTION;
+
 	private static final Field ARRAYLIST_FIELD_ELEMENT_DATA = JavaReflection.getField(ArrayList.class, "elementData");
 
 	private static final Field ARRAYLIST_FIELD_SIZE = JavaReflection.getField(ArrayList.class, "size");
@@ -46,6 +48,7 @@ public class FunctionCallHandle {
 			MethodHandles.Lookup lookup = MethodHandles.lookup();
 			FALLBACK = lookup.findStatic(FunctionCallHandle.class, "fallback", methodType(Object.class, MethodCallSite.class, Object[].class));
 			INVOKE_METHOD = lookup.findStatic(FunctionCallHandle.class, "invoke_method", methodType(Object.class, Object.class, MagicScriptContext.class, String.class, boolean.class, boolean.class, Object[].class));
+			INVOKE_FUNCTION = lookup.findStatic(FunctionCallHandle.class, "invoke_function", methodType(Object.class, Object.class, MagicScriptContext.class, String.class, boolean.class, Object[].class));
 		} catch (NoSuchMethodException | IllegalAccessException e) {
 			throw new Error("FunctionCallHandle初始化失败", e);
 		}
@@ -55,6 +58,12 @@ public class FunctionCallHandle {
 		MethodCallSite callSite = new MethodCallSite(caller, name, type, FunctionCallHandle.class);
 		if ("invoke_method".equals(name)) {
 			MethodHandle fallback = INVOKE_METHOD
+					.asVarargsCollector(Object[].class)
+					.asType(type);
+			callSite.setTarget(fallback);
+			callSite.fallback = fallback;
+		} else if ("invoke_function".equals(name)) {
+			MethodHandle fallback = INVOKE_FUNCTION
 					.asVarargsCollector(Object[].class)
 					.asType(type);
 			callSite.setTarget(fallback);
@@ -78,6 +87,28 @@ public class FunctionCallHandle {
 		return null;
 	}
 
+	public static Object invoke_function(Object target, MagicScriptContext context, String name, boolean hasSpread, Object[] args) throws Throwable {
+		JavaInvoker<Method> method = null;
+		if (hasSpread) {
+			args = do_spread(args);
+		}
+		if (target == null) {
+			method = JavaReflection.getFunction(name, args);
+		} else if (target instanceof MagicScriptLambdaFunction) {
+			Object value = ((MagicScriptLambdaFunction) target).apply(context, args);
+			if (!(target instanceof MagicScriptLanguageFunction)) {
+				context.restore();
+			}
+			return value;
+		} else if (target instanceof Function) {
+			return ((Function) target).apply(args);
+		}
+		if (method != null) {
+			return method.invoke0(target, context, args);
+		}
+		throw new NoSuchMethodException(String.format("找不到函数%s(%s)", name, String.join(",", JavaReflection.getStringTypes(args))));
+	}
+
 	public static Object invoke_method(Object target, MagicScriptContext context, String name, boolean hasSpread, boolean optional, Object[] args) throws Throwable {
 		if (target == null && optional) {
 			return null;
@@ -87,7 +118,7 @@ public class FunctionCallHandle {
 			args = do_spread(args);
 		}
 		if (target == null) {
-			method = JavaReflection.getFunction(name, args);
+			throw new NullPointerException("对象为空");
 		} else if (target instanceof MagicScriptLambdaFunction) {
 			Object value = ((MagicScriptLambdaFunction) target).apply(context, args);
 			if (!(target instanceof MagicScriptLanguageFunction)) {
@@ -106,9 +137,6 @@ public class FunctionCallHandle {
 			MethodInvoker invoker = new MethodInvoker(DynamicMethod.class.getDeclaredMethod("execute", String.class, List.class));
 			Object[] newArgumentValues = new Object[]{name, Arrays.asList(args)};
 			return invoker.invoke0(target, context, newArgumentValues);
-		}
-		if (target == null) {
-			throw new NullPointerException("对象为空");
 		}
 		throw new NoSuchMethodException(String.format("在'%s'中找不到方法%s(%s)", target, name, String.join(",", JavaReflection.getStringTypes(args))));
 	}

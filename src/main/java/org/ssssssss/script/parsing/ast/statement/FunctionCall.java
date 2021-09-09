@@ -44,9 +44,7 @@ public class FunctionCall extends Expression {
 				.load1()    // 参数 MagicScriptContext
 				.ldc(getFunction().getSpan().getText())    // 函数名
 				.insn(arguments.stream().anyMatch(it -> it instanceof Spread) ? ICONST_1 : ICONST_0)
-				.asBoolean()    // 是否有扩展参数(...xxx)
-				.insn(ICONST_0)    // 不可以可空调用 ?.
-				.asBoolean();
+				.asBoolean();    // 是否有扩展参数(...xxx)
 		for (Expression argument : arguments) {
 			if (inLinq && argument instanceof MemberAccess) {
 				((MemberAccess) argument).compileLinq(compiler);
@@ -54,6 +52,6 @@ public class FunctionCall extends Expression {
 				argument.compile(compiler);
 			}
 		}
-		compiler.call("invoke_method", arguments.size() + 5);    // 调用函数
+		compiler.call("invoke_function", arguments.size() + 4);    // 调用函数
 	}
 }

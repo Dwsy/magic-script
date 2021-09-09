@@ -2,10 +2,10 @@ package org.ssssssss.script.runtime.linq;
 
 import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.functions.MapExtension;
-import org.ssssssss.script.functions.NumberExtension;
 import org.ssssssss.script.functions.ObjectConvertExtension;
 import org.ssssssss.script.functions.StreamExtension;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
+import org.ssssssss.script.runtime.function.MagicScriptLanguageFunction;
 import org.ssssssss.script.runtime.handle.OperatorHandle;
 
 import java.util.*;
@@ -121,10 +121,10 @@ public class LinQBuilder {
 		// 处理 select
 		List<SelectValue> result = processSelect(records);
 		Stream<Map<String, Object>> stream = result.stream().sorted().map(SelectValue::getValue);
-		if(offset > 0){
+		if (offset > 0) {
 			stream = stream.skip(offset);
 		}
-		if(limit > 0){
+		if (limit > 0) {
 			stream = stream.limit(limit);
 		}
 		return stream.collect(Collectors.toList());
@@ -155,15 +155,14 @@ public class LinQBuilder {
 						processRow(record.getJoinValue(), row, field);
 					}
 				} else {
-					Object item = function.apply(context, EMPTY_PARAMETER);
-					processRow(item, row, field);
+					processRow(apply(function, context, EMPTY_PARAMETER), row, field);
 				}
 
 			}
 			List<OrderValue> orderValues = new ArrayList<>();
 			if (!orders.isEmpty()) {
 				for (LinQOrder order : orders) {
-					orderValues.add(new OrderValue(order.getFunction().apply(context, EMPTY_PARAMETER), order.getOrder()));
+					orderValues.add(new OrderValue(apply(order.getFunction(), context, EMPTY_PARAMETER), order.getOrder()));
 				}
 			}
 			result.add(new SelectValue(row, orderValues));
@@ -179,7 +178,7 @@ public class LinQBuilder {
 				if (record.getJoinIndex() != -1) {
 					context.setVarValue(record.getJoinIndex(), record.getJoinValue());
 				}
-				List<Object> keys = groups.stream().map(field -> field.apply(context, EMPTY_PARAMETER)).collect(Collectors.toList());
+				List<Object> keys = groups.stream().map(field -> apply(field,context, EMPTY_PARAMETER)).collect(Collectors.toList());
 				List<Record> groupRecords = group.computeIfAbsent(keys, k -> new ArrayList<>());
 				groupRecords.add(record);
 			}
@@ -199,7 +198,7 @@ public class LinQBuilder {
 				boolean valid = having == null;
 				if (!valid) {
 					context.setVarValue(fromAliasIndex, record.getValue());
-					valid = OperatorHandle.isTrue(having.apply(context, EMPTY_PARAMETER));
+					valid = OperatorHandle.isTrue(apply(having,context, EMPTY_PARAMETER));
 				}
 				if (valid) {
 					record.setValue(values);
@@ -220,7 +219,7 @@ public class LinQBuilder {
 					context.setVarValue(joinValue.getAliasIndex(), values);
 					for (int i = 0; i < maxSize; i++) {
 						Object value = values.get(Math.min(values.size() - 1, i));
-						if (OperatorHandle.isTrue(where.apply(context, EMPTY_PARAMETER))) {
+						if (OperatorHandle.isTrue(apply(where,context, EMPTY_PARAMETER))) {
 							records.add(new Record(object, value, joinValue.getAliasIndex()));
 						}
 					}
@@ -249,6 +248,16 @@ public class LinQBuilder {
 		}
 	}
 
+	private Object apply(MagicScriptLambdaFunction function, MagicScriptContext context, Object[] args) {
+		try {
+			return function.apply(context, args);
+		} finally {
+			if (!(function instanceof MagicScriptLanguageFunction)) {
+				context.restore();
+			}
+		}
+	}
+
 	private List<LinQJoinValue> processJoin(Object object) {
 		List<LinQJoinValue> joinValues = new ArrayList<>();
 		if (joins.isEmpty()) {
@@ -258,7 +267,7 @@ public class LinQBuilder {
 				LinQJoinValue joinResult = new LinQJoinValue(new ArrayList<>(), join.getAliasIndex());
 				for (Object joinItem : join.getTarget()) {
 					context.setVarValue(join.getAliasIndex(), joinItem);
-					if (OperatorHandle.isTrue(join.getCondition().apply(context, EMPTY_PARAMETER))) {
+					if (OperatorHandle.isTrue(apply(join.getCondition(), context, EMPTY_PARAMETER))) {
 						joinResult.addValue(joinItem);
 						if (join.isLeftJoin()) {
 							break;
