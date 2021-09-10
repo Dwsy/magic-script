@@ -14,7 +14,6 @@ import java.util.*;
 public class MagicScriptContext {
 
 	private final static ThreadLocal<MagicScriptContext> CONTEXT_THREAD_LOCAL = new InheritableThreadLocal<>();
-	private static final Object NULL_VALUE = new Object();
 	/**
 	 * 保存手动设置的环境变量
 	 */
@@ -152,9 +151,7 @@ public class MagicScriptContext {
 		Object[] vars = getVars();
 		for (int i = 0, len = names.length; i < len; i++) {
 			Object value = vars[i];
-			if (value != NULL_VALUE) {
-				map.put(names[i], value);
-			}
+			map.put(names[i], value);
 		}
 		return map;
 	}

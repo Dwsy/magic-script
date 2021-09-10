@@ -95,11 +95,13 @@ public class FunctionCallHandle {
 		if (target == null) {
 			method = JavaReflection.getFunction(name, args);
 		} else if (target instanceof MagicScriptLambdaFunction) {
-			Object value = ((MagicScriptLambdaFunction) target).apply(context, args);
-			if (!(target instanceof MagicScriptLanguageFunction)) {
-				context.restore();
+			try {
+				return ((MagicScriptLambdaFunction) target).apply(context, args);
+			} finally {
+				if (!(target instanceof MagicScriptLanguageFunction)) {
+					context.restore();
+				}
 			}
-			return value;
 		} else if (target instanceof Function) {
 			return ((Function) target).apply(args);
 		}
@@ -120,11 +122,13 @@ public class FunctionCallHandle {
 		if (target == null) {
 			throw new NullPointerException("对象为空");
 		} else if (target instanceof MagicScriptLambdaFunction) {
-			Object value = ((MagicScriptLambdaFunction) target).apply(context, args);
-			if (!(target instanceof MagicScriptLanguageFunction)) {
-				context.restore();
+			try {
+				return ((MagicScriptLambdaFunction) target).apply(context, args);
+			} finally {
+				if (!(target instanceof MagicScriptLanguageFunction)) {
+					context.restore();
+				}
 			}
-			return value;
 		} else if (target instanceof Function) {
 			return ((Function) target).apply(args);
 		} else {
