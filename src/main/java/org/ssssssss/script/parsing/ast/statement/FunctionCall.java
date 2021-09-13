@@ -40,18 +40,24 @@ public class FunctionCall extends Expression {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
-		compiler.visit(function)    // 访问函数
-				.load1()    // 参数 MagicScriptContext
+		int size = arguments.size();
+		compiler.load1()    // 参数 MagicScriptContext
 				.ldc(getFunction().getSpan().getText())    // 函数名
 				.insn(arguments.stream().anyMatch(it -> it instanceof Spread) ? ICONST_1 : ICONST_0)
-				.asBoolean();    // 是否有扩展参数(...xxx)
-		for (Expression argument : arguments) {
+				.asBoolean()    // 是否有扩展参数(...xxx)
+				.visitInt(size)
+				.typeInsn(ANEWARRAY, Object.class);
+		for (int i = 0; i < size; i++) {
+			Expression argument = arguments.get(i);
+			compiler.insn(DUP).visitInt(i);
 			if (inLinq && argument instanceof MemberAccess) {
 				((MemberAccess) argument).compileLinq(compiler);
 			} else {
-				argument.compile(compiler);
+				compiler.visit(argument);
 			}
+			compiler.insn(AASTORE);
 		}
-		compiler.call("invoke_function", arguments.size() + 4);    // 调用函数
+		compiler.visit(function)    // 访问函数
+				.call("invoke_function", 5);    // 调用函数
 	}
 }

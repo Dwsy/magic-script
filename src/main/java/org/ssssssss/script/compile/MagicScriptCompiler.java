@@ -18,10 +18,7 @@ import org.ssssssss.script.runtime.handle.FunctionCallHandle;
 import org.ssssssss.script.runtime.handle.OperatorHandle;
 
 import java.lang.invoke.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.Stack;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.ssssssss.script.asm.ClassWriter.COMPUTE_FRAMES;

@@ -47,8 +47,8 @@ public class FunctionCallHandle {
 		try {
 			MethodHandles.Lookup lookup = MethodHandles.lookup();
 			FALLBACK = lookup.findStatic(FunctionCallHandle.class, "fallback", methodType(Object.class, MethodCallSite.class, Object[].class));
-			INVOKE_METHOD = lookup.findStatic(FunctionCallHandle.class, "invoke_method", methodType(Object.class, Object.class, MagicScriptContext.class, String.class, boolean.class, boolean.class, Object[].class));
-			INVOKE_FUNCTION = lookup.findStatic(FunctionCallHandle.class, "invoke_function", methodType(Object.class, Object.class, MagicScriptContext.class, String.class, boolean.class, Object[].class));
+			INVOKE_METHOD = lookup.findStatic(FunctionCallHandle.class, "invoke_method", methodType(Object.class, MagicScriptContext.class, String.class, boolean.class, boolean.class, Object[].class, Object.class));
+			INVOKE_FUNCTION = lookup.findStatic(FunctionCallHandle.class, "invoke_function", methodType(Object.class, MagicScriptContext.class, String.class, boolean.class, Object[].class, Object.class));
 		} catch (NoSuchMethodException | IllegalAccessException e) {
 			throw new Error("FunctionCallHandle初始化失败", e);
 		}
@@ -58,13 +58,11 @@ public class FunctionCallHandle {
 		MethodCallSite callSite = new MethodCallSite(caller, name, type, FunctionCallHandle.class);
 		if ("invoke_method".equals(name)) {
 			MethodHandle fallback = INVOKE_METHOD
-					.asVarargsCollector(Object[].class)
 					.asType(type);
 			callSite.setTarget(fallback);
 			callSite.fallback = fallback;
 		} else if ("invoke_function".equals(name)) {
 			MethodHandle fallback = INVOKE_FUNCTION
-					.asVarargsCollector(Object[].class)
 					.asType(type);
 			callSite.setTarget(fallback);
 			callSite.fallback = fallback;
@@ -87,7 +85,7 @@ public class FunctionCallHandle {
 		return null;
 	}
 
-	public static Object invoke_function(Object target, MagicScriptContext context, String name, boolean hasSpread, Object[] args) throws Throwable {
+	public static Object invoke_function(MagicScriptContext context, String name, boolean hasSpread, Object[] args, Object target) throws Throwable {
 		JavaInvoker<Method> method = null;
 		if (hasSpread) {
 			args = do_spread(args);
@@ -111,7 +109,7 @@ public class FunctionCallHandle {
 		throw new NoSuchMethodException(String.format("找不到函数%s(%s)", name, String.join(",", JavaReflection.getStringTypes(args))));
 	}
 
-	public static Object invoke_method(Object target, MagicScriptContext context, String name, boolean hasSpread, boolean optional, Object[] args) throws Throwable {
+	public static Object invoke_method(MagicScriptContext context, String name, boolean hasSpread, boolean optional, Object[] args, Object target) throws Throwable {
 		if (target == null && optional) {
 			return null;
 		}
