@@ -82,6 +82,11 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 			ScriptClass scriptClass = new ScriptClass();
 			scriptClass.setClassName(clazz.getName());
 			scriptClass.setSuperClass(superClass != null ? superClass.getName() : null);
+			appendMethod(clazz, scriptClass);
+			if (clazz.isEnum()) {
+				scriptClass.setEnums(clazz.getEnumConstants());
+			}
+			classList.add(scriptClass);
 			Class<?>[] interfaces = clazz.getInterfaces();
 			List<String> interfaceList = new ArrayList<>();
 			for (Class<?> interfaceClazz : interfaces) {
@@ -89,11 +94,6 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 				interfaceList.add(interfaceClazz.getName());
 			}
 			scriptClass.setInterfaces(interfaceList);
-			appendMethod(clazz, scriptClass);
-			if (clazz.isEnum()) {
-				scriptClass.setEnums(clazz.getEnumConstants());
-			}
-			classList.add(scriptClass);
 			clazz = superClass;
 		} while (superClass != null && superClass != Object.class && superClass != Class.class);
 		return classList;
@@ -112,11 +112,11 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 		});
 	}
 
-	public static List<ScriptClass> getScriptClass(String className) {
+	public static Set<ScriptClass> getScriptClass(String className) {
 		try {
-			return getScriptClass(Class.forName(className));
+			return new LinkedHashSet<>(getScriptClass(Class.forName(className)));
 		} catch (ClassNotFoundException e) {
-			return new ArrayList<>();
+			return Collections.emptySet();
 		}
 	}
 

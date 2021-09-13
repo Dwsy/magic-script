@@ -80,6 +80,19 @@ public class ScriptClass {
 		this.attributes = attributes;
 	}
 
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof ScriptClass)) return false;
+		ScriptClass that = (ScriptClass) o;
+		return Objects.equals(className, that.className);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(className);
+	}
+
 	public static class ScriptAttribute {
 
 		private String type;
