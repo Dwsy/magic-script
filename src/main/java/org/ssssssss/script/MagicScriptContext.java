@@ -182,8 +182,7 @@ public class MagicScriptContext {
 	public Object getEnvironmentValue(String name) {
 		Object value = get(name);
 		value = value == null ? getImportClass(name) : value;
-		value = value == null ? MagicResourceLoader.findClass(name) : value;
-		return value == null ? MagicResourceLoader.loadModule(name) : value;
+		return value == null ? MagicResourceLoader.findClass(name) : value;
 	}
 
 	/**
