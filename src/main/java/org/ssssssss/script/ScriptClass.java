@@ -12,7 +12,7 @@ public class ScriptClass {
 
 	private Set<ScriptMethod> methods = new HashSet<>();
 
-	private List<ScriptAttribute> attributes = new ArrayList<>();
+	private Set<ScriptAttribute> attributes = new LinkedHashSet<>();
 
 	private String superClass;
 
@@ -72,11 +72,11 @@ public class ScriptClass {
 		this.interfaces = interfaces;
 	}
 
-	public List<ScriptAttribute> getAttributes() {
+	public Set<ScriptAttribute> getAttributes() {
 		return attributes;
 	}
 
-	public void setAttributes(List<ScriptAttribute> attributes) {
+	public void setAttributes(Set<ScriptAttribute> attributes) {
 		this.attributes = attributes;
 	}
 
@@ -110,6 +110,19 @@ public class ScriptClass {
 
 		public String getName() {
 			return name;
+		}
+
+		@Override
+		public boolean equals(Object o) {
+			if (this == o) return true;
+			if (!(o instanceof ScriptAttribute)) return false;
+			ScriptAttribute that = (ScriptAttribute) o;
+			return Objects.equals(type, that.type) && Objects.equals(name, that.name);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(type, name);
 		}
 	}
 

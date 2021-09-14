@@ -8,6 +8,7 @@ import org.ssssssss.script.reflection.JavaReflection;
 import javax.script.*;
 import java.io.IOException;
 import java.io.Reader;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
@@ -82,6 +83,7 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 			ScriptClass scriptClass = new ScriptClass();
 			scriptClass.setClassName(clazz.getName());
 			scriptClass.setSuperClass(superClass != null ? superClass.getName() : null);
+			appendAttributes(clazz, scriptClass);
 			appendMethod(clazz, scriptClass);
 			if (clazz.isEnum()) {
 				scriptClass.setEnums(clazz.getEnumConstants());
@@ -136,6 +138,18 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 		} catch (Exception ignored) {
 		}
 		return methods;
+	}
+
+	private static void appendAttributes(Class<?> clazz, ScriptClass target) {
+		try {
+			Field[] fields = clazz.getDeclaredFields();
+			for (Field field : fields) {
+				if (Modifier.isPublic(field.getModifiers()) && field.getAnnotation(UnableCall.class) == null) {
+					target.addAttribute(new ScriptAttribute(field.getType().getName(), field.getName()));
+				}
+			}
+		} catch (Exception ignored) {
+		}
 	}
 
 	public static void addDefaultImport(String name, Object target) {
