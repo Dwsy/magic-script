@@ -151,7 +151,9 @@ public class MagicScriptContext {
 		Object[] vars = getVars();
 		for (int i = 0, len = names.length; i < len; i++) {
 			Object value = vars[i];
-			map.put(names[i], value);
+			if(value != null){
+				map.put(names[i], value);
+			}
 		}
 		return map;
 	}
