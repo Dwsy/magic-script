@@ -109,18 +109,17 @@ public abstract class JavaInvoker<T extends Executable> {
 			int count = this.executable.getParameterCount();
 			Object[] args = new Object[count];
 			if (arguments != null) {
-				for (int i = 0; i < count - 1; i++) {
-					args[i] = arguments[i];
+				if (count - 1 >= 0) {
+					System.arraycopy(arguments, 0, args, 0, count - 1);
 				}
-				if (arguments.length - count + 1 > 0) {
-					int len = arguments.length - count + 1;
-					Object varArgs = Array.newInstance(this.executable.getParameterTypes()[count - 1].getComponentType(), len);
+				int len = arguments.length - count + 1;
+				Object varArgs = Array.newInstance(this.executable.getParameterTypes()[count - 1].getComponentType(), len);
+				if (len > 0) {
 					for (int i = 0; i < len; i++) {
 						Array.set(varArgs, i, arguments[count - 1 + i]);
-
 					}
-					args[count - 1] = varArgs;
 				}
+				args[count - 1] = varArgs;
 			}
 			arguments = args;
 		}
