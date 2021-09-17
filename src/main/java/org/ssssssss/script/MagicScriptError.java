@@ -99,8 +99,9 @@ public class MagicScriptError {
 		}
 		Span span = null;
 		List<StackTraceElement> elementList = new ArrayList<>();
+		String className = runtime.getClass().getName();
 		for (StackTraceElement element : elements) {
-			if (element.getLineNumber() > -1 && element.getClassName().startsWith("MagicScript_")) {
+			if (element.getLineNumber() > -1 && element.getClassName().equals(className)) {
 				Span currentSpan = runtime.getSpan(element.getLineNumber() - 1);
 				elementList.add(new StackTraceElement(element.getClassName(), element.getMethodName(), element.getFileName(), currentSpan.getLine().getLineNumber()));
 				if(span == null){
