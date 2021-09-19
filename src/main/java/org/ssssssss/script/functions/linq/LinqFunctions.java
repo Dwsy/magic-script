@@ -50,55 +50,55 @@ public class LinqFunctions {
 
 	@Function
 	@Comment("创建`int`数组")
-	public int[] newIntArray(int size) {
+	public int[] new_int_array(int size) {
 		return new int[size];
 	}
 
 	@Function
 	@Comment("创建`double`数组")
-	public double[] newDoubleArray(int size) {
+	public double[] new_double_array(int size) {
 		return new double[size];
 	}
 
 	@Function
 	@Comment("创建`float`数组")
-	public float[] newFloatArray(int size) {
+	public float[] new_float_array(int size) {
 		return new float[size];
 	}
 
 	@Function
 	@Comment("创建`byte`数组")
-	public byte[] newByteArray(int size) {
+	public byte[] new_byte_array(int size) {
 		return new byte[size];
 	}
 
 	@Function
 	@Comment("创建`char`数组")
-	public char[] newCharArray(int size) {
+	public char[] new_char_array(int size) {
 		return new char[size];
 	}
 
 	@Function
 	@Comment("创建`boolean`数组")
-	public boolean[] newBooleanArray(int size) {
+	public boolean[] new_boolean_array(int size) {
 		return new boolean[size];
 	}
 
 	@Function
 	@Comment("创建`long`数组")
-	public long[] newLongArray(int size) {
+	public long[] new_long_array(int size) {
 		return new long[size];
 	}
 
 	@Function
 	@Comment("创建`Object`数组")
-	public Object[] newArray(int size) {
+	public Object[] new_array(int size) {
 		return new Object[size];
 	}
 
 	@Function
 	@Comment("创建`Object`数组")
-	public <T> T[] newArray(Class<T> componentType,int size) {
+	public <T> T[] new_array(Class<T> componentType,int size) {
 		return (T[]) Array.newInstance(componentType, size);
 	}
 }

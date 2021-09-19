@@ -19,12 +19,6 @@ public class MagicScriptContext {
 	 * 保存手动设置的环境变量
 	 */
 	private final Map<String, Object> rootVariables = new LinkedHashMap<>();
-	/**
-	 * 保存脚本中的变量
-	 */
-	private final Stack<Object[]> vars = new Stack<>();
-
-	private final Stack<int[]> copied = new Stack<>();
 
 	/**
 	 * 代码执行时，存放 import "xx.xx.xx.*" 的包
@@ -32,6 +26,8 @@ public class MagicScriptContext {
 	private final List<String> importPackages = new ArrayList<>();
 
 	private MagicScriptRuntime runtime;
+
+	private Variables variables;
 
 	public MagicScriptContext() {
 	}
@@ -119,7 +115,11 @@ public class MagicScriptContext {
 	 */
 	public Variables createVariables(MagicScriptRuntime runtime, int size) {
 		this.runtime = runtime;
-		return new Variables(size);
+		return this.variables = new Variables(size);
+	}
+
+	public Variables getVariables() {
+		return variables;
 	}
 
 	/**
