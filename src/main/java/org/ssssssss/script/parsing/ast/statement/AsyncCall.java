@@ -1,10 +1,10 @@
 package org.ssssssss.script.parsing.ast.statement;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
 import org.ssssssss.script.parsing.ast.Expression;
+import org.ssssssss.script.runtime.Variables;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 
 import java.util.Collections;
@@ -43,19 +43,13 @@ public class AsyncCall extends Expression {
 
 	}
 
-	public static FutureTask<Object> execute(MagicScriptLambdaFunction function, MagicScriptContext context, Object[] args) {
-		FutureTask<Object> futureTask = new FutureTask<>(() -> {
-			Object value = function.apply(context, args);
-			context.restore();
-			return value;
-		});
+	public static FutureTask<Object> execute(MagicScriptLambdaFunction function, Variables variables, Object[] args) {
+		FutureTask<Object> futureTask = new FutureTask<>(() -> function.apply(variables, args));
 		//	判断当前是否在线程池中，如果是的话，则直接运行，防止线程嵌套造成的"死锁"
 		if (Thread.currentThread().getThreadGroup() == AsyncThreadFactory.ASYNC_THREAD_GROUP) {
 			futureTask.run();
 		} else {
-			// TODO 目前async语句有点问题,先不走线程处理。
-			futureTask.run();
-			// threadPoolExecutor.submit(futureTask);
+			threadPoolExecutor.submit(futureTask);
 		}
 		return futureTask;
 	}
@@ -69,7 +63,7 @@ public class AsyncCall extends Expression {
 	public void compile(MagicScriptCompiler compiler) {
 		List<VarIndex> parameters = expression.getParameters();
 		compiler.compile(expression)
-				.load1();
+				.load2();
 		parameters.forEach(compiler::load);
 		compiler.call("call_async", parameters.size() + 2);
 

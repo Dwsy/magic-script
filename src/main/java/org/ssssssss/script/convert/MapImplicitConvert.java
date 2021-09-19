@@ -1,8 +1,8 @@
 package org.ssssssss.script.convert;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.functions.MapExtension;
 import org.ssssssss.script.reflection.JavaReflection;
+import org.ssssssss.script.runtime.Variables;
 
 import java.util.Collection;
 import java.util.Enumeration;
@@ -21,7 +21,7 @@ public class MapImplicitConvert implements ClassImplicitConvert {
 	}
 
 	@Override
-	public Object convert(MagicScriptContext context, Object source, Class<?> target) {
+	public Object convert(Variables variables, Object source, Class<?> target) {
 		return MapExtension.asBean((Map<?, ?>) source, target);
 	}
 }

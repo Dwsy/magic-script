@@ -44,7 +44,6 @@ public class BaseTest {
 		}
 		System.out.println("执行耗时：" + (System.currentTimeMillis() - t) + "ms");
 		System.out.println("执行结果：" + value);
-		System.out.println(Arrays.toString(context.getVars()));
 		return value;
 	}
 }

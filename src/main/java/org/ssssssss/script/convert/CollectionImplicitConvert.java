@@ -1,8 +1,8 @@
 package org.ssssssss.script.convert;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.functions.StreamExtension;
 import org.ssssssss.script.reflection.JavaReflection;
+import org.ssssssss.script.runtime.Variables;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -44,7 +44,7 @@ public class CollectionImplicitConvert implements ClassImplicitConvert {
 	}
 
 	@Override
-	public Object convert(MagicScriptContext context, Object source, Class<?> target) {
+	public Object convert(Variables variables, Object source, Class<?> target) {
 		return StreamExtension.asBean(source, target, target.isArray());
 	}
 }

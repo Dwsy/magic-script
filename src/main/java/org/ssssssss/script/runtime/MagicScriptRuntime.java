@@ -7,6 +7,8 @@ import java.util.List;
 
 public abstract class MagicScriptRuntime {
 
+	protected MagicScriptContext context;
+
 	private String[] varNames;
 
 	private List<Span> spans;

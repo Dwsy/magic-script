@@ -1,11 +1,11 @@
 package org.ssssssss.script.parsing.ast.linq;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.compile.Descriptor;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.ast.Expression;
 import org.ssssssss.script.parsing.ast.statement.MemberAccess;
+import org.ssssssss.script.runtime.Variables;
 
 public class LinqExpression extends Expression {
 
@@ -27,14 +27,14 @@ public class LinqExpression extends Expression {
 		expression.visitMethod(compiler);
 		if(!(expression instanceof WholeLiteral)){
 			this.methodName = "linq_expression_" + compiler.getFunctionIndex();
-			compiler.createMethod(ACC_PRIVATE, methodName, Descriptor.make_descriptor(Object.class, MagicScriptContext.class, Object[].class))
-					.load1()    // MagicScriptContext
+			compiler.createMethod(ACC_PRIVATE, methodName, Descriptor.make_descriptor(Object.class, Variables.class, Object[].class))
+					.load1()    // Variables
 					.load2()    // 传入的参数
 					// 构建参数
 					.visitInt(0)
 					.intInsn(NEWARRAY, T_INT);    // new int[parameters.size()]
 			// 复制变量
-			compiler.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "copy", Object[].class, Object[].class, int[].class)
+			compiler.invoke(INVOKEVIRTUAL, Variables.class, "copy", Variables.class, Object[].class, int[].class)
 					.store(2)
 					.compile(expression instanceof MemberAccess && ((MemberAccess) expression).isWhole() ? ((MemberAccess) expression).getObject() : expression)
 					.insn(ARETURN)

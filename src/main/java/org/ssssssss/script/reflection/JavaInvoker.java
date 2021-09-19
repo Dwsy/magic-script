@@ -1,7 +1,7 @@
 package org.ssssssss.script.reflection;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.convert.ClassImplicitConvert;
+import org.ssssssss.script.runtime.Variables;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Executable;
@@ -60,8 +60,9 @@ public abstract class JavaInvoker<T extends Executable> {
 		return this.executable.isVarArgs();
 	}
 
-	public Object invoke0(Object target, MagicScriptContext context, Object[] arguments) throws Throwable {
+	public Object invoke0(Object target, Variables variables, Object[] arguments) throws Throwable {
 		try {
+			Variables.set(variables);
 			if (extension) {
 				int argumentLength = arguments == null ? 0 : arguments.length;
 				Object[] parameters = new Object[argumentLength + 1];
@@ -80,12 +81,13 @@ public abstract class JavaInvoker<T extends Executable> {
 			} else if (isVarArgs() && parameterTypes.length == 1 && arguments.length == 1 && (arguments[0] == null || arguments[0].getClass().isArray())){
 				return invoke(target, arguments);
 			}
-			return invoke(target, processArguments(context, arguments));
+			return invoke(target, processArguments(variables, arguments));
 		} catch (InvocationTargetException e) {
 			throw e.getTargetException();
 		} catch (IllegalAccessException e1) {
 			throw e1;
 		} finally {
+			Variables.remove();
 		}
 	}
 
@@ -104,7 +106,7 @@ public abstract class JavaInvoker<T extends Executable> {
 	/**
 	 * 预处理参数，用来实现隐式转换
 	 */
-	protected Object[] processArguments(MagicScriptContext context, Object[] arguments) {
+	protected Object[] processArguments(Variables variables, Object[] arguments) {
 		if (isVarArgs()) {
 			int count = this.executable.getParameterCount();
 			Object[] args = new Object[count];
@@ -135,7 +137,7 @@ public abstract class JavaInvoker<T extends Executable> {
 		if (arguments != null) {
 			for (Map.Entry<Integer, ClassImplicitConvert> entry : converts.entrySet()) {
 				int index = entry.getKey();
-				arguments[index] = entry.getValue().convert(context, arguments[index], parameterTypes[index]);
+				arguments[index] = entry.getValue().convert(variables, arguments[index], parameterTypes[index]);
 			}
 		}
 		return arguments;

@@ -1,7 +1,7 @@
 package org.ssssssss.script.runtime.function;
 
 import org.ssssssss.script.MagicResourceLoader;
-import org.ssssssss.script.MagicScriptContext;
+import org.ssssssss.script.runtime.Variables;
 
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -18,7 +18,7 @@ public class MagicScriptLanguageFunction implements MagicScriptLambdaFunction{
 	}
 
 	@Override
-	public Object apply(MagicScriptContext context, Object[] args) {
-		return function.apply(context.getVariables(), this.content);
+	public Object apply(Variables variables, Object[] args) {
+		return function.apply(variables.getVariables(), this.content);
 	}
 }

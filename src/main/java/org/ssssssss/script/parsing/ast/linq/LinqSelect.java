@@ -1,11 +1,11 @@
 package org.ssssssss.script.parsing.ast.linq;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.MagicScriptError;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.ast.Expression;
 import org.ssssssss.script.parsing.ast.Literal;
+import org.ssssssss.script.runtime.Variables;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 import org.ssssssss.script.runtime.linq.LinQBuilder;
 
@@ -71,8 +71,8 @@ public class LinqSelect extends Expression {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
-		compiler.load1()
-				.invoke(INVOKESTATIC, LinQBuilder.class, "create", LinQBuilder.class, MagicScriptContext.class)
+		compiler.load2()
+				.invoke(INVOKESTATIC, LinQBuilder.class, "create", LinQBuilder.class, Variables.class)
 				.visit(from.getExpression())
 				.visitInt(from.getVarIndex().getIndex())
 				.invoke(INVOKEVIRTUAL, LinQBuilder.class, "from", LinQBuilder.class, Object.class, int.class);

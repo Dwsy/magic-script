@@ -1,12 +1,12 @@
 package org.ssssssss.script.parsing.ast.statement;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.compile.Descriptor;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
 import org.ssssssss.script.parsing.ast.Expression;
 import org.ssssssss.script.parsing.ast.Node;
+import org.ssssssss.script.runtime.Variables;
 
 import java.util.List;
 
@@ -32,9 +32,9 @@ public class LambdaFunction extends Expression {
 	public void visitMethod(MagicScriptCompiler compiler) {
 		childNodes.forEach(it -> it.visitMethod(compiler));
 		this.methodName = (async ? "async_" : "") + "lambda_" + compiler.getFunctionIndex();
-		// private Object methodName(MagicScriptContext, Object[])
-		compiler.createMethod(ACC_PRIVATE, methodName, Descriptor.make_descriptor(Object.class, MagicScriptContext.class, Object[].class))
-				.load1()    // MagicScriptContext
+		// private Object methodName(Variables, Object[])
+		compiler.createMethod(ACC_PRIVATE, methodName, Descriptor.make_descriptor(Object.class, Variables.class, Object[].class))
+				.load1()    // Variables
 				.load2()    // 传入的参数
 				// 构建参数
 				.visitInt(parameters.size())
@@ -46,7 +46,7 @@ public class LambdaFunction extends Expression {
 					.insn(IASTORE);
 		}
 		// 复制变量
-		compiler.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "copy", Object[].class, Object[].class, int[].class)
+		compiler.invoke(INVOKEVIRTUAL, Variables.class, "copy", Variables.class, Object[].class, int[].class)
 				.store(2)
 				.compile(childNodes)
 				.pop();

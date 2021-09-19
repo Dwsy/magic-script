@@ -1,9 +1,9 @@
 package org.ssssssss.script.runtime.function;
 
-import org.ssssssss.script.MagicScriptContext;
+import org.ssssssss.script.runtime.Variables;
 
 @FunctionalInterface
 public interface MagicScriptLambdaFunction {
 
-	Object apply(MagicScriptContext context, Object[] args);
+	Object apply(Variables variables, Object[] args);
 }

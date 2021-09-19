@@ -1,7 +1,7 @@
 package org.ssssssss.script.convert;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.functions.StreamExtension;
+import org.ssssssss.script.runtime.Variables;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 
 import java.lang.reflect.Modifier;
@@ -21,7 +21,7 @@ public class FunctionalImplicitConvert implements ClassImplicitConvert {
 	}
 
 	@Override
-	public Object convert(MagicScriptContext context, Object source, Class<?> target) {
+	public Object convert(Variables variables, Object source, Class<?> target) {
 		MagicScriptLambdaFunction function = (MagicScriptLambdaFunction) source;
 		if (target == Function.class) {
 			return (Function<Object, Object>) args -> {
@@ -35,21 +35,12 @@ public class FunctionalImplicitConvert implements ClassImplicitConvert {
 						param = new Object[]{args};
 					}
 				}
-				try {
-					return function.apply(context, param);
-				} finally {
-					context.restore();
-				}
+				return function.apply(variables, param);
 			};
 		}
 		return Proxy.newProxyInstance(classLoader, new Class[]{target}, (proxy, method, args) -> {
 			if (Modifier.isAbstract(method.getModifiers())) {
-				try {
-					return function.apply(context, args);
-				} finally {
-					context.restore();
-				}
-
+				return function.apply(variables, args);
 			}
 			if ("toString".equalsIgnoreCase(method.getName())) {
 				return "Proxy(" + source + "," + target + ")";

@@ -1,6 +1,6 @@
 package org.ssssssss.script;
 
-import org.ssssssss.script.parsing.Span;
+import org.ssssssss.script.runtime.Variables;
 
 import java.util.*;
 import java.util.concurrent.BlockingQueue;
@@ -11,7 +11,6 @@ import java.util.function.Consumer;
 
 public class MagicScriptDebugContext extends MagicScriptContext {
 
-	private static final Map<String, MagicScriptDebugContext> contextMap = new ConcurrentHashMap<>();
 	private final BlockingQueue<String> producer = new LinkedBlockingQueue<>();
 	private final BlockingQueue<String> consumer = new LinkedBlockingQueue<>();
 	public List<Integer> breakpoints;
@@ -28,10 +27,6 @@ public class MagicScriptDebugContext extends MagicScriptContext {
 		this.breakpoints = breakpoints;
 	}
 
-	public static MagicScriptDebugContext getDebugContext(String id) {
-		return contextMap.get(id);
-	}
-
 	public void setCallback(Consumer<Map<String, Object>> callback) {
 		this.callback = callback;
 	}
@@ -40,19 +35,17 @@ public class MagicScriptDebugContext extends MagicScriptContext {
 		this.timeout = timeout;
 	}
 
-	public List<Integer> getBreakpoints() {
-		return breakpoints;
-	}
-
 	public void setBreakpoints(List<Integer> breakpoints) {
 		this.breakpoints = breakpoints;
 	}
 
-	public synchronized void pause(int startRow, int startCol, int endRow, int endCol) throws InterruptedException {
+	public synchronized void pause(int startRow, int startCol, int endRow, int endCol, Variables variables) throws InterruptedException {
 		if(stepInto || breakpoints.contains(startRow)){
 			this.line = new int[]{startRow, startCol, endRow, endCol};
 			consumer.offer(this.id);
-			callback.accept(getDebugInfo());
+			Map<String, Object> varMap = new LinkedHashMap<>(getRootVariables());
+			varMap.putAll(variables.getVariables());
+			callback.accept(getDebugInfo(varMap));
 			producer.poll(timeout, TimeUnit.SECONDS);
 		}
 	}
@@ -66,17 +59,13 @@ public class MagicScriptDebugContext extends MagicScriptContext {
 		await();
 	}
 
-	public boolean isStepInto() {
-		return stepInto;
-	}
-
 	public void setStepInto(boolean stepInto) {
 		this.stepInto = stepInto;
 	}
 
-	public Map<String, Object> getDebugInfo() {
+	private Map<String, Object> getDebugInfo(Map<String, Object> variables) {
 		List<Map<String, Object>> varList = new ArrayList<>();
-		Set<Map.Entry<String, Object>> entries = getVariables().entrySet();
+		Set<Map.Entry<String, Object>> entries = variables.entrySet();
 		for (Map.Entry<String, Object> entry : entries) {
 			Object value = entry.getValue();
 			Map<String, Object> variable = new HashMap<>();
@@ -101,9 +90,6 @@ public class MagicScriptDebugContext extends MagicScriptContext {
 	}
 
 	public void setId(String id) {
-		String oldId = this.id;
 		this.id = id;
-		contextMap.put(this.id, this);
-		contextMap.remove(oldId);
 	}
 }

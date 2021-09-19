@@ -8,7 +8,6 @@ import org.ssssssss.script.parsing.ast.linq.*;
 import org.ssssssss.script.parsing.ast.literal.*;
 import org.ssssssss.script.parsing.ast.statement.*;
 
-import java.io.File;
 import java.util.*;
 
 import static org.ssssssss.script.parsing.TokenType.*;

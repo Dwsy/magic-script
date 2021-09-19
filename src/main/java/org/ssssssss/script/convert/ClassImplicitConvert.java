@@ -1,6 +1,6 @@
 package org.ssssssss.script.convert;
 
-import org.ssssssss.script.MagicScriptContext;
+import org.ssssssss.script.runtime.Variables;
 
 public interface ClassImplicitConvert {
 
@@ -19,5 +19,5 @@ public interface ClassImplicitConvert {
 	/**
 	 * 转换
 	 */
-	Object convert(MagicScriptContext context, Object source, Class<?> target);
+	Object convert(Variables variables, Object source, Class<?> target);
 }

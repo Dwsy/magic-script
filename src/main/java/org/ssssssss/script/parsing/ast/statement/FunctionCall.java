@@ -41,7 +41,7 @@ public class FunctionCall extends Expression {
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
 		int size = arguments.size();
-		compiler.load1()    // 参数 MagicScriptContext
+		compiler.load2()    // 参数 Variables
 				.ldc(getFunction().getSpan().getText())    // 函数名
 				.insn(arguments.stream().anyMatch(it -> it instanceof Spread) ? ICONST_1 : ICONST_0)
 				.asBoolean()    // 是否有扩展参数(...xxx)

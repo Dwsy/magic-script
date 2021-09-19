@@ -1,7 +1,6 @@
 package org.ssssssss.script.compile;
 
 import org.ssssssss.script.MagicScriptContext;
-import org.ssssssss.script.MagicScriptDebugContext;
 import org.ssssssss.script.asm.*;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
@@ -11,6 +10,7 @@ import org.ssssssss.script.parsing.ast.VariableSetter;
 import org.ssssssss.script.parsing.ast.binary.AssigmentOperation;
 import org.ssssssss.script.parsing.ast.statement.VariableAccess;
 import org.ssssssss.script.runtime.MagicScriptRuntime;
+import org.ssssssss.script.runtime.Variables;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 import org.ssssssss.script.runtime.handle.ArithmeticHandle;
 import org.ssssssss.script.runtime.handle.BitHandle;
@@ -18,7 +18,10 @@ import org.ssssssss.script.runtime.handle.FunctionCallHandle;
 import org.ssssssss.script.runtime.handle.OperatorHandle;
 
 import java.lang.invoke.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.Stack;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.ssssssss.script.asm.ClassWriter.COMPUTE_FRAMES;
@@ -200,12 +203,14 @@ public class MagicScriptCompiler implements Opcodes {
 				Span.Line currentLine = node.getSpan().getLine();
 				int line = currentLine.getLineNumber();
 				if(lastLineNumber != line){
-					this.load1()
-						.visitInt(line)
+					this.load0();
+					_this().visitFieldInsn(GETFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
+					this.visitInt(line)
 						.visitInt(currentLine.getStartCol())
 						.visitInt(currentLine.getEndLineNumber())
 						.visitInt(currentLine.getEndCol())
-						.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "pause", void.class, int.class,int.class,int.class,int.class);
+						.load2()
+						.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "pause", void.class, int.class,int.class,int.class,int.class, Variables.class);
 					lastLineNumber = line;
 				}
 			}
@@ -278,7 +283,7 @@ public class MagicScriptCompiler implements Opcodes {
 	}
 
 	/**
-	 * 加载vars
+	 * 加载Variables
 	 */
 	public MagicScriptCompiler load2() {
 		_this().visitVarInsn(ALOAD, 2);
@@ -294,33 +299,17 @@ public class MagicScriptCompiler implements Opcodes {
 	}
 
 	/**
-	 * 加载变量（从数组中）
-	 */
-	public MagicScriptCompiler aaload(int index) {
-		return load2().visitInt(index).insn(AALOAD);
-	}
-
-	/**
-	 * 加载变量（从数组中）
+	 * 加载变量
 	 */
 	public MagicScriptCompiler load(int index) {
-		_this().visitVarInsn(ALOAD, index);
-		return this;
-	}
-
-	/**
-	 * 加载属性
-	 */
-	public MagicScriptCompiler getField(Class<?> owner, String name, Class<?> type) {
-		_this().visitFieldInsn(GETFIELD, getJvmType(owner), name, Type.getDescriptor(type));
-		return this;
+		return load2().visitInt(index).invoke(INVOKEVIRTUAL, Variables.class, "getValue", Object.class, int.class);
 	}
 
 	/**
 	 * 加载变量
 	 */
 	public MagicScriptCompiler load(VarIndex varIndex) {
-		return aaload(varIndex.getIndex());
+		return load(varIndex.getIndex());
 	}
 
 	/**
@@ -331,7 +320,7 @@ public class MagicScriptCompiler implements Opcodes {
 	public MagicScriptCompiler load(String name) {
 		int index = vars.peek().indexOf(name) + 1;
 		if (index > 0) {    // 如果当前栈中有，则直接使用
-			return aaload(index);
+			return load(index);
 		} else {
 			// 从环境中获取
 			this.load1()
@@ -343,9 +332,6 @@ public class MagicScriptCompiler implements Opcodes {
 
 	public MagicScriptCompiler label(Label label) {
 		_this().visitLabel(label);
-		if (label == finallyStack.peek()) {
-			finallyStack.pop();
-		}
 		return this;
 	}
 
@@ -383,7 +369,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * 配合pre_store使用，保存至数组中
 	 */
 	public MagicScriptCompiler store() {
-		return insn(AASTORE);
+		return invoke(INVOKEVIRTUAL, Variables.class, "setValue", void.class, int.class, Object.class);
 	}
 
 	/**
@@ -460,7 +446,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 */
 	public MagicScriptCompiler lambda(String methodName) {
 		Handle metaFactory = new Handle(H_INVOKESTATIC, getJvmType(LambdaMetafactory.class), "metafactory", make_descriptor(CallSite.class, MethodHandles.Lookup.class, String.class, MethodType.class, MethodType.class, MethodHandle.class, MethodType.class), false);
-		String descriptor = make_descriptor(Object.class, MagicScriptContext.class, Object[].class);
+		String descriptor = make_descriptor(Object.class, Variables.class, Object[].class);
 		Handle impl = new Handle(H_INVOKEVIRTUAL, getClassName(), methodName, descriptor, false);
 		_this().visitInvokeDynamicInsn("apply", "(L" + getClassName() + ";)" + Type.getType(MagicScriptLambdaFunction.class).getDescriptor(), metaFactory, Type.getType(descriptor), impl, Type.getType(descriptor));
 		return this;
@@ -539,9 +525,8 @@ public class MagicScriptCompiler implements Opcodes {
 		return this;
 	}
 
-	public MagicScriptCompiler intInsn(int opcode, int operand) {
+	public void intInsn(int opcode, int operand) {
 		_this().visitIntInsn(opcode, operand);
-		return this;
 	}
 
 	/**
@@ -574,29 +559,33 @@ public class MagicScriptCompiler implements Opcodes {
 
 	public void loadVars() {
 		// var2 = context.createVariables(this, varIndices.size())
+		this.load0()
+			.load1();
+		_this().visitFieldInsn(PUTFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
 		this.load1()
-				.load0()
-				.visitInt(varIndices.size())
-				.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Object[].class, MagicScriptRuntime.class, int.class)
-				.store(2);
+			.load0()
+			.visitInt(varIndices.size())
+			.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Variables.class, MagicScriptRuntime.class, int.class)
+			.store(2);
 		// 对于未定义变量值的，从环境中获取
 		// var2[xx] = super.getEnvironmentValue(varIndex.getName())
-		this.varIndices.stream().filter(VarIndex::isReference).forEach(varIndex -> this.load2()
-				.visitInt(varIndex.getIndex())
-				.load1()
-				.ldc(varIndex.getName())
-				.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "getEnvironmentValue", Object.class, String.class)
-				.store()
-		);
+		this.varIndices.stream()
+				.filter(VarIndex::isReference)
+				.forEach(varIndex -> this.load2()
+					.visitInt(varIndex.getIndex())
+					.load1()
+					.ldc(varIndex.getName())
+					.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "getEnvironmentValue", Object.class, String.class)
+					.store()
+				);
 	}
 
 	public List<Node> finallyBlock() {
 		return finallyStack.peek();
 	}
 
-	public MagicScriptCompiler putFinallyBlock(List<Node> finallyBlock) {
+	public void putFinallyBlock(List<Node> finallyBlock) {
 		finallyStack.push(finallyBlock);
-		return this;
 	}
 
 	public List<Node> getFinallyBlock() {

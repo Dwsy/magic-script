@@ -2,6 +2,7 @@ package org.ssssssss.script;
 
 import org.ssssssss.script.exception.MagicScriptException;
 import org.ssssssss.script.runtime.MagicScriptRuntime;
+import org.ssssssss.script.runtime.Variables;
 
 import java.util.*;
 
@@ -17,7 +18,7 @@ public class MagicScriptContext {
 	/**
 	 * 保存手动设置的环境变量
 	 */
-	private final Map<String, Object> rootVariables = new HashMap<>();
+	private final Map<String, Object> rootVariables = new LinkedHashMap<>();
 	/**
 	 * 保存脚本中的变量
 	 */
@@ -116,11 +117,9 @@ public class MagicScriptContext {
 	 * @param runtime 脚本实例
 	 * @param size    数组大小（变量个数）
 	 */
-	public Object[] createVariables(MagicScriptRuntime runtime, int size) {
+	public Variables createVariables(MagicScriptRuntime runtime, int size) {
 		this.runtime = runtime;
-		Object[] variables = new Object[size];
-		setVars(variables);
-		return variables;
+		return new Variables(size);
 	}
 
 	/**
@@ -130,9 +129,12 @@ public class MagicScriptContext {
 	 */
 	public Object eval(String script) {
 		try {
+			Variables variables = Variables.get();
 			MagicScript magicScript = MagicScript.create(true, script, null);
 			MagicScriptRuntime runtime = magicScript.compile();
-			return runtime.execute(new MagicScriptContext(MagicScriptContext.get().getVariables()));
+			Map<String, Object> varMap = new LinkedHashMap<>(this.rootVariables);
+			varMap.putAll(variables.getVariables());
+			return runtime.execute(new MagicScriptContext(varMap));
 		} catch (Exception e) {
 			Throwable throwable = MagicScriptError.unwrap(e);
 			if (throwable instanceof MagicScriptException) {
@@ -142,20 +144,8 @@ public class MagicScriptContext {
 		}
 	}
 
-	/**
-	 * 获取当前变量信息
-	 */
-	public Map<String, Object> getVariables() {
-		Map<String, Object> map = new LinkedHashMap<>(getRootVariables());
-		String[] names = runtime.getVarNames();
-		Object[] vars = getVars();
-		for (int i = 0, len = names.length; i < len; i++) {
-			Object value = vars[i];
-			if(value != null){
-				map.put(names[i], value);
-			}
-		}
-		return map;
+	public String[] getVarNames(){
+		return runtime.getVarNames();
 	}
 
 	/**
@@ -185,81 +175,7 @@ public class MagicScriptContext {
 		return value == null ? MagicResourceLoader.findClass(name) : value;
 	}
 
-	/**
-	 * 无条件复制一份变量表
-	 */
-	private Object[] newVars() {
-		Object[] peek = vars.peek();
-		Object[] dest = new Object[peek.length];
-		System.arraycopy(peek, 0, dest, 0, peek.length);
-		return dest;
-	}
-
-	/**
-	 * 获取变量表，此方法给编译后的类专用。
-	 */
-	public Object[] getVars() {
-		return vars.peek();
-	}
-
-	/**
-	 * 设置变量表的值，此方法给编译后的类专用。
-	 */
-	public void setVars(Object[] vars) {
-		this.vars.push(vars);
-	}
-
-	/**
-	 * 获取变量值，此方法给编译后的类专用。
-	 */
-	public void setVarValue(int index, Object value) {
-		if (index > -1) {
-			vars.peek()[index] = value;
-		}
-	}
-
-	/**
-	 * 复制变量值，此方法给编译后的类专用。
-	 *
-	 * @param target 传入的参数
-	 * @param args   参数在数组中的位置
-	 * @return 复制结果
-	 */
-	public Object[] copy(Object[] target, int... args) {
-		Object[] vars;
-		if (args.length > 0) {
-			vars = newVars();
-			for (int i = 0, len = args.length; i < len; i++) {
-				vars[args[i]] = target[i];
-			}
-		} else {
-			vars = getVars();
-		}
-		setVars(vars);
-		copied.push(args);
-		return vars;
-	}
-
-	/**
-	 * 恢复被复制的变量（主要防止后续获取变量信息时，获取到非当前作用域的变量。）
-	 */
-	public void restore() {
-		Object[] dest = vars.pop();
-		Object[] src = getVars();
-		int[] pos = copied.pop();
-		outer:
-		for (int i = 0, fromIndex = 0, len = src.length, size = pos.length; i < len; i++) {
-			for (int j = fromIndex; j < size; j++) {
-				if (i == pos[j]) {
-					fromIndex = j;
-					continue outer;
-				}
-			}
-			src[i] = dest[i];
-		}
-	}
-
-	public void pause(int startRow, int startCol, int endRow, int endCol) throws InterruptedException {
+	public void pause(int startRow, int startCol, int endRow, int endCol, Variables variables) throws InterruptedException {
 
 	}
 }

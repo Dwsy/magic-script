@@ -1,8 +1,8 @@
 package org.ssssssss.script.functions;
 
-import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.reflection.JavaInvoker;
 import org.ssssssss.script.reflection.JavaReflection;
+import org.ssssssss.script.runtime.Variables;
 
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
@@ -28,7 +28,7 @@ public class ClassExtension {
 		if (invoker == null) {
 			throw new RuntimeException(String.format("can not found constructor for [%s] with types: [%s]", clazz, Arrays.toString(parametersTypes)));
 		}
-		return invoker.invoke0(null, MagicScriptContext.get(), values);
+		return invoker.invoke0(null, Variables.get(), values);
 	}
 
 	public static Object newInstance(Object target, Object... values) throws Throwable {
