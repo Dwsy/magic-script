@@ -27,11 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.Opcodes;
-import org.ssssssss.script.asm.Type;
-import org.ssssssss.script.asm.TypePath;
-import org.ssssssss.script.asm.TypeReference;
-
 /**
  * A visitor to visit a Java method. The methods of this class must be called in the following
  * order: ( {@code visitParameter} )* [ {@code visitAnnotationDefault} ] ( {@code visitAnnotation} |

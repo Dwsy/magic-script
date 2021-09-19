@@ -27,11 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.Opcodes;
-import org.ssssssss.script.asm.SymbolTable;
-import org.ssssssss.script.asm.Type;
-import org.ssssssss.script.asm.TypePath;
-
 /**
  * A {@link FieldVisitor} that generates a corresponding 'field_info' structure, as defined in the
  * Java Virtual Machine Specification (JVMS).

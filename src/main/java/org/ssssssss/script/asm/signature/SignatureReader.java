@@ -27,8 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm.signature;
 
-import org.ssssssss.script.asm.signature.SignatureVisitor;
-
 /**
  * A parser for signature literals, as defined in the Java Virtual Machine Specification (JVMS), to
  * visit them with a SignatureVisitor.

@@ -27,8 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.Label;
-
 /**
  * An edge in the control flow graph of a method. Each node of this graph is a basic block,
  * represented with the Label corresponding to its first instruction. Each edge goes from one node

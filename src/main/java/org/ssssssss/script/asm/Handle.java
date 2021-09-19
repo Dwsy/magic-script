@@ -28,8 +28,6 @@
 
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.Opcodes;
-
 /**
  * A reference to a field or a method.
  *

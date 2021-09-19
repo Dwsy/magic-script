@@ -28,8 +28,6 @@
 
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.*;
-
 /**
  * Information about a class being parsed in a {@link ClassReader}.
  *

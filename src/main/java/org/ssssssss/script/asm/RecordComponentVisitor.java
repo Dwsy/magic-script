@@ -27,9 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.TypePath;
-import org.ssssssss.script.asm.TypeReference;
-
 /**
  * A visitor to visit a record component. The methods of this class must be called in the following
  * order: ( {@code visitAnnotation} | {@code visitTypeAnnotation} | {@code visitAttribute} )* {@code

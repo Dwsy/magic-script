@@ -27,8 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.Opcodes;
-
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;

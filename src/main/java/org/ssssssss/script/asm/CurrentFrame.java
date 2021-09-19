@@ -28,11 +28,6 @@
 
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.Frame;
-import org.ssssssss.script.asm.Label;
-import org.ssssssss.script.asm.Symbol;
-import org.ssssssss.script.asm.SymbolTable;
-
 /**
  * Information about the input stack map frame at the "current" instruction of a method. This is
  * implemented as a Frame subclass for a "basic block" containing only one instruction.

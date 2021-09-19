@@ -28,7 +28,6 @@
 package org.ssssssss.script.asm.signature;
 
 import org.ssssssss.script.asm.Opcodes;
-import org.ssssssss.script.asm.signature.SignatureVisitor;
 
 /**
  * A SignatureVisitor that generates signature literals, as defined in the Java Virtual Machine

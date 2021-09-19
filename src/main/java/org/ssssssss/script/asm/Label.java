@@ -27,10 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.MethodVisitor;
-import org.ssssssss.script.asm.MethodWriter;
-import org.ssssssss.script.asm.Opcodes;
-
 /**
  * A position in the bytecode of a method. Labels are used for jump, goto, and switch instructions,
  * and for try catch blocks. A label designates the <i>instruction</i> that is just after. Note

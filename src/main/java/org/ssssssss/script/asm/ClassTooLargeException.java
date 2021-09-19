@@ -27,8 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.ClassWriter;
-
 /**
  * Exception thrown when the constant pool of a class produced by a {@link ClassWriter} is too
  * large.

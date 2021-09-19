@@ -27,8 +27,6 @@
 // THE POSSIBILITY OF SUCH DAMAGE.
 package org.ssssssss.script.asm;
 
-import org.ssssssss.script.asm.*;
-
 /**
  * A non standard class, field, method or Code attribute, as defined in the Java Virtual Machine
  * Specification (JVMS).
