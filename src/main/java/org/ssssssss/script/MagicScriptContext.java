@@ -128,8 +128,8 @@ public class MagicScriptContext {
 	 * @param script 脚本内容
 	 */
 	public Object eval(String script) {
+		Variables variables = Variables.get();
 		try {
-			Variables variables = Variables.get();
 			MagicScript magicScript = MagicScript.create(true, script, null);
 			MagicScriptRuntime runtime = magicScript.compile();
 			Map<String, Object> varMap = new LinkedHashMap<>(this.rootVariables);
@@ -141,6 +141,8 @@ public class MagicScriptContext {
 				throw new RuntimeException(((MagicScriptException) throwable).getSimpleMessage());
 			}
 			throw new RuntimeException(throwable);
+		} finally {
+			Variables.set(variables);
 		}
 	}
 
