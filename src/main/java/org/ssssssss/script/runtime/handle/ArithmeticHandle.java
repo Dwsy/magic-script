@@ -7,6 +7,7 @@ import java.lang.invoke.MethodType;
 import java.math.BigDecimal;
 
 import static java.lang.invoke.MethodHandles.catchException;
+import static java.lang.invoke.MethodHandles.dropArguments;
 import static java.lang.invoke.MethodType.methodType;
 
 public class ArithmeticHandle {
@@ -46,7 +47,7 @@ public class ArithmeticHandle {
 			}
 		}
 		target = target.asType(methodType(Object.class, Object.class, Object.class));
-		target = catchException(target, ClassCastException.class, callSite.fallback);
+		target = catchException(target, ClassCastException.class, dropArguments(callSite.fallback,0,ClassCastException.class));
 		callSite.setTarget(target);
 		return target.invokeWithArguments(args);
 	}

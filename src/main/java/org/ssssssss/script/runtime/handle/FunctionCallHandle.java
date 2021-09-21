@@ -36,10 +36,6 @@ public class FunctionCallHandle {
 
 	private static final MethodHandle INVOKE_FUNCTION;
 
-	private static final Field ARRAYLIST_FIELD_ELEMENT_DATA = JavaReflection.getField(ArrayList.class, "elementData");
-
-	private static final Field ARRAYLIST_FIELD_SIZE = JavaReflection.getField(ArrayList.class, "size");
-
 	private static final Object[] EMPTY_ARGS = new Object[0];
 
 	static {
