@@ -199,18 +199,18 @@ public class MagicScriptCompiler implements Opcodes {
 				mv.visitLabel(label);
 				mv.visitLineNumber(index, label);
 			}
-			if (debug){
+			if (debug) {
 				Span.Line currentLine = node.getSpan().getLine();
 				int line = currentLine.getLineNumber();
-				if(lastLineNumber != line){
+				if (lastLineNumber != line) {
 					this.load0();
 					_this().visitFieldInsn(GETFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
 					this.visitInt(line)
-						.visitInt(currentLine.getStartCol())
-						.visitInt(currentLine.getEndLineNumber())
-						.visitInt(currentLine.getEndCol())
-						.load2()
-						.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "pause", void.class, int.class,int.class,int.class,int.class, Variables.class);
+							.visitInt(currentLine.getStartCol())
+							.visitInt(currentLine.getEndLineNumber())
+							.visitInt(currentLine.getEndCol())
+							.load2()
+							.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "pause", void.class, int.class, int.class, int.class, int.class, Variables.class);
 					lastLineNumber = line;
 				}
 			}
@@ -560,28 +560,35 @@ public class MagicScriptCompiler implements Opcodes {
 	public void loadVars() {
 		// var2 = context.createVariables(this, varIndices.size())
 		this.load0()
-			.load1();
+				.load1();
 		_this().visitFieldInsn(PUTFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
 		this.load1()
-			.load0()
-			.visitInt(varIndices.size())
-			.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Variables.class, MagicScriptRuntime.class, int.class)
-			.store(2);
+				.load0()
+				.visitInt(varIndices.size())
+				.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Variables.class, MagicScriptRuntime.class, int.class)
+				.store(2);
 		// 对于未定义变量值的，从环境中获取
 		// var2[xx] = super.getEnvironmentValue(varIndex.getName())
 		this.varIndices.stream()
 				.filter(VarIndex::isReference)
 				.forEach(varIndex -> this.load2()
-					.visitInt(varIndex.getIndex())
-					.load1()
-					.ldc(varIndex.getName())
-					.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "getEnvironmentValue", Object.class, String.class)
-					.store()
+						.visitInt(varIndex.getIndex())
+						.load1()
+						.ldc(varIndex.getName())
+						.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "getEnvironmentValue", Object.class, String.class)
+						.store()
 				);
 	}
 
 	public List<Node> finallyBlock() {
+		if (finallyStack.isEmpty()) {
+			return null;
+		}
 		return finallyStack.peek();
+	}
+
+	public void putHeadFinallyBlock(List<Node> finallyBlock) {
+		finallyStack.insertElementAt(finallyBlock, 0);
 	}
 
 	public void putFinallyBlock(List<Node> finallyBlock) {
@@ -589,11 +596,14 @@ public class MagicScriptCompiler implements Opcodes {
 	}
 
 	public List<Node> getFinallyBlock() {
+		if (finallyStack.isEmpty()) {
+			return null;
+		}
 		return finallyStack.pop();
 	}
 
 	public MagicScriptCompiler pop() {
-		finallyStack.pop();
+		getFinallyBlock();
 		MethodVisitor visitor = methodVisitors.pop();
 		visitor.visitInsn(ACONST_NULL);
 		visitor.visitInsn(ARETURN);

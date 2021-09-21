@@ -33,18 +33,22 @@ public class Return extends Node {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
+		List<Node> block = compiler.getFinallyBlock();
 		if (returnValue == null) {    // return
-			if (compiler.finallyBlock() != null) {    // 如果有finally块
-				compiler.compile(compiler.getFinallyBlock());    // 执行finally块
+			if (block != null) {    // 如果有finally块
+				compiler.compile(block);    // 执行finally块
 			}
 			compiler.insn(ACONST_NULL);    // 压入 NULL
 		} else {    // return expr;
 			compiler.visit(returnValue);
-			if (compiler.finallyBlock() != null) {    // 如果有finally块
+			if (block != null) {    // 如果有finally块
 				compiler.store(3)    // 保存返回结果
-						.compile(compiler.getFinallyBlock())    // 执行 finally
+						.compile(block)    // 执行 finally
 						.load3();    // 加载返回结果
 			}
+		}
+		if(block != null){
+			compiler.putHeadFinallyBlock(block);
 		}
 		compiler.insn(ARETURN);     // 返回
 	}
