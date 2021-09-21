@@ -14,6 +14,9 @@ public class StringFunctions {
 	@Function
 	@Comment("判断字符串是否不是空")
 	public boolean is_blank(CharSequence cs){
+		if(cs == null){
+			return true;
+		}
 		int strLen = cs.length();
 		if (strLen == 0) {
 			return true;

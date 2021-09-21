@@ -11,8 +11,6 @@ public class PatternExtension {
 
 	@Comment("校验文本是否符合正则")
 	public boolean test(Pattern pattern, String source) {
-		return pattern.matcher(source).find();
+		return source != null && pattern.matcher(source).find();
 	}
-
-
 }
