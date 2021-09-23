@@ -54,7 +54,7 @@ public class OperatorHandle {
 			}
 		}
 		target = target.asType(methodType(Object.class, Object.class, Object.class));
-		catchException(target, ClassCastException.class, dropArguments(callSite.fallback,0,ClassCastException.class));
+		catchException(target, ClassCastException.class, dropArguments(callSite.fallback, 0, ClassCastException.class));
 		callSite.setTarget(target);
 		return target.invokeWithArguments(args);
 	}
@@ -1024,7 +1024,7 @@ public class OperatorHandle {
 	}
 
 	public static Object map_or_array_access_fallback(Object target, Object key) {
-		if(target == null){
+		if (target == null) {
 			return null;
 		}
 		if (target instanceof Map) {

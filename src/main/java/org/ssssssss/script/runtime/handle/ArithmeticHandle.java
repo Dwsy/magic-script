@@ -181,7 +181,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object plus(Float a, BigDecimal b) {
-		return b.add(new BigDecimal(a));
+		return b.add(new BigDecimal(String.valueOf(a)));
 	}
 
 	public static Object plus(Float a, String b) {
@@ -215,7 +215,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object plus(Double a, BigDecimal b) {
-		return b.add(new BigDecimal(a));
+		return b.add(new BigDecimal(String.valueOf(a)));
 	}
 
 	public static Object plus(Double a, String b) {
@@ -271,11 +271,11 @@ public class ArithmeticHandle {
 	}
 
 	public static Object plus(BigDecimal a, Float b) {
-		return a.add(new BigDecimal(b));
+		return a.add(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object plus(BigDecimal a, Double b) {
-		return a.add(new BigDecimal(b));
+		return a.add(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object plus(BigDecimal a, Long b) {
@@ -453,7 +453,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object minus(Float a, BigDecimal b) {
-		return new BigDecimal(a).subtract(new BigDecimal(a));
+		return b.subtract(new BigDecimal(String.valueOf(a)));
 	}
 	/* float - 操作实现 */
 
@@ -483,7 +483,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object minus(Double a, BigDecimal b) {
-		return new BigDecimal(a).subtract(b);
+		return new BigDecimal(String.valueOf(a)).subtract(b);
 	}
 	/* double - 操作实现 */
 
@@ -531,11 +531,11 @@ public class ArithmeticHandle {
 	}
 
 	public static Object minus(BigDecimal a, Float b) {
-		return a.subtract(new BigDecimal(b));
+		return a.subtract(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object minus(BigDecimal a, Double b) {
-		return a.subtract(new BigDecimal(b));
+		return a.subtract(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object minus(BigDecimal a, Long b) {
@@ -668,7 +668,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object mul(Float a, BigDecimal b) {
-		return new BigDecimal(a).multiply(new BigDecimal(a));
+		return b.multiply(new BigDecimal(String.valueOf(a)));
 	}
 	/* float * 操作实现 */
 
@@ -698,7 +698,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object mul(Double a, BigDecimal b) {
-		return new BigDecimal(a).multiply(b);
+		return new BigDecimal(String.valueOf(a)).multiply(b);
 	}
 	/* double * 操作实现 */
 
@@ -746,11 +746,11 @@ public class ArithmeticHandle {
 	}
 
 	public static Object mul(BigDecimal a, Float b) {
-		return a.multiply(new BigDecimal(b));
+		return a.multiply(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object mul(BigDecimal a, Double b) {
-		return a.multiply(new BigDecimal(b));
+		return a.multiply(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object mul(BigDecimal a, Long b) {
@@ -883,7 +883,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object divide(Float a, BigDecimal b) {
-		return new BigDecimal(a).divide(new BigDecimal(a));
+		return new BigDecimal(String.valueOf(a)).divide(b);
 	}
 	/* float / 操作实现 */
 
@@ -913,7 +913,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object divide(Double a, BigDecimal b) {
-		return new BigDecimal(a).divide(b);
+		return new BigDecimal(String.valueOf(a)).divide(b);
 	}
 	/* double / 操作实现 */
 
@@ -961,11 +961,11 @@ public class ArithmeticHandle {
 	}
 
 	public static Object divide(BigDecimal a, Float b) {
-		return a.divide(new BigDecimal(b));
+		return a.divide(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object divide(BigDecimal a, Double b) {
-		return a.divide(new BigDecimal(b));
+		return a.divide(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object divide(BigDecimal a, Long b) {
@@ -1099,7 +1099,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object divideAndRemainder(Float a, BigDecimal b) {
-		return new BigDecimal(a).divideAndRemainder(new BigDecimal(a));
+		return new BigDecimal(String.valueOf(a)).divideAndRemainder(b);
 	}
 	/* float % 操作实现 */
 
@@ -1129,7 +1129,7 @@ public class ArithmeticHandle {
 	}
 
 	public static Object divideAndRemainder(Double a, BigDecimal b) {
-		return new BigDecimal(a).divideAndRemainder(b);
+		return new BigDecimal(String.valueOf(a)).divideAndRemainder(b);
 	}
 	/* double % 操作实现 */
 
@@ -1177,11 +1177,11 @@ public class ArithmeticHandle {
 	}
 
 	public static Object divideAndRemainder(BigDecimal a, Float b) {
-		return a.divideAndRemainder(new BigDecimal(b));
+		return a.divideAndRemainder(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object divideAndRemainder(BigDecimal a, Double b) {
-		return a.divideAndRemainder(new BigDecimal(b));
+		return a.divideAndRemainder(new BigDecimal(String.valueOf(b)));
 	}
 
 	public static Object divideAndRemainder(BigDecimal a, Long b) {
