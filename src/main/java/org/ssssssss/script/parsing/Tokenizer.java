@@ -220,7 +220,7 @@ public class Tokenizer {
 				if (stream.matchAny(true, "L", "l")) {
 					Span span = stream.endSpan();
 					String text = span.getText();
-					tokens.add(new LiteralToken(TokenType.LongLiteral, span, Long.parseLong(text.substring(0, text.length() - 1).replace("_",""), 2)));
+					tokens.add(new LiteralToken(TokenType.LongLiteral, span, Long.parseLong(text.substring(2, text.length() - 1).replace("_",""), 2)));
 					return true;
 				}
 				tokens.add(autoNumberType(stream.endSpan(), 2));
