@@ -5,7 +5,18 @@ import org.ssssssss.script.MagicScriptError;
 import org.ssssssss.script.parsing.ast.*;
 import org.ssssssss.script.parsing.ast.binary.AssigmentOperation;
 import org.ssssssss.script.parsing.ast.linq.*;
+import org.ssssssss.script.parsing.ast.literal.BooleanLiteral;
+import org.ssssssss.script.parsing.ast.literal.ByteLiteral;
+import org.ssssssss.script.parsing.ast.literal.DoubleLiteral;
+import org.ssssssss.script.parsing.ast.literal.FloatLiteral;
+import org.ssssssss.script.parsing.ast.literal.IntegerLiteral;
+import org.ssssssss.script.parsing.ast.literal.LongLiteral;
+import org.ssssssss.script.parsing.ast.literal.NullLiteral;
+import org.ssssssss.script.parsing.ast.literal.RegexpLiteral;
+import org.ssssssss.script.parsing.ast.literal.ShortLiteral;
+import org.ssssssss.script.parsing.ast.literal.StringLiteral;
 import org.ssssssss.script.parsing.ast.literal.*;
+import org.ssssssss.script.parsing.ast.statement.Spread;
 import org.ssssssss.script.parsing.ast.statement.*;
 
 import java.util.*;
@@ -48,6 +59,7 @@ public class Parser {
 	private static final List<String> keywords = Arrays.asList("import", "as", "var", "let", "const", "return", "break", "continue", "if", "for", "in", "new", "true", "false", "null", "else", "try", "catch", "finally", "async", "while", "exit", "and", "or", "throw"/*, "assert"*/);
 	private static final List<String> linqKeywords = Arrays.asList("from", "join", "left", "group", "by", "as", "having", "and", "or", "in", "where", "on", "limit", "offset");
 	private VarScope varNames = new VarScope();
+	private VarScope rootvarNames = varNames;
 	private final List<Span> spans = new ArrayList<>();
 	private final Set<VarIndex> varIndices = new LinkedHashSet<>();
 	private int varCount = 0;
@@ -115,11 +127,11 @@ public class Parser {
 			result = parseThrow();
 		} else {
 			int index = stream.makeIndex();
-			if (stream.match(Identifier, true) && stream.match(Identifier, false)){
+			if (stream.match(Identifier, true) && stream.match(Identifier, false)) {
 				stream.resetIndex(index);
 				result = parseVarDefine();
 			}
-			if(result == null){
+			if (result == null) {
 				stream.resetIndex(index);
 				result = parseExpression(expectRightCurly);
 			}
@@ -140,13 +152,21 @@ public class Parser {
 					return varIndex;
 				}
 			}
-		}while((varIndices = varIndices.getParent())!= null);
-		return add(new VarIndex(name, varCount++, true));
+		} while ((varIndices = varIndices.getParent()) != null);
+		return add(new VarIndex(name, varCount++, true), true);
 	}
 
 	private VarIndex add(VarIndex varIndex) {
+		return add(varIndex, false);
+	}
+
+	private VarIndex add(VarIndex varIndex, boolean isRoot) {
+		if (isRoot) {
+			rootvarNames.add(varIndex);
+		} else {
+			varNames.add(varIndex);
+		}
 		varIndices.add(varIndex);
-		varNames.add(varIndex);
 		return varIndex;
 	}
 
@@ -195,6 +215,7 @@ public class Parser {
 		Expression expression = parseExpression();
 		return new Throw(addSpan(opening, stream.getPrev().getSpan()), expression);
 	}
+
 	private Node parseAssert() {
 		int index = stream.makeIndex();
 		try {
@@ -598,9 +619,9 @@ public class Parser {
 		linqLevel--;
 		Expression limit = null;
 		Expression offset = null;
-		if(stream.match("limit", true, true)){
+		if (stream.match("limit", true, true)) {
 			limit = parseExpression();
-			if(stream.match("offset", true, true)){
+			if (stream.match("offset", true, true)) {
 				offset = parseExpression();
 
 			}
