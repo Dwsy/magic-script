@@ -803,15 +803,23 @@ public class Parser {
 				}
 			}
 			boolean isStringKey;
-			if (isStringKey = stream.match(StringLiteral, false)) {
+			if (isStringKey = stream.match(StringLiteral, false)) {	// "key" 'key' """key"""
 				key = createStringLiteral(stream.expect(StringLiteral));
-			} else {
+			} else if (stream.match(LeftBracket, false)) {	// [key]
+				Span opening = stream.expect(LeftBracket).getSpan();
+				stream.expect(Identifier);
+				Span closing = stream.expect(RightBracket).getSpan();
+				Span span = new Span(opening, closing);
+				String dynamicKey = span.getText();
+				dynamicKey = dynamicKey.substring(1, dynamicKey.length() - 1);
+				key = new VariableAccess(span, add(dynamicKey));
+			} else {	// key
 				key = createStringLiteral(stream.expect(Identifier));
 			}
 			keys.add(key);
 			if (stream.match(false, Comma, RightCurly)) {
 				stream.match(Comma, true);
-				if (!isStringKey) {
+				if (!isStringKey && !(key instanceof VariableAccess)) {
 					values.add(new VariableAccess(key.getSpan(), add(key.getSpan().getText())));
 				} else {
 					values.add(key);

@@ -71,7 +71,7 @@ public class GrammarTests extends BaseTest {
 
 	@Test
 	public void loopMapTest() {
-		Assert.assertEquals("key1key2key3-6", execute("grammar/loopMap.ms"));
+		Assert.assertEquals("key1key2key3key4k5-15", execute("grammar/loopMap.ms"));
 	}
 
 	@Test
