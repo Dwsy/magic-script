@@ -29,6 +29,8 @@ public class MagicScriptContext {
 
 	private Variables variables;
 
+	private String scriptName;
+
 	public MagicScriptContext() {
 	}
 
@@ -48,6 +50,14 @@ public class MagicScriptContext {
 	 */
 	public static void remove() {
 		CONTEXT_THREAD_LOCAL.remove();
+	}
+
+	public String getScriptName() {
+		return scriptName;
+	}
+
+	public void setScriptName(String scriptName) {
+		this.scriptName = scriptName;
 	}
 
 	/**
@@ -134,7 +144,9 @@ public class MagicScriptContext {
 			MagicScriptRuntime runtime = magicScript.compile();
 			Map<String, Object> varMap = new LinkedHashMap<>(this.rootVariables);
 			varMap.putAll(variables.getVariables());
-			return runtime.execute(new MagicScriptContext(varMap));
+			MagicScriptContext context = new MagicScriptContext(varMap);
+			context.setScriptName(this.getScriptName());
+			return runtime.execute(context);
 		} catch (Exception e) {
 			Throwable throwable = MagicScriptError.unwrap(e);
 			if (throwable instanceof MagicScriptException) {

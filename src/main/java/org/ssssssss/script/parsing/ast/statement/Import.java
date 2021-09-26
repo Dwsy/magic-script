@@ -2,7 +2,9 @@ package org.ssssssss.script.parsing.ast.statement;
 
 import org.ssssssss.script.MagicResourceLoader;
 import org.ssssssss.script.MagicScriptContext;
+import org.ssssssss.script.asm.Label;
 import org.ssssssss.script.compile.MagicScriptCompiler;
+import org.ssssssss.script.functions.DynamicModuleImport;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
 import org.ssssssss.script.parsing.ast.Node;
@@ -44,8 +46,19 @@ public class Import extends Node {
 			}
 			compiler.pre_store(varIndex)    // 保存变量前的准备
 					.ldc(packageName)    // 包名&函数名
-					.invoke(INVOKESTATIC, MagicResourceLoader.class, methodName, Object.class, String.class)    // 加载资源
-					.store();    // 保存变量
+					.invoke(INVOKESTATIC, MagicResourceLoader.class, methodName, Object.class, String.class);    // 加载资源
+			if (this.module) {
+				// if(module instanceof DynamicModuleImport){ module = ((DynamicModuleImport)module).getDynamicModule(context); }
+				Label end = new Label();
+				compiler.insn(DUP)
+						.typeInsn(INSTANCEOF, DynamicModuleImport.class)
+						.jump(IFEQ, end)
+						.typeInsn(CHECKCAST, DynamicModuleImport.class)
+						.load1()
+						.invoke(INVOKEINTERFACE, DynamicModuleImport.class, "getDynamicModule", true, Object.class, MagicScriptContext.class)
+						.label(end);
+			}
+			compiler.store();    // 保存变量
 		}
 	}
 }

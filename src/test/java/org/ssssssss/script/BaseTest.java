@@ -32,6 +32,7 @@ public class BaseTest {
 		Object value = null;
 		t = System.currentTimeMillis();
 		MagicScriptContext context = new MagicScriptContext();
+		context.setScriptName(filename);
 		try {
 			MagicScriptContext.set(context);
 			value = runtime.execute(context);

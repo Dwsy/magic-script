@@ -5,6 +5,7 @@ import org.ssssssss.script.compile.MagicScriptCompileException;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.exception.MagicExitException;
 import org.ssssssss.script.exception.MagicScriptException;
+import org.ssssssss.script.functions.DynamicModuleImport;
 import org.ssssssss.script.parsing.Parser;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
@@ -149,7 +150,13 @@ public class MagicScript extends CompiledScript {
 			Object root = bindings.get(CONTEXT_ROOT);
 			if (root instanceof MagicScriptContext) {
 				MagicScriptContext rootContext = (MagicScriptContext) root;
-				rootContext.putMapIntoContext(MagicScriptEngine.getDefaultImports());
+				MagicScriptEngine.getDefaultImports().forEach((name, value) -> {
+					if(value instanceof DynamicModuleImport){
+						rootContext.set(name, ((DynamicModuleImport)value).getDynamicModule(rootContext));
+					}else{
+						rootContext.set(name, value);
+					}
+				});
 				return execute(rootContext);
 			} else {
 				throw new MagicScriptException("参数不正确！");
