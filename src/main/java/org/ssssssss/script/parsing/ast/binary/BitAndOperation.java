@@ -18,6 +18,7 @@ public class BitAndOperation extends BinaryOperation {
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.compile(getLeftOperand())
 				.compile(getRightOperand())
+				.lineNumber(getSpan())
 				.bit("and");
 	}
 }

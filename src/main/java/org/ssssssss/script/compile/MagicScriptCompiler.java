@@ -74,7 +74,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 */
 	private static final int[] ICONST = {ICONST_M1, ICONST_0, ICONST_1, ICONST_2, ICONST_3, ICONST_4, ICONST_5};
 
-	private final List<Span> spans;
+	private final List<Span> spans = new ArrayList<>();
 
 	private int functionIndex = 0;
 
@@ -84,9 +84,8 @@ public class MagicScriptCompiler implements Opcodes {
 
 	private int lastLineNumber = -1;
 
-	public MagicScriptCompiler(Set<VarIndex> varIndices, List<Span> spans, boolean debug) {
+	public MagicScriptCompiler(Set<VarIndex> varIndices, boolean debug) {
 		this.varIndices = varIndices;
-		this.spans = spans;
 		this.debug = debug;
 		// 创建类并继承 MagicScriptRuntime
 		classWriter = new ClassWriter(COMPUTE_FRAMES | COMPUTE_MAXS);
@@ -99,6 +98,10 @@ public class MagicScriptCompiler implements Opcodes {
 				.pop();
 		// 创建execute方法
 		createMethod(ACC_PUBLIC, "execute", make_descriptor(Object.class, MagicScriptContext.class));
+	}
+
+	public List<Span> getSpans() {
+		return spans;
 	}
 
 	/**
@@ -181,6 +184,16 @@ public class MagicScriptCompiler implements Opcodes {
 		return compile(node, false);
 	}
 
+	public MagicScriptCompiler lineNumber(Span span){
+		spans.add(span);
+		MethodVisitor mv = _this();
+		Label label = new Label();
+		// 设置行号（节点序号）
+		mv.visitLabel(label);
+		mv.visitLineNumber(spans.size() - 1, label);
+		return this;
+	}
+
 	/**
 	 * 编译AST节点
 	 *
@@ -191,14 +204,7 @@ public class MagicScriptCompiler implements Opcodes {
 		if (node == null) {
 			return insn(ACONST_NULL);
 		} else {
-			int index = spans.indexOf(node.getSpan()) + 1;
-			if (index > 0) {
-				MethodVisitor mv = _this();
-				Label label = new Label();
-				// 设置行号（节点序号）
-				mv.visitLabel(label);
-				mv.visitLineNumber(index, label);
-			}
+			lineNumber(node.getSpan());
 			if (debug) {
 				Span.Line currentLine = node.getSpan().getLine();
 				int line = currentLine.getLineNumber();
@@ -232,12 +238,6 @@ public class MagicScriptCompiler implements Opcodes {
 
 	public MagicScriptCompiler tryCatch(Label start, Label end, Label handle, Class<?> target) {
 		_this().visitTryCatchBlock(start, end, handle, getJvmType(target));
-		return this;
-	}
-
-	public MagicScriptCompiler tryCatch(Label start, Label end, Label handle, List<Node> finallyBlock) {
-		finallyStack.push(finallyBlock);
-		_this().visitTryCatchBlock(start, end, handle, getJvmType(null));
 		return this;
 	}
 
@@ -276,8 +276,8 @@ public class MagicScriptCompiler implements Opcodes {
 	/**
 	 * 加载context
 	 */
-	public MagicScriptCompiler newArrayList() {
-		return this.typeInsn(NEW, ArrayList.class)
+	public void newArrayList() {
+		this.typeInsn(NEW, ArrayList.class)
 				.insn(DUP)
 				.invoke(INVOKESPECIAL, ArrayList.class, "<init>", void.class);
 	}
@@ -378,20 +378,6 @@ public class MagicScriptCompiler implements Opcodes {
 	public MagicScriptCompiler store(int index) {
 		_this().visitVarInsn(ASTORE, index);
 		return this;
-	}
-
-	/**
-	 * 写变量前的准备
-	 */
-	public MagicScriptCompiler pre_store(String name) {
-		List<String> varList = vars.peek();
-		int index = varList.indexOf(name) + 1;
-		if (index == 0) {
-			varList.add(name);
-			index = varList.size();
-		}
-		_this().visitVarInsn(ASTORE, 1);
-		return visitInt(index);
 	}
 
 	/**

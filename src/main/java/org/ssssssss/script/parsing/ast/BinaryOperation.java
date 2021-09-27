@@ -10,7 +10,6 @@ import org.ssssssss.script.parsing.ast.statement.VariableAccess;
 
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
 
 public abstract class BinaryOperation extends Expression {
 
@@ -28,7 +27,7 @@ public abstract class BinaryOperation extends Expression {
 			MagicScriptError.error("const定义的变量不能被修改", new Span(left.getSpan(), right.getSpan()));
 		}
 		Expression expression = null;
-		Span span = operator.getSpan();
+		Span span = new Span(left.getSpan(), right.getSpan());
 		switch (operator.getType()) {
 			case Assignment:
 				expression = linqLevel == 0 ? new AssigmentOperation(left, span, right) : new EqualOperation(left, span, right, false);
@@ -180,11 +179,6 @@ public abstract class BinaryOperation extends Expression {
 		}
 		return -2;
 
-	}
-
-	@Override
-	public List<Span> visitSpan() {
-		return mergeSpans(leftOperand, rightOperand);
 	}
 
 	@Override

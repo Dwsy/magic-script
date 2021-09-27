@@ -24,11 +24,6 @@ public class TryStatement extends Node {
 	}
 
 	@Override
-	public List<Span> visitSpan() {
-		return mergeSpans(tryBlock, catchBlock, finallyBlock);
-	}
-
-	@Override
 	public void visitMethod(MagicScriptCompiler compiler) {
 		tryBlock.forEach(it -> it.visitMethod(compiler));
 		catchBlock.forEach(it -> it.visitMethod(compiler));

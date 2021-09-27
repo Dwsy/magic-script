@@ -5,8 +5,6 @@ import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.ast.BinaryOperation;
 import org.ssssssss.script.parsing.ast.Expression;
 
-import java.util.List;
-
 /**
  * / 操作
  */
@@ -17,14 +15,10 @@ public class DivisionOperation extends BinaryOperation {
 	}
 
 	@Override
-	public List<Span> visitSpan() {
-		return mergeSpans(getSpan());
-	}
-
-	@Override
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.visit(getLeftOperand())
 				.visit(getRightOperand())
+				.lineNumber(getSpan())
 				.arithmetic("divide");
 	}
 }

@@ -102,7 +102,7 @@ public class MagicScriptError {
 		String className = runtime.getClass().getName();
 		for (StackTraceElement element : elements) {
 			if (element.getLineNumber() > -1 && element.getClassName().equals(className)) {
-				Span currentSpan = runtime.getSpan(element.getLineNumber() - 1);
+				Span currentSpan = runtime.getSpan(element.getLineNumber());
 				elementList.add(new StackTraceElement(element.getClassName(), element.getMethodName(), element.getFileName(), currentSpan.getLine().getLineNumber()));
 				if(span == null){
 					span = currentSpan;

@@ -18,6 +18,7 @@ public class SubtractionOperation extends BinaryOperation {
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.visit(getLeftOperand())
 				.visit(getRightOperand())
+				.lineNumber(getSpan())
 				.arithmetic("minus");
 	}
 }

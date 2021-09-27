@@ -18,6 +18,7 @@ public class LessEqualOperation extends BinaryOperation {
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.compile(getLeftOperand())
 				.compile(getRightOperand())
+				.lineNumber(getSpan())
 				.operator("less_equals");
 	}
 }

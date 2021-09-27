@@ -21,6 +21,7 @@ public class EqualOperation extends BinaryOperation {
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.compile(getLeftOperand())
 				.compile(getRightOperand())
+				.lineNumber(getSpan())
 				.operator(accurate ? "accurate_equals" : "equals");
 	}
 }

@@ -7,7 +7,6 @@ import org.ssssssss.script.exception.MagicExitException;
 import org.ssssssss.script.exception.MagicScriptException;
 import org.ssssssss.script.functions.DynamicModuleImport;
 import org.ssssssss.script.parsing.Parser;
-import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
 import org.ssssssss.script.parsing.ast.Expression;
 import org.ssssssss.script.parsing.ast.Node;
@@ -45,18 +44,15 @@ public class MagicScript extends CompiledScript {
 	 */
 	private final Set<VarIndex> varIndices;
 
-	private final List<Span> spans;
-
 	/**
 	 * 编译后的类
 	 */
 	private MagicScriptRuntime runtime;
 
-	private boolean debug = false;
+	private boolean debug;
 
-	private MagicScript(List<Node> nodes, List<Span> spans, Set<VarIndex> varIndices, ScriptEngine scriptEngine, boolean debug) {
+	private MagicScript(List<Node> nodes, Set<VarIndex> varIndices, ScriptEngine scriptEngine, boolean debug) {
 		this.nodes = nodes;
-		this.spans = spans;
 		this.varIndices = varIndices;
 		this.scriptEngine = scriptEngine;
 		this.debug = debug;
@@ -78,14 +74,7 @@ public class MagicScript extends CompiledScript {
 		source = debug ? source.substring(DEBUG_MARK.length()) : source;
 		List<Node> nodes = parser.parse(expression ? "return " + source : source);
 		Set<VarIndex> varIndices = parser.getVarIndices();
-		return new MagicScript(nodes, Node.mergeSpans(nodes), varIndices, scriptEngine, debug);
-	}
-
-	/**
-	 * 根据编号获得Span
-	 */
-	public Span getSpan(int index) {
-		return spans.get(index);
+		return new MagicScript(nodes, varIndices, scriptEngine, debug);
 	}
 
 	Object execute(MagicScriptContext magicScriptContext) {
@@ -110,7 +99,7 @@ public class MagicScript extends CompiledScript {
 			return runtime;
 		}
 		try {
-			MagicScriptCompiler compiler = new MagicScriptCompiler(this.varIndices, this.spans, this.debug);
+			MagicScriptCompiler compiler = new MagicScriptCompiler(this.varIndices, this.debug);
 			// 如果只是一个表达式
 			if (nodes.size() == 1 && nodes.get(0) instanceof Expression) {
 				Node node = nodes.get(0);
@@ -133,7 +122,7 @@ public class MagicScript extends CompiledScript {
 			// 设置变量名字
 			runtime.setVarNames(varIndices.stream().map(VarIndex::getName).toArray(String[]::new));
 			// 设置所有Span
-			runtime.setSpans(this.spans);
+			runtime.setSpans(compiler.getSpans());
 			return runtime;
 		} catch (MagicScriptException mse){
 			throw new MagicScriptCompileException(mse.getSimpleMessage(), mse);

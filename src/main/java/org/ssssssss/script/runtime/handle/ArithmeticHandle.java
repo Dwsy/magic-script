@@ -1199,6 +1199,6 @@ public class ArithmeticHandle {
 	}
 
 	private static Object reject(Object a, Object b, String symbol) throws IllegalArgumentException {
-		throw new IllegalArgumentException(String.format("`%s` 运算不支持 (%s,%s) 类型", symbol, a.getClass().getName(), b.getClass().getName()));
+		throw new IllegalArgumentException(String.format("`%s` 运算不支持 (%s,%s) 类型", symbol, a == null ? "null" : a.getClass().getName(), b == null ? "null" : b.getClass().getName()));
 	}
 }
