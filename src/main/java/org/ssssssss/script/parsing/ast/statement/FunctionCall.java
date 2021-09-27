@@ -53,6 +53,7 @@ public class FunctionCall extends Expression {
 			compiler.insn(AASTORE);
 		}
 		compiler.visit(function)    // 访问函数
+				.lineNumber(getSpan())
 				.call("invoke_function", 5);    // 调用函数
 	}
 }

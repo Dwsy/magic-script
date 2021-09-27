@@ -28,6 +28,7 @@ public class NewStatement extends Expression {
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.visit(target)    // 访问目标
 				.newArray(arguments)    // 访问参数
+				.lineNumber(getSpan())
 				.call("invoke_new_instance", 2);    // 执行new操作
 	}
 }
