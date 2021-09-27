@@ -2,7 +2,9 @@ package org.ssssssss.script.runtime;
 
 import org.ssssssss.script.MagicScriptContext;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class Variables {
@@ -69,17 +71,25 @@ public class Variables {
 	public static Variables get(){
 		return VARIABLES_THREAD_LOCAL.get();
 	}
+
 	public Map<String, Object> getVariables(){
-		Map<String, Object> variables = new LinkedHashMap<>();
-		if(parent != null){
-			variables.putAll(parent.getVariables());
-		}
 		MagicScriptContext context = MagicScriptContext.get();
+		Map<String, Object> variables = new LinkedHashMap<>(context.getRootVariables());
+		Variables _p = parent;
+		List<Object[]> elements = new ArrayList<>();
+		elements.add(this.elements);
+		while (_p != null){
+			elements.add(_p.elements);
+			_p = _p.parent;
+		}
 		String[] varNames = context.getVarNames();
-		for (int i = 0,len = elements.length; i < len; i++) {
-			Object value = elements[i];
-			if(value != null){
-				variables.put(varNames[i], value);
+		for (int j = elements.size() - 1; j >=0; j--) {
+			Object[] element = elements.get(j);
+			for (int i = 0,len = element.length; i < len; i++) {
+				Object value = element[i];
+				if(value != null){
+					variables.put(varNames[i], value);
+				}
 			}
 		}
 		return variables;
