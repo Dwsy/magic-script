@@ -43,8 +43,7 @@ public class ForStatement extends Node {
 	public void compile(MagicScriptCompiler compiler) {
 		Label start = new Label();
 		Label end = new Label();
-		compiler.start(start)    // 标记 continue 位置
-				.end(end)    // 标记 break 位置
+		compiler.markLabel(start, end)    // 标记 continue 、 break位置
 				.pre_store(anonymousVariable)
 				//	初始化 iterator
 				.compile(mapOrArray)
@@ -79,6 +78,7 @@ public class ForStatement extends Node {
 				// 移除 key 变量
 				.remove(indexOrKey)
 				// 移除 value 变量
-				.remove(value);
+				.remove(value)
+				.exitLabel();
 	}
 }

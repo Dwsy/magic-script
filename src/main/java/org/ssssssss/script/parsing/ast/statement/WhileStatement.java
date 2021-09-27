@@ -35,8 +35,7 @@ public class WhileStatement extends Node {
 	public void compile(MagicScriptCompiler compiler) {
 		Label start = new Label();
 		Label end = new Label();
-		compiler.start(start)    // 标记 continue 位置
-				.end(end)    // 标记 break 位置
+		compiler.markLabel(start, end)    // 标记 continue 和 break 位置
 				.label(start)
 				// 判断是否为true
 				.visit(condition)
@@ -47,6 +46,8 @@ public class WhileStatement extends Node {
 				.compile(trueBlock)
 				// 执行完毕后跳转到循环起始位置
 				.jump(GOTO, start)
-				.label(end);
+				.label(end)
+				.exitLabel();
+
 	}
 }

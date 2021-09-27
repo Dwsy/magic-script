@@ -130,18 +130,18 @@ public class MagicScriptCompiler implements Opcodes {
 	}
 
 	/**
-	 * 标识continue位置
+	 * 标识continue和break位置
 	 */
-	public MagicScriptCompiler start(Label label) {
-		labelStack.peek()[0] = label;
+	public MagicScriptCompiler markLabel(Label start,Label end) {
+		labelStack.push(new Label[]{start, end});
 		return this;
 	}
 
 	/**
-	 * 标识end位置
+	 * 消除标记
 	 */
-	public MagicScriptCompiler end(Label label) {
-		labelStack.peek()[1] = label;
+	public MagicScriptCompiler exitLabel() {
+		labelStack.pop();
 		return this;
 	}
 
