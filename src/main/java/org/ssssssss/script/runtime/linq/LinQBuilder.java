@@ -132,6 +132,8 @@ public class LinQBuilder {
 	private void processRow(Object item, Map<String, Object> row, SelectField field) {
 		if (item instanceof Map) {
 			row.putAll((Map<String, Object>) item);
+		} else if (field.isWhole() && item instanceof List) {
+			row.putAll((Map<String, Object>) StreamExtension.first(item));
 		} else {
 			row.put(field.getAliasName(), item);
 		}
@@ -262,7 +264,7 @@ public class LinQBuilder {
 					variables.setValue(join.getAliasIndex(), joinItem);
 					if (OperatorHandle.isTrue(apply(join.getCondition(), variables, EMPTY_PARAMETER))) {
 						joinResult.addValue(joinItem);
-						if (join.isLeftJoin()) {
+						if (!join.isLeftJoin()) {
 							break;
 						}
 					}

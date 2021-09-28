@@ -23,4 +23,8 @@ public class SelectField {
 	public String getAliasName() {
 		return aliasName;
 	}
+
+	public boolean isWhole(){
+		return aliasIndex == -1 && "*".equals(aliasName);
+	}
 }

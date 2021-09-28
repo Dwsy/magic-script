@@ -434,7 +434,7 @@ public class StreamExtension {
 	}
 
 	@Comment("返回集合中的第一个元素")
-	public Object first(Object source){
+	public static Object first(Object source){
 		List<Object> objects = arrayLikeToList(source);
 		return objects.size() > 0 ? objects.get(0) : null;
 	}
