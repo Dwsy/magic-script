@@ -47,7 +47,7 @@ public class BitHandle {
 			}
 		}
 		target = target.asType(methodType(Object.class, Object.class, Object.class));
-		catchException(target, ClassCastException.class, dropArguments(callSite.fallback,0,ClassCastException.class));
+		target = catchException(target, ClassCastException.class, dropArguments(callSite.fallback,0,ClassCastException.class));
 		callSite.setTarget(target);
 		return target.invokeWithArguments(args);
 	}
