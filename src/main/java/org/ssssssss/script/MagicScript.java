@@ -31,7 +31,6 @@ public class MagicScript extends CompiledScript {
 
 	public static final String DEBUG_MARK = "!# DEBUG\r\n";
 
-	private static final MagicScriptClassLoader classLoader = new MagicScriptClassLoader(Thread.currentThread().getContextClassLoader());
 	/**
 	 * 所有语句
 	 */
@@ -116,7 +115,7 @@ public class MagicScript extends CompiledScript {
 				// 编译其它语句
 				compiler.compile(nodeMap.get(Boolean.FALSE));
 			}
-			Class<MagicScriptRuntime> clazz = classLoader.load(compiler.getClassName(), compiler.bytecode());
+			Class<MagicScriptRuntime> clazz = new MagicScriptClassLoader(Thread.currentThread().getContextClassLoader()).load(compiler.getClassName(), compiler.bytecode());
 			Constructor<MagicScriptRuntime> constructor = clazz.getConstructor();
 			this.runtime = constructor.newInstance();    // 创建运行时实例
 			// 设置变量名字
