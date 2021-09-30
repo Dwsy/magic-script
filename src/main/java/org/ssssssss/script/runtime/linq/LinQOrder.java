@@ -4,9 +4,9 @@ import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 
 public class LinQOrder {
 
-	private MagicScriptLambdaFunction function;
+	private final MagicScriptLambdaFunction function;
 
-	private int order;
+	private final int order;
 
 	public LinQOrder(MagicScriptLambdaFunction function, int order) {
 		this.function = function;

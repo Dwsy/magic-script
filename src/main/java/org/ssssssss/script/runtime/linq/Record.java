@@ -1,40 +1,34 @@
 package org.ssssssss.script.runtime.linq;
 
+import org.ssssssss.script.runtime.Variables;
+
+import java.util.Collections;
+import java.util.List;
+
 public class Record {
 
-	private Object value;
+	private final Object value;
 
-	private Object joinValue;
-
-	private int joinIndex = -1;
+	private final List<JoinValue> joinValues;
 
 	public Record(Object value) {
-		this.value = value;
+		this(value, Collections.emptyList());
 	}
 
-	public Record(Object value, Object joinValue, int joinIndex) {
+	public Record(Object value, List<JoinValue> joinValues) {
 		this.value = value;
-		this.joinValue = joinValue;
-		this.joinIndex = joinIndex;
-	}
-
-	public int getJoinIndex() {
-		return joinIndex;
+		this.joinValues = joinValues;
 	}
 
 	public Object getValue() {
 		return value;
 	}
 
-	public Object getJoinValue() {
-		return joinValue;
+	public List<JoinValue> getJoinValues() {
+		return joinValues;
 	}
 
-	public void setValue(Object value) {
-		this.value = value;
-	}
-
-	public void setJoinValue(Object joinValue) {
-		this.joinValue = joinValue;
+	public void setVariableValue(Variables variables){
+		this.joinValues.forEach(joinValue -> variables.setValue(joinValue.getIndex(), joinValue.getValue()));
 	}
 }

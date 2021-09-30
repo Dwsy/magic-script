@@ -6,35 +6,23 @@ import java.util.List;
 
 public class LinQJoinValue {
 
-	private MagicScriptLambdaFunction condition;
+	private final MagicScriptLambdaFunction condition;
 
-	private List<Object> target;
+	private final List<Object> target;
 
-	private boolean isLeftJoin;
-
-	private String aliasName;
+	private final boolean isLeftJoin;
 
 	private int aliasIndex = -1;
 
-	public LinQJoinValue(List<Object> target, int aliasIndex) {
-		this.target = target;
-		this.aliasIndex = aliasIndex;
-	}
-
-	public LinQJoinValue(MagicScriptLambdaFunction condition, List<Object> objects, boolean isLeftJoin, String aliasName, int aliasIndex) {
+	public LinQJoinValue(MagicScriptLambdaFunction condition, List<Object> objects, boolean isLeftJoin, int aliasIndex) {
 		this.condition = condition;
 		this.target = objects;
 		this.isLeftJoin = isLeftJoin;
-		this.aliasName = aliasName;
 		this.aliasIndex = aliasIndex;
 	}
 
 	public MagicScriptLambdaFunction getCondition() {
 		return condition;
-	}
-
-	public void addValue(Object value){
-		target.add(value);
 	}
 
 	public int size(){
@@ -47,10 +35,6 @@ public class LinQJoinValue {
 
 	public boolean isLeftJoin() {
 		return isLeftJoin;
-	}
-
-	public String getAliasName() {
-		return aliasName;
 	}
 
 	public int getAliasIndex() {

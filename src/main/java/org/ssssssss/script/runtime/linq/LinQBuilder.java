@@ -73,8 +73,8 @@ public class LinQBuilder {
 		return this;
 	}
 
-	public LinQBuilder join(MagicScriptLambdaFunction condition, Object object, boolean isLeftJoin, String aliasName, int aliasIndex) {
-		joins.add(new LinQJoinValue(condition, convertToList(object), isLeftJoin, aliasName, aliasIndex));
+	public LinQBuilder join(MagicScriptLambdaFunction condition, Object object, boolean isLeftJoin, int aliasIndex) {
+		joins.add(new LinQJoinValue(condition, convertToList(object), isLeftJoin, aliasIndex));
 		return this;
 	}
 
@@ -113,7 +113,7 @@ public class LinQBuilder {
 		for (Object object : fromObjects) {
 			variables.setValue(fromAliasIndex, object);
 			// 处理 join + where
-			processWhere(processJoin(object), records, object);
+			records.addAll(processWhere(processJoin(object), object));
 		}
 		// 处理 group + having
 		records = processGroup(records);
@@ -145,16 +145,12 @@ public class LinQBuilder {
 		for (Record record : records) {
 			Map<String, Object> row = new LinkedHashMap<>(fieldSize);
 			variables.setValue(fromAliasIndex, record.getValue());
-			if (record.getJoinIndex() != -1) {
-				variables.setValue(record.getJoinIndex(), record.getJoinValue());
-			}
+			record.setVariableValue(variables);
 			for (SelectField field : selects) {
 				MagicScriptLambdaFunction function = field.getFunction();
 				if (function == null) {
 					processRow(record.getValue(), row, field);
-					if (record.getJoinValue() != null) {
-						processRow(record.getJoinValue(), row, field);
-					}
+					record.getJoinValues().forEach(item -> processRow(item, row, field));
 				} else {
 					processRow(apply(function, variables, EMPTY_PARAMETER), row, field);
 				}
@@ -176,34 +172,28 @@ public class LinQBuilder {
 			Map<List<Object>, List<Record>> group = new LinkedHashMap<>();
 			for (Record record : records) {
 				variables.setValue(fromAliasIndex, record.getValue());
-				if (record.getJoinIndex() != -1) {
-					variables.setValue(record.getJoinIndex(), record.getJoinValue());
-				}
+				record.setVariableValue(variables);
 				List<Object> keys = groups.stream().map(field -> apply(field, variables, EMPTY_PARAMETER)).collect(Collectors.toList());
-				List<Record> groupRecords = group.computeIfAbsent(keys, k -> new ArrayList<>());
-				groupRecords.add(record);
+				group.computeIfAbsent(keys, k -> new ArrayList<>()).add(record);
 			}
 			records = new ArrayList<>();
 			for (Map.Entry<List<Object>, List<Record>> entry : group.entrySet()) {
 				List<Record> value = entry.getValue();
-				Record record = value.get(0);
-				List<Object> values = new ArrayList<>(value.size());
-				List<Object> joinValues = new ArrayList<>(value.size());
-				for (Record item : value) {
-					values.add(item.getValue());
-					if (record.getJoinIndex() != -1) {
-						variables.setValue(record.getJoinIndex(), record.getJoinValue());
-						joinValues.add(item.getJoinValue());
-					}
-				}
-				boolean valid = having == null;
-				if (!valid) {
+				Map<Integer, List<Object>> joinMap = new HashMap<>();
+				List<JoinValue> joinValues = new ArrayList<>();
+				value.stream()
+						.map(Record::getJoinValues)
+						.flatMap(Collection::stream)
+						.forEach(item -> joinMap.computeIfAbsent(item.getIndex(), k -> new ArrayList<>()).add(item.getValue()));
+				joinMap.forEach((key, joinValue) -> joinValues.add(new JoinValue(key, joinValue)));
+				Record record = new Record(value.stream().map(Record::getValue).collect(Collectors.toList()), joinValues);
+				boolean valid = true;
+				if (having != null) {
 					variables.setValue(fromAliasIndex, record.getValue());
+					record.setVariableValue(variables);
 					valid = OperatorHandle.isTrue(apply(having, variables, EMPTY_PARAMETER));
 				}
 				if (valid) {
-					record.setValue(values);
-					record.setJoinValue(joinValues);
 					records.add(record);
 				}
 			}
@@ -211,67 +201,72 @@ public class LinQBuilder {
 		return records;
 	}
 
-	private void processWhere(List<LinQJoinValue> joinValues, List<Record> records, Object object) {
+	private List<Record> processWhere(List<Record> records, Object object) {
 		if (where != null) {
-			int maxSize = joinValues.stream().mapToInt(LinQJoinValue::size).sum();
-			for (LinQJoinValue joinValue : joinValues) {
-				List<Object> values = joinValue.getTarget();
-				if (values.size() > 0) {
-					variables.setValue(joinValue.getAliasIndex(), values);
-					for (int i = 0; i < maxSize; i++) {
-						Object value = values.get(Math.min(values.size() - 1, i));
-						if (OperatorHandle.isTrue(apply(where, variables, EMPTY_PARAMETER))) {
-							records.add(new Record(object, value, joinValue.getAliasIndex()));
-						}
-					}
-				}
-			}
-		} else if (!joins.isEmpty()) {
-			for (int i = 0, size = joins.size(); i < size; i++) {
-				LinQJoinValue joinValue = joinValues.get(i);
-				List<Object> values = joinValue.getTarget();
-				if (joins.get(i).isLeftJoin()) {
-					if (!values.isEmpty()) {
-						for (Object value : values) {
-							records.add(new Record(object, value, joinValue.getAliasIndex()));
-						}
-					} else {
-						records.add(new Record(object, Collections.emptyMap(), joinValue.getAliasIndex()));
-					}
-				} else {
-					if (!values.isEmpty()) {
-						records.add(new Record(object, values.get(0), joinValue.getAliasIndex()));
-					}
-				}
-			}
-		} else {
-			records.add(new Record(object));
+			variables.setValue(fromAliasIndex, object);
+			return records.stream()
+					.peek(record -> record.setVariableValue(variables))
+					.filter(record -> OperatorHandle.isTrue(apply(where, variables, EMPTY_PARAMETER)))
+					.collect(Collectors.toList());
 		}
+		return records;
 	}
 
 	private Object apply(MagicScriptLambdaFunction function, Variables variables, Object[] args) {
 		return function.apply(variables, args);
 	}
 
-	private List<LinQJoinValue> processJoin(Object object) {
-		List<LinQJoinValue> joinValues = new ArrayList<>();
+	private List<Record> processJoin(Object object) {
+		// 当没有join语句时，直接返回该行数据
 		if (joins.isEmpty()) {
-			joinValues.add(new LinQJoinValue(Collections.singletonList(object), -1));
-		} else {
-			joins.forEach(join -> {
-				LinQJoinValue joinResult = new LinQJoinValue(new ArrayList<>(), join.getAliasIndex());
-				for (Object joinItem : join.getTarget()) {
-					variables.setValue(join.getAliasIndex(), joinItem);
-					if (OperatorHandle.isTrue(apply(join.getCondition(), variables, EMPTY_PARAMETER))) {
-						joinResult.addValue(joinItem);
-						if (!join.isLeftJoin()) {
-							break;
-						}
+			return Collections.singletonList(new Record(object));
+		}
+		// 定义存放关联结果集的容器并初始化
+		Map<Integer, List<Object>> map = new HashMap<>(joins.size());
+		joins.forEach(join -> map.put(join.getAliasIndex(), new ArrayList<>()));
+
+		for (LinQJoinValue join : joins) {
+			boolean matched = false;
+			for (Object joinItem : join.getTarget()) {
+				// 设置当前关联表所在行的数据
+				variables.setValue(join.getAliasIndex(), joinItem);
+				// 判断关联条件是否成立
+				if (OperatorHandle.isTrue(apply(join.getCondition(), variables, EMPTY_PARAMETER))) {
+					matched = true;
+					// 关联上时，把当前结果存放至容器中
+					map.get(join.getAliasIndex()).add(joinItem);
+					if (!join.isLeftJoin()) {    // 如果不是left join，则跳过后续结果
+						break;
 					}
 				}
-				joinValues.add(joinResult);
-			});
+			}
+			if (!matched && !join.isLeftJoin()) {    // 当不是left join 且没关联上时，直接过滤这一条数据
+				return Collections.emptyList();
+			}
 		}
-		return joinValues;
+		// 计算当前行关联到的行数
+		int maxSize = map.values().stream().mapToInt(Collection::size).max().getAsInt();
+		// 全没关联上，且没有 join
+		if (maxSize == 0) {
+			return Collections.singletonList(new Record(object, map.keySet().stream().map(objects -> new JoinValue(objects, Collections.emptyMap())).collect(Collectors.toList())));
+		}
+		List<Record> records = new ArrayList<>(maxSize);
+		Set<Map.Entry<Integer, List<Object>>> entries = map.entrySet();
+		for (int i = 0; i < maxSize; i++) {
+			List<JoinValue> joinValues = new ArrayList<>(entries.size());
+			for (Map.Entry<Integer, List<Object>> entry : entries) {
+				List<Object> item = entry.getValue();
+				int size = item.size();
+				if (size > 0) {
+					if (size > i) {
+						joinValues.add(new JoinValue(entry.getKey(), item.get(i)));
+					} else {
+						joinValues.add(new JoinValue(entry.getKey(), item.get(size - 1)));
+					}
+				}
+			}
+			records.add(new Record(object, joinValues));
+		}
+		return records;
 	}
 }

@@ -1,8 +1,10 @@
 package org.ssssssss.script.runtime.linq;
 
 public class OrderValue {
-	private Object value;
-	private int order;
+
+	private final Object value;
+
+	private final int order;
 
 	public OrderValue(Object value, int order) {
 		this.value = value;

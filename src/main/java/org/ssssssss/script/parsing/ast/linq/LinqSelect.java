@@ -81,7 +81,7 @@ public class LinqSelect extends Expression {
 					.invoke(INVOKEVIRTUAL, LinQBuilder.class, "where", LinQBuilder.class, MagicScriptLambdaFunction.class);
 		}
 		if (having != null) {
-			compiler.visit(where)
+			compiler.visit(having)
 					.invoke(INVOKEVIRTUAL, LinQBuilder.class, "having", LinQBuilder.class, MagicScriptLambdaFunction.class);
 		}
 		groups.forEach(group -> compiler.visit(group)

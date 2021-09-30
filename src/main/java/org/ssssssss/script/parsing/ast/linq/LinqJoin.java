@@ -53,9 +53,8 @@ public class LinqJoin extends Expression {
 				.lambda(methodName)
 				.visit(target.getExpression())
 				.insn(leftJoin ? ICONST_1 : ICONST_0)
-				.ldc(target.getAlias())
 				.visitInt(target.getVarIndex() == null ? -1 : target.getVarIndex().getIndex())
-				.invoke(INVOKEVIRTUAL, LinQBuilder.class, "join", LinQBuilder.class, MagicScriptLambdaFunction.class, Object.class, boolean.class, String.class, int.class);
+				.invoke(INVOKEVIRTUAL, LinQBuilder.class, "join", LinQBuilder.class, MagicScriptLambdaFunction.class, Object.class, boolean.class, int.class);
 	}
 
 }

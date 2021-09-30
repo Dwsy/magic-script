@@ -37,9 +37,6 @@ public class LinqTests extends BaseTest {
 
 	@Test
 	public void linq_7() {
-		for (int i = 0; i < 1000000000; i++) {
-			System.out.println(i);
-			execute("grammar/linq/linq_7.ms");
-		}
+		execute("grammar/linq/linq_7.ms");
 	}
 }
