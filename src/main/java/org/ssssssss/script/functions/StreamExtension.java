@@ -183,6 +183,59 @@ public class StreamExtension {
 		return toOriginType(target, results);
 	}
 
+	@Comment("查找元素")
+	public Object find(Object target, @Comment("匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function){
+		List<Object> objects = arrayLikeToList(target);
+		for (int i = 0, len = objects.size(); i < len; i++) {
+			Object object = objects.get(i);
+			if (BooleanLiteral.isTrue(function.apply(new Object[]{object, i, len}))) {
+				return object;
+			}
+		}
+		return null;
+	}
+
+	@Comment("查找元素索引")
+	public int findIndex(Object target, @Comment("匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function){
+		List<Object> objects = arrayLikeToList(target);
+		for (int i = 0, len = objects.size(); i < len; i++) {
+			Object object = objects.get(i);
+			if (BooleanLiteral.isTrue(function.apply(new Object[]{object, i, len}))) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	@Comment(value = "合并多个集合, 返回新的集合", origin = true)
+	public Object concat(Object src, Object ... target){
+		List<Object> results = new ArrayList<>(arrayLikeToList(src));
+		if(target != null){
+			for (Object o : target) {
+				results.addAll(arrayLikeToList(o));
+			}
+		}
+		return toOriginType(target, results);
+	}
+
+	@Comment("集合转为Map")
+	public Map<Object, Object> toMap(Object src, @Comment("key值") Function<Object[], Object> mappingKey, @Comment("value值") Function<Object[], Object> mappingValue){
+		List<Object> target = new ArrayList<>(arrayLikeToList(src));
+		int size = target.size();
+		Map<Object, Object> map = new LinkedHashMap<>(size);
+		for (int i = 0; i < size; i++) {
+			Object item = target.get(i);
+			Object[] parameters = new Object[]{item, i, size};
+			map.put(mappingKey.apply(parameters), mappingValue.apply(parameters));
+		}
+		return map;
+	}
+
+	@Comment("集合转为Map")
+	public Map<Object, Object> toMap(Object src, @Comment("key值") Function<Object[], Object> mappingKey){
+		return toMap(src, mappingKey, objects -> objects[0]);
+	}
+
 	/**
 	 * 循环List
 	 *
