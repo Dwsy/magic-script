@@ -85,6 +85,14 @@ public class FunctionCallHandle {
 		if (hasSpread) {
 			args = do_spread(args);
 		}
+		if(args != null){
+			for (int i = 0, len = args.length; i < len; i++) {
+				if(args[i] instanceof MagicScriptLambdaFunction){
+					MagicScriptLambdaFunction function = (MagicScriptLambdaFunction) args[i];
+					args[i] = (Function<Object[], Object>) objects -> function.apply(variables, objects);
+				}
+			}
+		}
 		if (target == null) {
 			method = JavaReflection.getFunction(name, args);
 		} else if (target instanceof MagicScriptLambdaFunction) {
