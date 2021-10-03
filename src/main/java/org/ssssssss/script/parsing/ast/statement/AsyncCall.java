@@ -20,8 +20,8 @@ public class AsyncCall extends Expression {
 	/**
 	 * 默认线程池大小(CPU核心数 * 2)
 	 */
-	private final static int size = Runtime.getRuntime().availableProcessors() * 2;
-	private static ThreadPoolExecutor threadPoolExecutor = setThreadPoolExecutorSize(size);
+	private static ThreadPoolExecutor threadPoolExecutor = setThreadPoolExecutorSize(Runtime.getRuntime().availableProcessors() * 2);
+
 	private final LambdaFunction expression;
 
 	public AsyncCall(Span span, Expression expression) {
@@ -75,12 +75,15 @@ public class AsyncCall extends Expression {
 		private final AtomicLong threadNumber = new AtomicLong(1);
 		private final String namePrefix = "magic-async-";
 
+		@Override
 		public Thread newThread(Runnable r) {
 			Thread t = new Thread(ASYNC_THREAD_GROUP, r, namePrefix + threadNumber.getAndIncrement(), 0);
-			if (t.isDaemon())
+			if (t.isDaemon()) {
 				t.setDaemon(false);
-			if (t.getPriority() != Thread.NORM_PRIORITY)
+			}
+			if (t.getPriority() != Thread.NORM_PRIORITY) {
 				t.setPriority(Thread.NORM_PRIORITY);
+			}
 			return t;
 		}
 	}

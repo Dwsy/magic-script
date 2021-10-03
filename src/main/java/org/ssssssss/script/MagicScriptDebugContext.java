@@ -39,6 +39,7 @@ public class MagicScriptDebugContext extends MagicScriptContext {
 		this.breakpoints = breakpoints;
 	}
 
+	@Override
 	public synchronized void pause(int startRow, int startCol, int endRow, int endCol, Variables variables) throws InterruptedException {
 		if(stepInto || breakpoints.contains(startRow)){
 			this.line = new int[]{startRow, startCol, endRow, endCol};

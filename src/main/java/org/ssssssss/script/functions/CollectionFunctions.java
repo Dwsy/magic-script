@@ -16,10 +16,12 @@ public class CollectionFunctions {
 		return new Iterator<Integer>() {
 			int idx = from;
 
+			@Override
 			public boolean hasNext() {
 				return idx <= to;
 			}
 
+			@Override
 			public Integer next() {
 				return idx++;
 			}

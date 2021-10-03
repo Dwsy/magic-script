@@ -13,7 +13,7 @@ public class VarIndex {
 	private final boolean readonly;
 
 	VarIndex(String name, int index, boolean reference) {
-		this(name, index,reference, false);
+		this(name, index, reference, false);
 	}
 
 	public VarIndex(String name, int index, boolean reference, boolean readonly) {
@@ -41,8 +41,12 @@ public class VarIndex {
 
 	@Override
 	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof VarIndex)) return false;
+		if (this == o) {
+			return true;
+		}
+		if (!(o instanceof VarIndex)) {
+			return false;
+		}
 		VarIndex varIndex = (VarIndex) o;
 		return index == varIndex.index && reference == varIndex.reference && Objects.equals(name, varIndex.name);
 	}

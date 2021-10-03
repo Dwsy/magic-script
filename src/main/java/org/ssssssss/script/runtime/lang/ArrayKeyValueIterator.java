@@ -6,6 +6,7 @@ public class ArrayKeyValueIterator extends ArrayValueIterator implements KeyIter
 		super(target);
 	}
 
+	@Override
 	public Object getKey(){
 		return index - 1;
 	}

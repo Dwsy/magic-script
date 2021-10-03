@@ -169,8 +169,12 @@ public class Span {
 
 	@Override
 	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof Span)) return false;
+		if (this == o) {
+			return true;
+		}
+		if (!(o instanceof Span)) {
+			return false;
+		}
 		Span span = (Span) o;
 		return start == span.start && end == span.end && Objects.equals(source, span.source) && Objects.equals(cachedText, span.cachedText) && Objects.equals(line, span.line);
 	}

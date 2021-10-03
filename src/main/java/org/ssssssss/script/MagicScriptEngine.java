@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEngine, Compilable {
 
-	private static final Map<String, Object> defaultImports = new ConcurrentHashMap<>();
+	private static final Map<String, Object> DEFAULT_IMPORTS = new ConcurrentHashMap<>();
 
 	private static Map<String, ScriptClass> classMap = null;
 
@@ -153,11 +153,11 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 	}
 
 	public static void addDefaultImport(String name, Object target) {
-		defaultImports.put(name, target);
+		DEFAULT_IMPORTS.put(name, target);
 	}
 
 	public static Map<String, Object> getDefaultImports() {
-		return defaultImports;
+		return DEFAULT_IMPORTS;
 	}
 
 	public static Object execute(MagicScript magicScript, MagicScriptContext context) {

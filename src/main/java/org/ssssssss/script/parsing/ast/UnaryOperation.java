@@ -98,11 +98,40 @@ public class UnaryOperation extends Expression {
 						.asInteger()
 						.arithmetic("mul");
 				break;
+			default:break;
 		}
 	}
 
 	public enum UnaryOperator {
-		Not, Negate, Positive, PlusPlus, MinusMinus, BitNot;
+		/**
+		 * !
+		 */
+		Not,
+
+		/**
+		 * -
+		 */
+		Negate,
+
+		/**
+		 * +
+		 */
+		Positive,
+
+		/**
+		 * ++
+		 */
+		PlusPlus,
+
+		/**
+		 * --
+		 */
+		MinusMinus,
+
+		/**
+		 * ~
+		 */
+		BitNot;
 
 		public static UnaryOperator getOperator(Token op) {
 			if (op.getType() == TokenType.Not) {

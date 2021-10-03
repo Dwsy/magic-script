@@ -75,12 +75,12 @@ public class Variables {
 	public Map<String, Object> getVariables(){
 		MagicScriptContext context = MagicScriptContext.get();
 		Map<String, Object> variables = new LinkedHashMap<>(context.getRootVariables());
-		Variables _p = parent;
+		Variables p = parent;
 		List<Object[]> elements = new ArrayList<>();
 		elements.add(this.elements);
-		while (_p != null){
-			elements.add(_p.elements);
-			_p = _p.parent;
+		while (p != null){
+			elements.add(p.elements);
+			p = p.parent;
 		}
 		String[] varNames = context.getVarNames();
 		for (int j = elements.size() - 1; j >=0; j--) {

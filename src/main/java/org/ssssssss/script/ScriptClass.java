@@ -82,8 +82,12 @@ public class ScriptClass {
 
 	@Override
 	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof ScriptClass)) return false;
+		if (this == o) {
+			return true;
+		}
+		if (!(o instanceof ScriptClass)) {
+			return false;
+		}
 		ScriptClass that = (ScriptClass) o;
 		return Objects.equals(className, that.className);
 	}
@@ -114,8 +118,12 @@ public class ScriptClass {
 
 		@Override
 		public boolean equals(Object o) {
-			if (this == o) return true;
-			if (!(o instanceof ScriptAttribute)) return false;
+			if (this == o) {
+				return true;
+			}
+			if (!(o instanceof ScriptAttribute)) {
+				return false;
+			}
 			ScriptAttribute that = (ScriptAttribute) o;
 			return Objects.equals(type, that.type) && Objects.equals(name, that.name);
 		}
@@ -175,10 +183,14 @@ public class ScriptClass {
 
 		@Override
 		public boolean equals(Object o) {
-			if (this == o) return true;
-			if (o == null || getClass() != o.getClass()) return false;
+			if (this == o) {
+				return true;
+			}
+			if (o == null || getClass() != o.getClass()) {
+				return false;
+			}
 			ScriptMethod that = (ScriptMethod) o;
-			return Objects.equals(name, that.name)  &&
+			return Objects.equals(name, that.name) &&
 					Objects.equals(parameters, that.parameters);
 		}
 
@@ -225,8 +237,12 @@ public class ScriptClass {
 
 		@Override
 		public boolean equals(Object o) {
-			if (this == o) return true;
-			if (o == null || getClass() != o.getClass()) return false;
+			if (this == o) {
+				return true;
+			}
+			if (o == null || getClass() != o.getClass()) {
+				return false;
+			}
 			ScriptMethodParameter that = (ScriptMethodParameter) o;
 			return Objects.equals(name, that.name) &&
 					Objects.equals(type, that.type);

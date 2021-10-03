@@ -186,7 +186,7 @@ public class MagicScriptCompiler implements Opcodes {
 
 	public MagicScriptCompiler lineNumber(Span span){
 		spans.add(span);
-		MethodVisitor mv = _this();
+		MethodVisitor mv = self();
 		Label label = new Label();
 		// 设置行号（节点序号）
 		mv.visitLabel(label);
@@ -210,7 +210,7 @@ public class MagicScriptCompiler implements Opcodes {
 				int line = currentLine.getLineNumber();
 				if (lastLineNumber != line) {
 					this.load0();
-					_this().visitFieldInsn(GETFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
+					self().visitFieldInsn(GETFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
 					this.visitInt(line)
 							.visitInt(currentLine.getStartCol())
 							.visitInt(currentLine.getEndLineNumber())
@@ -237,7 +237,7 @@ public class MagicScriptCompiler implements Opcodes {
 	}
 
 	public MagicScriptCompiler tryCatch(Label start, Label end, Label handle, Class<?> target) {
-		_this().visitTryCatchBlock(start, end, handle, getJvmType(target));
+		self().visitTryCatchBlock(start, end, handle, getJvmType(target));
 		return this;
 	}
 
@@ -261,7 +261,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * 加载this
 	 */
 	public MagicScriptCompiler load0() {
-		_this().visitVarInsn(ALOAD, 0);
+		self().visitVarInsn(ALOAD, 0);
 		return this;
 	}
 
@@ -269,7 +269,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * 加载context
 	 */
 	public MagicScriptCompiler load1() {
-		_this().visitVarInsn(ALOAD, 1);
+		self().visitVarInsn(ALOAD, 1);
 		return this;
 	}
 
@@ -286,7 +286,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * 加载Variables
 	 */
 	public MagicScriptCompiler load2() {
-		_this().visitVarInsn(ALOAD, 2);
+		self().visitVarInsn(ALOAD, 2);
 		return this;
 	}
 
@@ -294,7 +294,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * 加载3号变量，一般指异常(临时变量)
 	 */
 	public MagicScriptCompiler load3() {
-		_this().visitVarInsn(ALOAD, 3);
+		self().visitVarInsn(ALOAD, 3);
 		return this;
 	}
 
@@ -331,7 +331,7 @@ public class MagicScriptCompiler implements Opcodes {
 	}
 
 	public MagicScriptCompiler label(Label label) {
-		_this().visitLabel(label);
+		self().visitLabel(label);
 		return this;
 	}
 
@@ -339,7 +339,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * 跳转
 	 */
 	public MagicScriptCompiler jump(int opcode, Label label) {
-		_this().visitJumpInsn(opcode, label);
+		self().visitJumpInsn(opcode, label);
 		return this;
 	}
 
@@ -376,7 +376,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * 保存变量
 	 */
 	public MagicScriptCompiler store(int index) {
-		_this().visitVarInsn(ASTORE, index);
+		self().visitVarInsn(ASTORE, index);
 		return this;
 	}
 
@@ -395,12 +395,12 @@ public class MagicScriptCompiler implements Opcodes {
 	}
 
 	public MagicScriptCompiler bipush(int value) {
-		_this().visitIntInsn(BIPUSH, value);
+		self().visitIntInsn(BIPUSH, value);
 		return this;
 	}
 
 	public MagicScriptCompiler typeInsn(int opcode, Class<?> target) {
-		_this().visitTypeInsn(opcode, getJvmType(target));
+		self().visitTypeInsn(opcode, getJvmType(target));
 		return this;
 	}
 
@@ -411,7 +411,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * @param methodName 运算方法
 	 */
 	public MagicScriptCompiler operator(String methodName) {
-		_this().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(2).toMethodDescriptorString(), OPERATOR_HANDLE, 2);
+		self().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(2).toMethodDescriptorString(), OPERATOR_HANDLE, 2);
 		return this;
 	}
 
@@ -421,7 +421,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * @param methodName 运算方法
 	 */
 	public MagicScriptCompiler bit(String methodName) {
-		_this().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(2).toMethodDescriptorString(), BIT_HANDLE, 2);
+		self().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(2).toMethodDescriptorString(), BIT_HANDLE, 2);
 		return this;
 	}
 
@@ -434,7 +434,7 @@ public class MagicScriptCompiler implements Opcodes {
 		Handle metaFactory = new Handle(H_INVOKESTATIC, getJvmType(LambdaMetafactory.class), "metafactory", make_descriptor(CallSite.class, MethodHandles.Lookup.class, String.class, MethodType.class, MethodType.class, MethodHandle.class, MethodType.class), false);
 		String descriptor = make_descriptor(Object.class, Variables.class, Object[].class);
 		Handle impl = new Handle(H_INVOKEVIRTUAL, getClassName(), methodName, descriptor, false);
-		_this().visitInvokeDynamicInsn("apply", "(L" + getClassName() + ";)" + Type.getType(MagicScriptLambdaFunction.class).getDescriptor(), metaFactory, Type.getType(descriptor), impl, Type.getType(descriptor));
+		self().visitInvokeDynamicInsn("apply", "(L" + getClassName() + ";)" + Type.getType(MagicScriptLambdaFunction.class).getDescriptor(), metaFactory, Type.getType(descriptor), impl, Type.getType(descriptor));
 		return this;
 	}
 
@@ -445,7 +445,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * @param arguments  参数个数
 	 */
 	public MagicScriptCompiler call(String methodName, int arguments) {
-		_this().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(arguments).toMethodDescriptorString(), FUNCTION_HANDLE, arguments);
+		self().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(arguments).toMethodDescriptorString(), FUNCTION_HANDLE, arguments);
 		return this;
 	}
 
@@ -455,7 +455,7 @@ public class MagicScriptCompiler implements Opcodes {
 	 * @param methodName 方法名
 	 */
 	public MagicScriptCompiler arithmetic(String methodName) {
-		_this().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(2).toMethodDescriptorString(), ARITHMETIC_HANDLE, 2);
+		self().visitInvokeDynamicInsn(methodName, MethodType.genericMethodType(2).toMethodDescriptorString(), ARITHMETIC_HANDLE, 2);
 		return this;
 	}
 
@@ -497,22 +497,22 @@ public class MagicScriptCompiler implements Opcodes {
 	 * @param argumentTypes 参数类型
 	 */
 	public MagicScriptCompiler invoke(int opcode, Class<?> target, String method, boolean isInterface, Class<?> returnType, Class<?>... argumentTypes) {
-		_this().visitMethodInsn(opcode, getJvmType(target), method, make_descriptor(returnType, argumentTypes), isInterface);
+		self().visitMethodInsn(opcode, getJvmType(target), method, make_descriptor(returnType, argumentTypes), isInterface);
 		return this;
 	}
 
 	public MagicScriptCompiler ldc(Object value) {
-		_this().visitLdcInsn(value);
+		self().visitLdcInsn(value);
 		return this;
 	}
 
 	public MagicScriptCompiler insn(int opcode) {
-		_this().visitInsn(opcode);
+		self().visitInsn(opcode);
 		return this;
 	}
 
 	public void intInsn(int opcode, int operand) {
-		_this().visitIntInsn(opcode, operand);
+		self().visitIntInsn(opcode, operand);
 	}
 
 	/**
@@ -547,7 +547,7 @@ public class MagicScriptCompiler implements Opcodes {
 		// var2 = context.createVariables(this, varIndices.size())
 		this.load0()
 				.load1();
-		_this().visitFieldInsn(PUTFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
+		self().visitFieldInsn(PUTFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
 		this.load1()
 				.load0()
 				.visitInt(varIndices.size())
@@ -614,7 +614,7 @@ public class MagicScriptCompiler implements Opcodes {
 		return "MagicScript_" + id;
 	}
 
-	private MethodVisitor _this() {
+	private MethodVisitor self() {
 		return methodVisitors.peek();
 	}
 

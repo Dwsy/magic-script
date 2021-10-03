@@ -17,12 +17,12 @@ import java.util.stream.Stream;
 
 
 public class JavaReflection {
-	private static final Map<Class<?>, Map<String, Field>> fieldCache = new ConcurrentHashMap<Class<?>, Map<String, Field>>();
-	private static final List<ClassImplicitConvert> converts = new ArrayList<>();
-	private static final Map<Class<?>, Map<String, List<JavaInvoker<Method>>>> extensionmethodCache = new ConcurrentHashMap<>();
-	private static final Map<Class<?>, Map<MethodSignature, JavaInvoker<Method>>> methodCache = new ConcurrentHashMap<>();
-	private static final Map<Class<?>, List<Class<?>>> extensionMap = new ConcurrentHashMap<>();
-	private static final List<JavaInvoker<Method>> functions = new ArrayList<>();
+	private static final Map<Class<?>, Map<String, Field>> FIELD_CACHE = new ConcurrentHashMap<>();
+	private static final List<ClassImplicitConvert> CONVERTS = new ArrayList<>();
+	private static final Map<Class<?>, Map<String, List<JavaInvoker<Method>>>> EXTENSION_METHOD_CACHE = new ConcurrentHashMap<>();
+	private static final Map<Class<?>, Map<MethodSignature, JavaInvoker<Method>>> METHOD_CACHE = new ConcurrentHashMap<>();
+	private static final Map<Class<?>, List<Class<?>>> EXTENSION_MAP = new ConcurrentHashMap<>();
+	private static final List<JavaInvoker<Method>> FUNCTIONS = new ArrayList<>();
 
 	static {
 		registerMethodExtension(Class.class, new ClassExtension());
@@ -61,16 +61,16 @@ public class JavaReflection {
 				.map(MethodInvoker::new)
 				.forEach(it -> {
 					it.setDefaultTarget(target);
-					functions.add(it);
+					FUNCTIONS.add(it);
 				});
 	}
 
 	public static Map<Class<?>, List<Class<?>>> getExtensionMap() {
-		return extensionMap;
+		return EXTENSION_MAP;
 	}
 
 	public static List<JavaInvoker<Method>> getFunctions() {
-		return functions;
+		return FUNCTIONS;
 	}
 
 
@@ -133,7 +133,7 @@ public class JavaReflection {
 					if (!isCoercible(type, otherType)) {
 						score += 2000;
 						boolean found = false;
-						for (ClassImplicitConvert convert : converts) {
+						for (ClassImplicitConvert convert : CONVERTS) {
 							if (convert.support(type, otherType)) {
 								invoker.addClassImplicitConvert(ii, convert);
 								found = true;
@@ -225,7 +225,7 @@ public class JavaReflection {
 									score++;
 									if (!isCoercible(type, target)) {
 										boolean found = false;
-										for (ClassImplicitConvert convert : converts) {
+										for (ClassImplicitConvert convert : CONVERTS) {
 											if (convert.support(type, target)) {
 												found = true;
 											}
@@ -401,10 +401,10 @@ public class JavaReflection {
 	@SuppressWarnings("rawtypes")
 	public static Field getField(Object obj, String name) {
 		Class cls = obj instanceof Class ? (Class) obj : obj.getClass();
-		Map<String, Field> fields = fieldCache.get(cls);
+		Map<String, Field> fields = FIELD_CACHE.get(cls);
 		if (fields == null) {
 			fields = new ConcurrentHashMap<>();
-			fieldCache.put(cls, fields);
+			FIELD_CACHE.put(cls, fields);
 		}
 
 		Field field = fields.get(name);
@@ -447,7 +447,7 @@ public class JavaReflection {
 	 * 注册隐式转换器
 	 */
 	public static void registerImplicitConvert(ClassImplicitConvert classImplicitConvert) {
-		converts.add(classImplicitConvert);
+		CONVERTS.add(classImplicitConvert);
 	}
 
 
@@ -458,19 +458,19 @@ public class JavaReflection {
 	 * @param extensionObject 实现类
 	 */
 	public static void registerMethodExtension(Class<?> target, Object extensionObject) {
-		List<Class<?>> classList = extensionMap.get(target);
+		List<Class<?>> classList = EXTENSION_MAP.get(target);
 		if (classList == null) {
 			classList = new ArrayList<>();
-			extensionMap.put(target, classList);
+			EXTENSION_MAP.put(target, classList);
 		}
 		Class<?> clazz = extensionObject.getClass();
 		classList.add(clazz);
 		Method[] methods = clazz.getDeclaredMethods();
 		if (methods != null) {
-			Map<String, List<JavaInvoker<Method>>> cachedMethodMap = extensionmethodCache.get(target);
+			Map<String, List<JavaInvoker<Method>>> cachedMethodMap = EXTENSION_METHOD_CACHE.get(target);
 			if (cachedMethodMap == null) {
 				cachedMethodMap = new HashMap<>();
-				extensionmethodCache.put(target, cachedMethodMap);
+				EXTENSION_METHOD_CACHE.put(target, cachedMethodMap);
 			}
 			for (Method method : methods) {
 				if (Modifier.isPublic(method.getModifiers()) && method.getParameterCount() > 0 && method.getAnnotation(UnableCall.class) == null) {
@@ -534,7 +534,7 @@ public class JavaReflection {
 		if (cls == null) {
 			cls = Object.class;
 		}
-		Map<String, List<JavaInvoker<Method>>> methodMap = extensionmethodCache.get(cls);
+		Map<String, List<JavaInvoker<Method>>> methodMap = EXTENSION_METHOD_CACHE.get(cls);
 		if (methodMap != null) {
 			List<JavaInvoker<Method>> methodList = methodMap.get(name);
 			if (methodList != null) {
@@ -559,10 +559,10 @@ public class JavaReflection {
 	public static JavaInvoker<Method> getMethod(Object obj, String name, Object... arguments) {
 		boolean isClass = obj instanceof Class;
 		Class<?> cls = isClass ? (Class<?>) obj : (obj instanceof Function ? Function.class : obj.getClass());
-		Map<MethodSignature, JavaInvoker<Method>> methods = methodCache.get(cls);
+		Map<MethodSignature, JavaInvoker<Method>> methods = METHOD_CACHE.get(cls);
 		if (methods == null) {
 			methods = new ConcurrentHashMap<>();
-			methodCache.put(cls, methods);
+			METHOD_CACHE.put(cls, methods);
 		}
 
 		Class<?>[] parameterTypes = getParameterTypes(null, arguments);
@@ -616,7 +616,7 @@ public class JavaReflection {
 	}
 
 	public static JavaInvoker<Method> getFunction(String name, Object... arguments) {
-		List<JavaInvoker<Method>> methodList = functions.stream()
+		List<JavaInvoker<Method>> methodList = FUNCTIONS.stream()
 				.filter(it -> it.getExecutable().getName().equals(name))
 				.collect(Collectors.toList());
 		return findMethodInvoker(methodList, getParameterTypes(null, arguments));

@@ -91,12 +91,12 @@ public enum TokenType {
 	Identifier("an identifier");
 	// @on
 
-	private static final TokenType[] values;
+	private static final TokenType[] VALUES;
 
 	static {
-		values = TokenType.values();
+		VALUES = TokenType.values();
 		// 根据字符长度排序
-		Arrays.sort(values, (o1, o2) -> {
+		Arrays.sort(VALUES, (o1, o2) -> {
 			if (o1.literal == null && o2.literal == null) {
 				return 0;
 			}

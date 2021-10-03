@@ -30,7 +30,7 @@ import static org.ssssssss.script.parsing.TokenType.*;
 public class Parser {
 
 	public static final String ANONYMOUS_VARIABLE = "-anonymous";
-	private static final TokenType[][] binaryOperatorPrecedence = new TokenType[][]{
+	private static final TokenType[][] BINARY_OPERATOR_PRECEDENCE = new TokenType[][]{
 			new TokenType[]{Assignment},
 			new TokenType[]{RShift2Equal, RShiftEqual, LShiftEqual, XorEqual, BitOrEqual, BitAndEqual, PercentEqual, ForwardSlashEqual, AsteriskEqual, MinusEqual, PlusEqual},
 			new TokenType[]{Or, And, SqlOr, SqlAnd},
@@ -43,7 +43,7 @@ public class Parser {
 			new TokenType[]{LShift, RShift, Rshift2},
 			new TokenType[]{Asterisk, ForwardSlash, Percentage}
 	};
-	private static final TokenType[][] linqBinaryOperatorPrecedence = new TokenType[][]{
+	private static final TokenType[][] LINQ_BINARY_OPERATOR_PRECEDENCE = new TokenType[][]{
 			new TokenType[]{RShift2Equal, RShiftEqual, LShiftEqual, XorEqual, BitOrEqual, BitAndEqual, PercentEqual, ForwardSlashEqual, AsteriskEqual, MinusEqual, PlusEqual},
 			new TokenType[]{Or, And, SqlOr, SqlAnd},
 			new TokenType[]{BitOr},
@@ -55,9 +55,9 @@ public class Parser {
 			new TokenType[]{LShift, RShift, Rshift2},
 			new TokenType[]{ForwardSlash, Asterisk, Percentage}
 	};
-	private static final TokenType[] unaryOperators = new TokenType[]{MinusMinus, PlusPlus, BitNot, Minus, Plus, Not};
-	private static final List<String> keywords = Arrays.asList("import", "as", "var", "let", "const", "return", "break", "continue", "if", "for", "in", "new", "true", "false", "null", "else", "try", "catch", "finally", "async", "while", "exit", "and", "or", "throw"/*, "assert"*/);
-	private static final List<String> linqKeywords = Arrays.asList("from", "join", "left", "group", "by", "as", "having", "and", "or", "in", "where", "on", "limit", "offset");
+	private static final TokenType[] UNARY_OPERATORS = new TokenType[]{MinusMinus, PlusPlus, BitNot, Minus, Plus, Not};
+	private static final List<String> KEYWORDS = Arrays.asList("import", "as", "var", "let", "const", "return", "break", "continue", "if", "for", "in", "new", "true", "false", "null", "else", "try", "catch", "finally", "async", "while", "exit", "and", "or", "throw"/*, "assert"*/);
+	private static final List<String> LINQ_KEYWORDS = Arrays.asList("from", "join", "left", "group", "by", "as", "having", "and", "or", "in", "where", "on", "limit", "offset");
 	private VarScope varNames = new VarScope();
 	private VarScope rootvarNames = varNames;
 	private final List<Span> spans = new ArrayList<>();
@@ -352,7 +352,7 @@ public class Parser {
 	}
 
 	private void checkKeyword(Span span) {
-		if (keywords.contains(span.getText())) {
+		if (KEYWORDS.contains(span.getText())) {
 			MagicScriptError.error("变量名不能定义为关键字", span);
 		}
 	}
@@ -435,7 +435,9 @@ public class Parser {
 
 	private Node parseReturn() {
 		Span returnSpan = stream.expect("return").getSpan();
-		if (stream.match(";", false)) return new Return(returnSpan, null);
+		if (stream.match(";", false)) {
+			return new Return(returnSpan, null);
+		}
 		Expression returnValue = parseExpression();
 		return new Return(addSpan(returnSpan, returnValue.getSpan()), returnValue);
 	}
@@ -488,14 +490,14 @@ public class Parser {
 
 	private Expression parseBinaryOperator(int level, boolean expectRightCurly) {
 		if (linqLevel > 0) {
-			return parseBinaryOperator(linqBinaryOperatorPrecedence, level, expectRightCurly);
+			return parseBinaryOperator(LINQ_BINARY_OPERATOR_PRECEDENCE, level, expectRightCurly);
 		}
-		return parseBinaryOperator(binaryOperatorPrecedence, level, expectRightCurly);
+		return parseBinaryOperator(BINARY_OPERATOR_PRECEDENCE, level, expectRightCurly);
 	}
 
 
 	private Expression parseUnaryOperator(boolean expectRightCurly) {
-		if (stream.match(false, unaryOperators)) {
+		if (stream.match(false, UNARY_OPERATORS)) {
 			return new UnaryOperation(stream.consume(), parseUnaryOperator(expectRightCurly));
 		} else {
 			if (stream.match(LeftParantheses, false)) {    //(
@@ -665,7 +667,7 @@ public class Parser {
 		do {
 			Expression expression = parseExpression();
 
-			if (stream.match(Identifier, false) && !stream.match(linqKeywords, false, true)) {
+			if (stream.match(Identifier, false) && !stream.match(LINQ_KEYWORDS, false, true)) {
 				if (expression instanceof WholeLiteral) {
 					MagicScriptError.error("* 后边不能跟别名", stream);
 				} else if (expression instanceof MemberAccess && ((MemberAccess) expression).isWhole()) {
@@ -701,7 +703,7 @@ public class Parser {
 
 	private LinqField parseLinqField() {
 		Expression expression = parseExpression();
-		if (stream.match(Identifier, false) && !stream.match(linqKeywords, false, true)) {
+		if (stream.match(Identifier, false) && !stream.match(LINQ_KEYWORDS, false, true)) {
 			Span alias = stream.expect(Identifier).getSpan();
 			return new LinqField(addSpan(expression.getSpan(), alias), expression, add(alias.getText()));
 		}
@@ -853,8 +855,6 @@ public class Parser {
 
 
 	private Expression parseAccessOrCall(TokenType tokenType, boolean isNew) {
-		//Span identifier = stream.expect(Identifier);
-		//Expression result = new VariableAccess(identifier);
 		Token token = stream.expect(tokenType);
 		Span identifier = token.getSpan();
 		if (tokenType == Identifier && "new".equals(identifier.getText())) {
@@ -877,8 +877,9 @@ public class Parser {
 			if (stream.match(LeftParantheses, false)) {
 				List<Expression> arguments = parseArguments();
 				Span closingSpan = stream.expect(RightParantheses).getSpan();
-				if (target instanceof VariableAccess || target instanceof MapOrArrayAccess)
+				if (target instanceof VariableAccess || target instanceof MapOrArrayAccess) {
 					target = new FunctionCall(addSpan(target.getSpan(), closingSpan), target, arguments, linqLevel > 0);
+				}
 				else if (target instanceof MemberAccess) {
 					target = new MethodCall(addSpan(target.getSpan(), closingSpan), (MemberAccess) target, arguments, linqLevel > 0);
 				} else {
@@ -917,7 +918,9 @@ public class Parser {
 		List<Expression> arguments = new ArrayList<Expression>();
 		while (stream.hasMore() && !stream.match(RightParantheses, false)) {
 			arguments.add(parseExpression());
-			if (!stream.match(RightParantheses, false)) stream.expect(Comma);
+			if (!stream.match(RightParantheses, false)) {
+				stream.expect(Comma);
+			}
 		}
 		return arguments;
 	}

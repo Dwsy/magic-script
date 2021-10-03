@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 public class ClassConverter extends Expression {
 
-	private final static Map<String, BiFunction<Object, Object[], Object>> converters = new HashMap<>();
+	private final static Map<String, BiFunction<Object, Object[], Object>> CONVERTERS = new HashMap<>();
 
 	static {
 		register("int", BigDecimal::intValue);
@@ -70,7 +70,7 @@ public class ClassConverter extends Expression {
 
 	public static Object process(Object object, String target, Object[] params) {
 		try {
-			BiFunction<Object, Object[], Object> function = converters.get(target);
+			BiFunction<Object, Object[], Object> function = CONVERTERS.get(target);
 			if (function == null) {
 				throw new MagicScriptException(String.format("找不到转换器[%s]", target));
 			}
@@ -81,7 +81,7 @@ public class ClassConverter extends Expression {
 	}
 
 	public static void register(String target, BiFunction<Object, Object[], Object> converter) {
-		converters.put(target, converter);
+		CONVERTERS.put(target, converter);
 	}
 
 	@Override
