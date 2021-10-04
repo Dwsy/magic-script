@@ -142,7 +142,7 @@ public enum TokenType {
 	}
 
 	public static TokenType[] getSortedValues() {
-		return values;
+		return VALUES;
 	}
 
 	public boolean isInLinq() {
