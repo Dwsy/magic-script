@@ -64,6 +64,11 @@ public class IssuesTests extends BaseTest {
 	}
 
 	@Test
+	public void i4cqh3() {
+		Assert.assertEquals(true, execute("issues/I4CQH3.ms"));
+	}
+
+	@Test
 	public void bug_visit_inner_class() {
 		Assert.assertEquals(Constants.Test.OK, execute("issues/bug_visit_inner_class.ms"));
 	}

@@ -1,10 +1,8 @@
 package org.ssssssss.script.parsing.ast.linq;
 
-import org.ssssssss.script.compile.Descriptor;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.ast.Expression;
-import org.ssssssss.script.runtime.Variables;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 import org.ssssssss.script.runtime.linq.LinQBuilder;
 
@@ -27,20 +25,7 @@ public class LinqJoin extends Expression {
 
 	@Override
 	public void visitMethod(MagicScriptCompiler compiler) {
-		// private Object methodName(MagicScriptContext, Object[])
-		this.methodName = "linq_join_condition_" + compiler.getFunctionIndex();
-		compiler.createMethod(ACC_PRIVATE, methodName, Descriptor.make_descriptor(Object.class, Variables.class, Object[].class))
-				.load1()    // Variables
-				.load2()    // 传入的参数
-				// 构建参数
-				.visitInt(0)
-				.intInsn(NEWARRAY, T_INT);    // new int[parameters.size()]
-		// 复制变量
-		compiler.invoke(INVOKEVIRTUAL, Variables.class, "copy", Variables.class, Object[].class, int[].class)
-				.store(2)
-				.compile(condition)
-				.insn(ARETURN)
-				.pop();
+		this.methodName = compiler.visitMethod("linq_join_condition", ()-> compiler.compile(condition).insn(ARETURN));
 	}
 
 	public LinqField getTarget() {

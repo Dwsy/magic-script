@@ -18,10 +18,7 @@ import org.ssssssss.script.runtime.handle.FunctionCallHandle;
 import org.ssssssss.script.runtime.handle.OperatorHandle;
 
 import java.lang.invoke.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.Stack;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.ssssssss.script.asm.ClassWriter.COMPUTE_FRAMES;
@@ -135,7 +132,7 @@ public class MagicScriptCompiler implements Opcodes {
 	/**
 	 * 标识continue和break位置
 	 */
-	public MagicScriptCompiler markLabel(Label start,Label end) {
+	public MagicScriptCompiler markLabel(Label start, Label end) {
 		labelStack.push(new Label[]{start, end});
 		return this;
 	}
@@ -184,7 +181,7 @@ public class MagicScriptCompiler implements Opcodes {
 		return compile(node, false);
 	}
 
-	public MagicScriptCompiler lineNumber(Span span){
+	public MagicScriptCompiler lineNumber(Span span) {
 		spans.add(span);
 		MethodVisitor mv = self();
 		Label label = new Label();
@@ -564,6 +561,39 @@ public class MagicScriptCompiler implements Opcodes {
 						.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "getEnvironmentValue", Object.class, String.class)
 						.store()
 				);
+	}
+
+	public String visitMethod(String methodName, Runnable callback) {
+		return visitMethod(methodName, Collections.emptyList(), Collections.emptyList(), callback);
+	}
+
+	public String visitMethod(String methodName, List<Node> childNodes, List<VarIndex> parameters, Runnable callback) {
+		childNodes.forEach(it -> it.visitMethod(this));
+		int index = this.getFunctionIndex();
+		methodName = methodName + "_" + index;
+		this.createMethod(ACC_PRIVATE, methodName, Descriptor.make_descriptor(Object.class, Variables.class, Object[].class))
+				.load1()    // Variables
+				.load2()    // 传入的参数
+				.visitInt(index)
+				// 构建参数
+				.visitInt(parameters.size())
+				.intInsn(NEWARRAY, T_INT);    // new int[parameters.size()]
+		for (int i = 0; i < parameters.size(); i++) {
+			this.insn(DUP)
+					.visitInt(i)
+					.visitInt(parameters.get(i).getIndex())
+					.insn(IASTORE);
+		}
+		// 复制变量
+		this.invoke(INVOKEVIRTUAL, Variables.class, "copy", Variables.class, Object[].class, int.class, int[].class)
+				.store(2);
+		callback.run();
+		this.pop();
+		return methodName;
+	}
+
+	public String visitMethod(String methodName, List<Node> childNodes, List<VarIndex> parameters) {
+		return visitMethod(methodName, childNodes, parameters, () -> this.compile(childNodes));
 	}
 
 	public List<Node> finallyBlock() {
