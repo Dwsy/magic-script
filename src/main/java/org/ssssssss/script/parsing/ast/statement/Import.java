@@ -55,7 +55,7 @@ public class Import extends Node {
 						.jump(IFEQ, end)
 						.typeInsn(CHECKCAST, DynamicModuleImport.class)
 						.load1()
-						.invoke(INVOKEINTERFACE, DynamicModuleImport.class, "getDynamicModule", true, Object.class, MagicScriptContext.class)
+						.invoke(INVOKEVIRTUAL, DynamicModuleImport.class, "getDynamicModule", true, Object.class, MagicScriptContext.class)
 						.label(end);
 			}
 			compiler.store();    // 保存变量

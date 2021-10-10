@@ -1,5 +1,7 @@
 package org.ssssssss.script;
 
+import org.ssssssss.script.functions.DynamicModuleImport;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
@@ -52,6 +54,9 @@ public class MagicResourceLoader {
 			if (entry.getValue() instanceof Class) {
 				Class<?> clazz = (Class<?>) entry.getValue();
 				return MagicScriptEngine.getScriptClassFromClass(clazz);
+			} else if (entry.getValue() instanceof DynamicModuleImport) {
+				DynamicModuleImport dmi = (DynamicModuleImport) entry.getValue();
+				return MagicScriptEngine.getScriptClassFromClass(dmi.getTargetClass());
 			} else {
 				return MagicScriptEngine.getScriptClassFromClass(entry.getValue().getClass());
 			}
