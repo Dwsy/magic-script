@@ -1,2 +1,2 @@
 var str = "";
-return str.call(1,2,3);
+return str.call({name : '法外狂徒'});

@@ -7,6 +7,8 @@ import org.ssssssss.script.BaseTest;
 import org.ssssssss.script.reflection.JavaReflection;
 
 import java.util.Arrays;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class MethodCallTests extends BaseTest {
 
@@ -35,8 +37,12 @@ public class MethodCallTests extends BaseTest {
 		return "call_5_" + user;
 	}
 
-	public static String call(String source, User[] users) {
-		return "call_6_" + Arrays.toString(users);
+	public static String call(String source, Supplier<String>... args) {
+		return "call_6_" + Arrays.stream(args).map(Supplier::get).collect(Collectors.joining(","));
+	}
+
+	public static String call(String source, User ... users) {
+		return "call_7_" + Arrays.toString(users);
 	}
 
 	@Test
@@ -56,12 +62,22 @@ public class MethodCallTests extends BaseTest {
 
 	@Test
 	public void method_call_4() {
-		Assert.assertEquals("call_5_User{age=0, weight=0.0, money=0, roles=null, name='法外狂徒'}", execute("functions/method_call_4.ms"));
+		Assert.assertEquals("call_4_[1, 2, 3]", execute("functions/method_call_4.ms"));
 	}
 
 	@Test
 	public void method_call_5() {
-		Assert.assertEquals("call_4_[1, 2, 3]", execute("functions/method_call_5.ms"));
+		Assert.assertEquals("call_5_User{age=0, weight=0.0, money=0, roles=null, name='法外狂徒'}", execute("functions/method_call_5.ms"));
+	}
+
+	@Test
+	public void method_call_6() {
+		Assert.assertEquals("call_6_1,2,3", execute("functions/method_call_6.ms"));
+	}
+
+	@Test
+	public void method_call_7() {
+		Assert.assertEquals("call_7_[User{age=0, weight=0.0, money=0, roles=null, name='法外狂徒'}, User{age=0, weight=0.0, money=0, roles=null, name='张三'}]", execute("functions/method_call_7.ms"));
 	}
 
 }

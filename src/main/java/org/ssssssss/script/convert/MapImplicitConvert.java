@@ -17,7 +17,7 @@ public class MapImplicitConvert implements ClassImplicitConvert {
 	public boolean support(Class<?> from, Class<?> to) {
 		return Map.class.isAssignableFrom(from) && !JavaReflection.isPrimitiveAssignableFrom(to, to)
 				&& !to.isArray() && !Collection.class.isAssignableFrom(to)
-				&& !Iterator.class.isAssignableFrom(to) && !Enumeration.class.isAssignableFrom(to);
+				&& !Iterator.class.isAssignableFrom(to) && !Enumeration.class.isAssignableFrom(to) && !to.isInterface();
 	}
 
 	@Override

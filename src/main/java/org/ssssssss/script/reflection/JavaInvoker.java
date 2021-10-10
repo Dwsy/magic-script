@@ -12,8 +12,8 @@ import java.util.Map;
 public abstract class JavaInvoker<T extends Executable> {
 
 	private final Map<Integer, ClassImplicitConvert> converts = new HashMap<>();
-	private T executable;
-	private Class<?>[] parameterTypes;
+	private final T executable;
+	private final Class<?>[] parameterTypes;
 	private boolean implicit = false;
 	private boolean extension = false;
 	private Object defaultTarget;
@@ -107,8 +107,20 @@ public abstract class JavaInvoker<T extends Executable> {
 	 * 预处理参数，用来实现隐式转换
 	 */
 	protected Object[] processArguments(Variables variables, Object[] arguments) {
+		int count = this.executable.getParameterCount();
+		int maxIndex = Integer.MAX_VALUE;
+		Class<?> componentType = null;
+		if(isVarArgs()){
+			componentType = this.executable.getParameterTypes()[count - 1].getComponentType();
+			maxIndex = count - 1;
+		}
+		if (arguments != null) {
+			for (Map.Entry<Integer, ClassImplicitConvert> entry : converts.entrySet()) {
+				int index = entry.getKey();
+				arguments[index] = entry.getValue().convert(variables, arguments[index], index < maxIndex ? parameterTypes[index] : componentType);
+			}
+		}
 		if (isVarArgs()) {
-			int count = this.executable.getParameterCount();
 			Object[] args = new Object[count];
 			if (arguments != null) {
 				if (count - 1 >= 0) {
@@ -123,7 +135,7 @@ public abstract class JavaInvoker<T extends Executable> {
 					}
 				}
 				if(varArgs == null){
-					varArgs = Array.newInstance(this.executable.getParameterTypes()[count - 1].getComponentType(), len);
+					varArgs = Array.newInstance(componentType, len);
 					if (len > 0) {
 						for (int i = 0; i < len; i++) {
 							Array.set(varArgs, i, arguments[count - 1 + i]);
@@ -133,12 +145,6 @@ public abstract class JavaInvoker<T extends Executable> {
 				args[count - 1] = varArgs;
 			}
 			arguments = args;
-		}
-		if (arguments != null) {
-			for (Map.Entry<Integer, ClassImplicitConvert> entry : converts.entrySet()) {
-				int index = entry.getKey();
-				arguments[index] = entry.getValue().convert(variables, arguments[index], parameterTypes[index]);
-			}
 		}
 		return arguments;
 	}

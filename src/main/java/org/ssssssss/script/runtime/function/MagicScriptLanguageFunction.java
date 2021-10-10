@@ -20,7 +20,6 @@ public class MagicScriptLanguageFunction implements MagicScriptLambdaFunction{
 	@Override
 	public Object apply(Variables variables, Object[] args) {
 		Map<String, Object> vars = variables.getVariables();
-		System.out.println(vars);
 		return function.apply(vars, this.content);
 	}
 }

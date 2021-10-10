@@ -227,6 +227,7 @@ public class JavaReflection {
 										boolean found = false;
 										for (ClassImplicitConvert convert : CONVERTS) {
 											if (convert.support(type, target)) {
+												invoker.addClassImplicitConvert(i, convert);
 												found = true;
 											}
 										}
