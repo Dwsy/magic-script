@@ -82,6 +82,8 @@ public class MagicScript extends CompiledScript {
 			return compile().execute(magicScriptContext);
 		} catch (MagicExitException e) {
 			return e.getExitValue();
+		} catch (MagicScriptCompileException e) {
+			throw e;
 		} catch (Throwable t) {
 			MagicScriptError.transfer(runtime, t);
 		} finally {
@@ -123,7 +125,7 @@ public class MagicScript extends CompiledScript {
 			// 设置所有Span
 			runtime.setSpans(compiler.getSpans());
 			return runtime;
-		} catch (MagicScriptException mse){
+		} catch (MagicScriptException mse) {
 			throw new MagicScriptCompileException(mse.getSimpleMessage(), mse);
 		} catch (Exception e) {
 			throw new MagicScriptCompileException(e);
@@ -139,9 +141,9 @@ public class MagicScript extends CompiledScript {
 			if (root instanceof MagicScriptContext) {
 				MagicScriptContext rootContext = (MagicScriptContext) root;
 				MagicScriptEngine.getDefaultImports().forEach((name, value) -> {
-					if(value instanceof DynamicModuleImport){
-						rootContext.set(name, ((DynamicModuleImport)value).getDynamicModule(rootContext));
-					}else{
+					if (value instanceof DynamicModuleImport) {
+						rootContext.set(name, ((DynamicModuleImport) value).getDynamicModule(rootContext));
+					} else {
 						rootContext.set(name, value);
 					}
 				});
