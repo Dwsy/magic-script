@@ -81,6 +81,8 @@ public class MagicScriptCompiler implements Opcodes {
 
 	private int lastLineNumber = -1;
 
+	private boolean contextInited = false;
+
 	public MagicScriptCompiler(Set<VarIndex> varIndices, boolean debug) {
 		this.varIndices = varIndices;
 		this.debug = debug;
@@ -191,6 +193,14 @@ public class MagicScriptCompiler implements Opcodes {
 		return this;
 	}
 
+	public MagicScriptCompiler loadContext(){
+		if(contextInited || methodVisitors.size() > 1){
+			load0().self().visitFieldInsn(GETFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
+			return this;
+		}
+		return load1();
+	}
+
 	/**
 	 * 编译AST节点
 	 *
@@ -206,14 +216,14 @@ public class MagicScriptCompiler implements Opcodes {
 				Span.Line currentLine = node.getSpan().getLine();
 				int line = currentLine.getLineNumber();
 				if (lastLineNumber != line) {
-					this.load0();
-					self().visitFieldInsn(GETFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
-					this.visitInt(line)
-							.visitInt(currentLine.getStartCol())
-							.visitInt(currentLine.getEndLineNumber())
-							.visitInt(currentLine.getEndCol())
-							.load2()
-							.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "pause", void.class, int.class, int.class, int.class, int.class, Variables.class);
+					this.load0()
+						.loadContext()
+						.visitInt(line)
+						.visitInt(currentLine.getStartCol())
+						.visitInt(currentLine.getEndLineNumber())
+						.visitInt(currentLine.getEndCol())
+						.load2()
+						.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "pause", void.class, int.class, int.class, int.class, int.class, Variables.class);
 					lastLineNumber = line;
 				}
 			}
@@ -542,14 +552,14 @@ public class MagicScriptCompiler implements Opcodes {
 
 	public void loadVars() {
 		// var2 = context.createVariables(this, varIndices.size())
-		this.load0()
-				.load1();
+		this.load0().load1();
 		self().visitFieldInsn(PUTFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
+		this.contextInited = true;
 		this.load1()
-				.load0()
-				.visitInt(varIndices.size())
-				.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Variables.class, MagicScriptRuntime.class, int.class)
-				.store(2);
+			.load0()
+			.visitInt(varIndices.size())
+			.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Variables.class, MagicScriptRuntime.class, int.class)
+			.store(2);
 		// 对于未定义变量值的，从环境中获取
 		// var2[xx] = super.getEnvironmentValue(varIndex.getName())
 		this.varIndices.stream()

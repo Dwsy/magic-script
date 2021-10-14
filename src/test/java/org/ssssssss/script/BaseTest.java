@@ -27,22 +27,12 @@ public class BaseTest {
 		String str = readScript(filename);
 		long t = System.currentTimeMillis();
 		MagicScript script = MagicScript.create(str, null);
-		MagicScriptRuntime runtime = script.compile();
+		script.compile();
 		System.out.println("编译耗时：" + (System.currentTimeMillis() - t) + "ms");
-		Object value = null;
 		t = System.currentTimeMillis();
 		MagicScriptContext context = new MagicScriptContext();
 		context.setScriptName(filename);
-		try {
-			MagicScriptContext.set(context);
-			value = runtime.execute(context);
-		} catch(MagicExitException mee){
-			value = mee.getExitValue();
-		} catch (Exception e) {
-			MagicScriptError.transfer(runtime, e);
-		} finally {
-			MagicScriptContext.remove();
-		}
+		Object value = script.execute(context);
 		System.out.println("执行耗时：" + (System.currentTimeMillis() - t) + "ms");
 		System.out.println("执行结果：" + value);
 		return value;

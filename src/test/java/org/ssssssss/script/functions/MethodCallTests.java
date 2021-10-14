@@ -4,9 +4,12 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.ssssssss.script.BaseTest;
+import org.ssssssss.script.MagicResourceLoader;
 import org.ssssssss.script.reflection.JavaReflection;
 
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -15,6 +18,7 @@ public class MethodCallTests extends BaseTest {
 	@BeforeClass
 	public static void register() {
 		JavaReflection.registerMethodExtension(String.class, new MethodCallTests());
+		MagicResourceLoader.addModule("test", new DynamicModuleImport(SimpleDateFormat.class, (context) -> new SimpleDateFormat("yyyyMMdd")));
 	}
 
 	public static String call(String source, int val) {
@@ -43,6 +47,10 @@ public class MethodCallTests extends BaseTest {
 
 	public static String call(String source, User ... users) {
 		return "call_7_" + Arrays.toString(users);
+	}
+
+	public static String call(String source, Function<Object[], Object> function) {
+		return "call_8_" + function.apply(new Object[0]);
 	}
 
 	@Test
@@ -78,6 +86,11 @@ public class MethodCallTests extends BaseTest {
 	@Test
 	public void method_call_7() {
 		Assert.assertEquals("call_7_[User{age=0, weight=0.0, money=0, roles=null, name='法外狂徒'}, User{age=0, weight=0.0, money=0, roles=null, name='张三'}]", execute("functions/method_call_7.ms"));
+	}
+
+	@Test
+	public void method_call_8() {
+		Assert.assertEquals("call_8_20210101", execute("functions/method_call_8.ms"));
 	}
 
 }

@@ -1,6 +1,7 @@
 package org.ssssssss.script;
 
 
+import org.ssssssss.script.compile.CompileCache;
 import org.ssssssss.script.compile.MagicScriptCompileException;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.exception.MagicExitException;
@@ -12,8 +13,10 @@ import org.ssssssss.script.parsing.ast.Expression;
 import org.ssssssss.script.parsing.ast.Node;
 import org.ssssssss.script.parsing.ast.statement.Import;
 import org.ssssssss.script.parsing.ast.statement.Return;
+import org.ssssssss.script.parsing.ast.statement.VariableAccess;
 import org.ssssssss.script.runtime.MagicScriptClassLoader;
 import org.ssssssss.script.runtime.MagicScriptRuntime;
+import org.ssssssss.script.runtime.MagicScriptVariableAccessRuntime;
 
 import javax.script.Bindings;
 import javax.script.CompiledScript;
@@ -48,13 +51,19 @@ public class MagicScript extends CompiledScript {
 	 */
 	private MagicScriptRuntime runtime;
 
-	private boolean debug;
+	private final boolean debug;
+
+	private static CompileCache compileCache;
 
 	private MagicScript(List<Node> nodes, Set<VarIndex> varIndices, ScriptEngine scriptEngine, boolean debug) {
 		this.nodes = nodes;
 		this.varIndices = varIndices;
 		this.scriptEngine = scriptEngine;
 		this.debug = debug;
+	}
+
+	public static void setCompileCache(int capacity) {
+		compileCache = new CompileCache(capacity);
 	}
 
 	/**
@@ -68,18 +77,30 @@ public class MagicScript extends CompiledScript {
 	 * 创建MagicScript
 	 */
 	public static MagicScript create(boolean expression, String source, ScriptEngine scriptEngine) {
-		Parser parser = new Parser();
-		boolean debug = source.startsWith(DEBUG_MARK);
-		source = debug ? source.substring(DEBUG_MARK.length()) : source;
-		List<Node> nodes = parser.parse(expression ? "return " + source : source);
-		Set<VarIndex> varIndices = parser.getVarIndices();
-		return new MagicScript(nodes, varIndices, scriptEngine, debug);
+		if (compileCache == null) {
+			compileCache = new CompileCache(500);
+		}
+		return compileCache.get(source, () -> {
+			Parser parser = new Parser();
+			boolean debug = source.startsWith(DEBUG_MARK);
+			String script = debug ? source.substring(DEBUG_MARK.length()) : source;
+			List<Node> nodes = parser.parse(expression ? "return " + script : script);
+			Set<VarIndex> varIndices = parser.getVarIndices();
+			return new MagicScript(nodes, varIndices, scriptEngine, debug);
+		});
 	}
 
-	Object execute(MagicScriptContext magicScriptContext) {
+	public Object execute(MagicScriptContext context) {
 		try {
-			MagicScriptContext.set(magicScriptContext);
-			return compile().execute(magicScriptContext);
+			MagicScriptContext.set(context);
+			MagicScriptEngine.getDefaultImports().forEach((name, value) -> {
+				if (value instanceof DynamicModuleImport) {
+					context.set(name, ((DynamicModuleImport) value).getDynamicModule(context));
+				} else {
+					context.set(name, value);
+				}
+			});
+			return compile().execute(context);
 		} catch (MagicExitException e) {
 			return e.getExitValue();
 		} catch (MagicScriptCompileException e) {
@@ -99,8 +120,16 @@ public class MagicScript extends CompiledScript {
 		if (runtime != null) {
 			return runtime;
 		}
+		if (nodes.size() == 1 && nodes.get(0) instanceof Return) {
+			Return returnNode = (Return) nodes.get(0);
+			if (returnNode.getReturnValue() instanceof VariableAccess) {
+				this.runtime = new MagicScriptVariableAccessRuntime(((VariableAccess) returnNode.getReturnValue()).getVarIndex().getName());
+				return this.runtime;
+			}
+		}
 		try {
 			MagicScriptCompiler compiler = new MagicScriptCompiler(this.varIndices, this.debug);
+			nodes.forEach(node -> node.visitMethod(compiler));
 			// 如果只是一个表达式
 			if (nodes.size() == 1 && nodes.get(0) instanceof Expression) {
 				Node node = nodes.get(0);
@@ -110,7 +139,6 @@ public class MagicScript extends CompiledScript {
 				// 根据是否有 import "xxx.xx.xx.*" 来分组
 				Map<Boolean, List<Node>> nodeMap = nodes.stream().collect(Collectors.partitioningBy(it -> it instanceof Import && ((Import) it).isImportPackage()));
 				// 编译需要的方法
-				nodes.forEach(node -> node.visitMethod(compiler));
 				compiler.compile(nodeMap.get(Boolean.TRUE));    // 先编译 import "xxx.xxx.x.*"
 				// 加载变量信息
 				compiler.loadVars();
@@ -140,13 +168,6 @@ public class MagicScript extends CompiledScript {
 			Object root = bindings.get(CONTEXT_ROOT);
 			if (root instanceof MagicScriptContext) {
 				MagicScriptContext rootContext = (MagicScriptContext) root;
-				MagicScriptEngine.getDefaultImports().forEach((name, value) -> {
-					if (value instanceof DynamicModuleImport) {
-						rootContext.set(name, ((DynamicModuleImport) value).getDynamicModule(rootContext));
-					} else {
-						rootContext.set(name, value);
-					}
-				});
 				return execute(rootContext);
 			} else {
 				throw new MagicScriptException("参数不正确！");
@@ -155,6 +176,10 @@ public class MagicScript extends CompiledScript {
 		MagicScriptContext magicScriptContext = new MagicScriptContext();
 		magicScriptContext.putMapIntoContext(context.getBindings(ScriptContext.GLOBAL_SCOPE));
 		magicScriptContext.putMapIntoContext(context.getBindings(ScriptContext.ENGINE_SCOPE));
+		MagicScriptContext parentContext = MagicScriptContext.get();
+		if(parentContext != null){
+			magicScriptContext.setScriptName(parentContext.getScriptName());
+		}
 		return execute(magicScriptContext);
 	}
 

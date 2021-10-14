@@ -15,6 +15,10 @@ public class Return extends Node {
 		this.returnValue = returnValue;
 	}
 
+	public Node getReturnValue() {
+		return returnValue;
+	}
+
 	@Override
 	public void visitMethod(MagicScriptCompiler compiler) {
 		if(returnValue != null){

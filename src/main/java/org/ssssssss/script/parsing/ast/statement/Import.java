@@ -34,7 +34,7 @@ public class Import extends Node {
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
 		if (isImportPackage()) {
-			compiler.load1()
+			compiler.loadContext()
 					.ldc(packageName.substring(0, packageName.length() - 1))
 					.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "addImport", void.class, String.class);
 		} else {
@@ -54,7 +54,7 @@ public class Import extends Node {
 						.typeInsn(INSTANCEOF, DynamicModuleImport.class)
 						.jump(IFEQ, end)
 						.typeInsn(CHECKCAST, DynamicModuleImport.class)
-						.load1()
+						.loadContext()
 						.invoke(INVOKEVIRTUAL, DynamicModuleImport.class, "getDynamicModule", Object.class, MagicScriptContext.class)
 						.label(end);
 			}

@@ -2,6 +2,7 @@
 import 'org.ssssssss.script.MagicScriptContext' as context;
 var test = (obj) => {
     System.out.println(obj);
-    return context.get().eval('obj.name');
+    var x = '';
+    return context.get().eval('obj.name') + context.get().eval('x');
 }
 return test({name : 'xxx'}) == 'xxx'
