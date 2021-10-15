@@ -24,7 +24,7 @@ public class MemberAccess extends Expression implements VariableSetter {
 	}
 
 	public boolean isOptional() {
-		return optional;
+		return optional || (object instanceof MemberAccess && ((MemberAccess) object).isOptional());
 	}
 
 	public Expression getObject() {
@@ -44,7 +44,7 @@ public class MemberAccess extends Expression implements VariableSetter {
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.visit(object)    // 访问目标对象
 				.ldc(name.getText())    // 成员名
-				.insn(optional ? ICONST_1 : ICONST_0)    // 是否可空调用 ?.
+				.insn(isOptional() ? ICONST_1 : ICONST_0)    // 是否可空调用 ?.
 				.asBoolean()
 				.call("member_access", 3);
 	}
