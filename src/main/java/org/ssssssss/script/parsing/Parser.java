@@ -327,11 +327,11 @@ public class Parser {
 		if (expression instanceof MethodCall) {
 			MethodCall call = (MethodCall) expression;
 			Span span = addSpan(opening.getSource(), opening.getStart(), stream.getPrev().getSpan().getEnd());
-			return parseConverterOrAccessOrCall(new NewStatement(span, call.getMethod(), call.getArguments()));
+			return parseAccessOrCall(new NewStatement(span, call.getMethod(), call.getArguments()));
 		} else if (expression instanceof FunctionCall) {
 			FunctionCall call = (FunctionCall) expression;
 			Span span = addSpan(opening.getSource(), opening.getStart(), stream.getPrev().getSpan().getEnd());
-			return parseConverterOrAccessOrCall(new NewStatement(span, call.getFunction(), call.getArguments()));
+			return parseAccessOrCall(new NewStatement(span, call.getFunction(), call.getArguments()));
 		}
 		MagicScriptError.error("Expected MethodCall or FunctionCall or LambdaFunction", stream.getPrev().getSpan());
 		return null;
@@ -533,7 +533,7 @@ public class Parser {
 				stream.resetIndex(index);
 				Expression expression = parseExpression();
 				stream.expect(RightParantheses);
-				return parseConverterOrAccessOrCall(expression);
+				return parseAccessOrCall(expression);
 			} else {
 				Expression expression = parseAccessOrCallOrLiteral(expectRightCurly);
 				if (expression instanceof VariableSetter) {
@@ -545,25 +545,6 @@ public class Parser {
 				return expression;
 			}
 		}
-	}
-
-	private Expression parseConverterOrAccessOrCall(Expression expression) {
-		while (stream.match(false, Period, QuestionPeriod, ColonColon)) {
-			if (stream.match(ColonColon, false)) {
-				Span open = stream.consume().getSpan();
-				List<Expression> arguments = Collections.emptyList();
-				Token identifier = stream.expect(Identifier);
-				Span closing = identifier.getSpan();
-				if (stream.match(LeftParantheses, false)) {
-					arguments = parseArguments();
-					closing = stream.expect(RightParantheses).getSpan();
-				}
-				expression = new ClassConverter(addSpan(open, closing), identifier.getText(), expression, arguments);
-			} else {
-				expression = parseAccessOrCall(expression, false);
-			}
-		}
-		return expression;
 	}
 
 	private Expression parseLambdaBody(Span openSpan, List<VarIndex> parameters) {
@@ -751,8 +732,7 @@ public class Parser {
 			expression = new BigDecimalLiteral(stream.expect(DecimalLiteral).getSpan());
 		} else if (stream.match(RegexpLiteral, false)) {
 			Token token = stream.expect(RegexpLiteral);
-			Expression target = new RegexpLiteral(token.getSpan(), token);
-			expression = parseAccessOrCall(target, false);
+			expression = new RegexpLiteral(token.getSpan(), token);
 		} else if (stream.match(NullLiteral, false)) {
 			expression = new NullLiteral(stream.expect(NullLiteral).getSpan());
 		} else if (linqLevel > 0 && stream.match(Asterisk, false)) {
@@ -760,14 +740,10 @@ public class Parser {
 		} else if (stream.match(Language, false)) {
 			expression = new LanguageExpression(stream.consume().getSpan(), stream.consume().getSpan());
 		}
-		if (expression instanceof StringLiteral && stream.match(false, Period, QuestionPeriod)) {
-			stream.prev();
-			expression = parseAccessOrCall(StringLiteral, false);
-		}
 		if (expression == null) {
 			MagicScriptError.error("Expected a variable, field, map, array, function or method call, or literal.", stream);
 		}
-		return parseConverterOrAccessOrCall(expression);
+		return parseAccessOrCall(expression);
 	}
 
 	private StringLiteral createStringLiteral(Token token) {
@@ -850,7 +826,7 @@ public class Parser {
 		}
 
 		Span closeBracket = stream.expect(RightBracket).getSpan();
-		return parseConverterOrAccessOrCall(new ListLiteral(addSpan(openBracket, closeBracket), values));
+		return new ListLiteral(addSpan(openBracket, closeBracket), values);
 	}
 
 
@@ -871,10 +847,25 @@ public class Parser {
 		return parseAccessOrCall(result, isNew);
 	}
 
+	private Expression parseAccessOrCall(Expression target) {
+		return parseAccessOrCall(target, false);
+	}
+
 	private Expression parseAccessOrCall(Expression target, boolean isNew) {
-		while (stream.hasMore() && stream.match(false, LeftParantheses, LeftBracket, Period, QuestionPeriod)) {
+		while (stream.hasMore() && stream.match(false, LeftParantheses, LeftBracket, Period, QuestionPeriod, ColonColon)) {
+			if (stream.match(ColonColon, false)) {
+				Span open = stream.consume().getSpan();
+				List<Expression> arguments = Collections.emptyList();
+				Token identifier = stream.expect(Identifier);
+				Span closing = identifier.getSpan();
+				if (stream.match(LeftParantheses, false)) {
+					arguments = parseArguments();
+					closing = stream.expect(RightParantheses).getSpan();
+				}
+				target = new ClassConverter(addSpan(open, closing), identifier.getText(), target, arguments);
+			}
 			// function or method call
-			if (stream.match(LeftParantheses, false)) {
+			else if (stream.match(LeftParantheses, false)) {
 				List<Expression> arguments = parseArguments();
 				Span closingSpan = stream.expect(RightParantheses).getSpan();
 				if (target instanceof VariableAccess || target instanceof MapOrArrayAccess) {

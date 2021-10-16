@@ -92,4 +92,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_double_loop() {
 		execute("issues/bug_double_loop.ms");
 	}
+
+	@Test
+	public void bug_combine(){
+		Assert.assertEquals(1, execute("issues/bug_combine.ms"));
+	}
 }

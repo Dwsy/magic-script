@@ -1,5 +1,7 @@
 var sum = 0L;
-for(index in range(1,100000000)){
+var index = 0L;
+while(index <= 100000000L){
     sum = sum + index;
+    index = index + 1L;
 }
 return sum
