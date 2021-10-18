@@ -10,7 +10,7 @@ var d = [1,2,3,4,5,a,b,c,d,e,false];
 var map = {
     k1: 123,
     k2: "456",
-    @b: false,
+    [b]: false,
 }
 map.k1 = 555;
 map.k1 = 999;

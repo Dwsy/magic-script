@@ -97,6 +97,7 @@ public class MagicScriptCompiler implements Opcodes {
 				.pop();
 		// 创建execute方法
 		createMethod(ACC_PUBLIC, "execute", make_descriptor(Object.class, MagicScriptContext.class));
+		initContext();
 	}
 
 	public List<Span> getSpans() {
@@ -216,8 +217,7 @@ public class MagicScriptCompiler implements Opcodes {
 				Span.Line currentLine = node.getSpan().getLine();
 				int line = currentLine.getLineNumber();
 				if (lastLineNumber != line) {
-					this.load0()
-						.loadContext()
+					this.loadContext()
 						.visitInt(line)
 						.visitInt(currentLine.getStartCol())
 						.visitInt(currentLine.getEndLineNumber())
@@ -550,16 +550,21 @@ public class MagicScriptCompiler implements Opcodes {
 		return this;
 	}
 
+	private void initContext(){
+		if(!this.contextInited){
+			this.load0().load1();
+			self().visitFieldInsn(PUTFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
+			this.contextInited = true;
+			// var2 = context.createVariables(this, varIndices.size())
+			this.load1()
+				.load0()
+				.visitInt(varIndices.size())
+				.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Variables.class, MagicScriptRuntime.class, int.class)
+				.store(2);
+		}
+	}
+
 	public void loadVars() {
-		// var2 = context.createVariables(this, varIndices.size())
-		this.load0().load1();
-		self().visitFieldInsn(PUTFIELD, getClassName(), "context", Type.getDescriptor(MagicScriptContext.class));
-		this.contextInited = true;
-		this.load1()
-			.load0()
-			.visitInt(varIndices.size())
-			.invoke(INVOKEVIRTUAL, MagicScriptContext.class, "createVariables", Variables.class, MagicScriptRuntime.class, int.class)
-			.store(2);
 		// 对于未定义变量值的，从环境中获取
 		// var2[xx] = super.getEnvironmentValue(varIndex.getName())
 		this.varIndices.stream()
