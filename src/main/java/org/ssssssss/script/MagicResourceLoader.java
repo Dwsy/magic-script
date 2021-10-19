@@ -20,7 +20,7 @@ public class MagicResourceLoader {
 	/**
 	 * 函数加载器
 	 */
-	private static final List<Function<String, Object>> FUNCTION_LOADERS = new ArrayList<>();
+	private static final List<BiFunction<MagicScriptContext, String, Object>> FUNCTION_LOADERS = new ArrayList<>();
 	/**
 	 * JSR223 脚本函数加载器
 	 */
@@ -66,7 +66,7 @@ public class MagicResourceLoader {
 	/**
 	 * 添加函数加载器
 	 */
-	public static void addFunctionLoader(Function<String, Object> functionLoader) {
+	public static void addFunctionLoader(BiFunction<MagicScriptContext, String, Object> functionLoader) {
 		FUNCTION_LOADERS.add(functionLoader);
 	}
 
@@ -92,6 +92,15 @@ public class MagicResourceLoader {
 	 *
 	 * @param moduleName 模块名称
 	 */
+	public static Object loadModule(MagicScriptContext context, String moduleName) {
+		return loadModule(moduleName);
+	}
+
+	/**
+	 * 加载模块
+	 *
+	 * @param moduleName 模块名称
+	 */
 	public static Object loadModule(String moduleName) {
 		return MODULES.get(moduleName);
 	}
@@ -101,7 +110,7 @@ public class MagicResourceLoader {
 	 *
 	 * @param className 类全限定名
 	 */
-	public static Object loadClass(String className) {
+	public static Object loadClass(MagicScriptContext context, String className) {
 		return classLoader.apply(className);
 	}
 
@@ -166,10 +175,10 @@ public class MagicResourceLoader {
 	 *
 	 * @param name 函数名称
 	 */
-	public static Object loadFunction(String name) {
-		for (Function<String, Object> loader : FUNCTION_LOADERS) {
+	public static Object loadFunction(MagicScriptContext context, String name) {
+		for (BiFunction<MagicScriptContext, String, Object> loader : FUNCTION_LOADERS) {
 			try {
-				Object value = loader.apply(name);
+				Object value = loader.apply(context, name);
 				if (value != null) {
 					return value;
 				}

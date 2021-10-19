@@ -45,8 +45,9 @@ public class Import extends Node {
 				methodName = "loadFunction";
 			}
 			compiler.pre_store(varIndex)    // 保存变量前的准备
+					.loadContext()
 					.ldc(packageName)    // 包名&函数名
-					.invoke(INVOKESTATIC, MagicResourceLoader.class, methodName, Object.class, String.class);    // 加载资源
+					.invoke(INVOKESTATIC, MagicResourceLoader.class, methodName, Object.class, MagicScriptContext.class, String.class);    // 加载资源
 			if (this.module) {
 				// if(module instanceof DynamicModuleImport){ module = ((DynamicModuleImport)module).getDynamicModule(context); }
 				Label end = new Label();
