@@ -78,7 +78,9 @@ public class Variables {
 	}
 
 	public Map<String, Object> getVariables() {
-		MagicScriptContext context = MagicScriptContext.get();
+		return getVariables(MagicScriptContext.get());
+	}
+	public Map<String, Object> getVariables(MagicScriptContext context) {
 		Map<String, Object> variables = new LinkedHashMap<>(context.getRootVariables());
 		Variables p = parent;
 		List<Object[]> elements = new ArrayList<>();

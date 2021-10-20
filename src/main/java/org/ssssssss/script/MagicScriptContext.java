@@ -143,7 +143,7 @@ public class MagicScriptContext {
 			MagicScript magicScript = MagicScript.create(true, script, null);
 			MagicScriptRuntime runtime = magicScript.compile();
 			Map<String, Object> varMap = new LinkedHashMap<>(this.rootVariables);
-			varMap.putAll(variables.getVariables());
+			varMap.putAll(variables.getVariables(this));
 			MagicScriptContext context = new MagicScriptContext(varMap);
 			context.setScriptName(this.getScriptName());
 			return runtime.execute(context);

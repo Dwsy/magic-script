@@ -44,7 +44,7 @@ public class MagicScriptDebugContext extends MagicScriptContext {
 			this.line = new int[]{startRow, startCol, endRow, endCol};
 			consumer.offer(this.id);
 			Map<String, Object> varMap = new LinkedHashMap<>(getRootVariables());
-			varMap.putAll(variables.getVariables());
+			varMap.putAll(variables.getVariables(this));
 			callback.accept(getDebugInfo(varMap));
 			producer.poll(timeout, TimeUnit.SECONDS);
 		}
