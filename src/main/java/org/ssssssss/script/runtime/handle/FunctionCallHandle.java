@@ -194,6 +194,9 @@ public class FunctionCallHandle {
 			}
 			return null;
 		}
+		if(optional) {
+			return null;
+		}
 		throw new MagicScriptRuntimeException(String.format("在%s中找不到属性%s或者方法get%s、方法is%s,内部类%s", target, name, methodName, methodName, name));
 	}
 
