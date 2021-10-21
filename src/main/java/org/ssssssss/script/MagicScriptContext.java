@@ -140,10 +140,24 @@ public class MagicScriptContext {
 	public Object eval(String script) {
 		Variables variables = Variables.get();
 		try {
-			MagicScript magicScript = MagicScript.create(true, script, null);
-			MagicScriptRuntime runtime = magicScript.compile();
 			Map<String, Object> varMap = new LinkedHashMap<>(this.rootVariables);
 			varMap.putAll(variables.getVariables(this));
+			return eval(script, varMap);
+		} finally {
+			Variables.set(variables);
+		}
+	}
+
+	/**
+	 * 从当前上下文中动态执行脚本
+	 *
+	 * @param script 脚本内容
+	 * @param varMap 变量信息
+	 */
+	public Object eval(String script, Map<String,Object> varMap) {
+		try {
+			MagicScript magicScript = MagicScript.create(true, script, null);
+			MagicScriptRuntime runtime = magicScript.compile();
 			MagicScriptContext context = new MagicScriptContext(varMap);
 			context.setScriptName(this.getScriptName());
 			return runtime.execute(context);
@@ -153,8 +167,6 @@ public class MagicScriptContext {
 				throw new RuntimeException(((MagicScriptException) throwable).getSimpleMessage());
 			}
 			throw new RuntimeException(throwable);
-		} finally {
-			Variables.set(variables);
 		}
 	}
 
