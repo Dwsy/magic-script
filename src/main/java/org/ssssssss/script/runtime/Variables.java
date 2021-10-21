@@ -41,6 +41,12 @@ public class Variables {
 		return value;
 	}
 
+	public void setScopeValue(int index, Object value){
+		if (index > -1) {
+			this.elements[index] = value;
+		}
+	}
+
 	public void setValue(int index, Object value) {
 		if (index > -1) {
 			this.elements[index] = value;

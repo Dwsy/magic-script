@@ -47,6 +47,10 @@ public class IssuesTests extends BaseTest {
 	public void bug_scope_2() {
 		Assert.assertEquals(123, execute("issues/bug_scope_2.ms"));
 	}
+	@Test
+	public void bug_scope_3() {
+		Assert.assertEquals("[{key=null, parameters=[{key=null, parameters=[{key=Q^bill_code_^SL}, {key=Q^emp_code_^SL}]}]}, {key=Q^emp_code_^SL}]", execute("issues/bug_scope_3.ms"));
+	}
 
 	@Test
 	public void i47vni() {

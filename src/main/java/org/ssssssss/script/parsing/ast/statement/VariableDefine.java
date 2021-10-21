@@ -29,7 +29,7 @@ public class VariableDefine extends Node {
 	public void compile(MagicScriptCompiler compiler) {
 		compiler.pre_store(varIndex)
 				.visit(right)    // 读取变量值
-				.store();    // 保存变量
+				.scopeStore();    // 保存变量
 	}
 
 }
