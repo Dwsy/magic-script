@@ -53,7 +53,13 @@ public class ClassConverter extends Expression {
 	private static void register(String target, Function<BigDecimal, Object> converter) {
 		register(target, (value, params) -> {
 			try {
-				return converter.apply(ObjectConvertExtension.asDecimal(value));
+				BigDecimal decimal;
+				if (value instanceof BigDecimal) {
+					decimal =  (BigDecimal) value;
+				}else{
+					decimal = new BigDecimal(value.toString().trim());
+				}
+				return converter.apply(decimal);
 			} catch (Exception e) {
 				return params != null && params.length > 0 ? params[0] : null;
 			}
