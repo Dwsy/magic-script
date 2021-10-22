@@ -160,6 +160,11 @@ public class GrammarTests extends BaseTest {
 		Assert.assertArrayEquals(new Object[]{2, 3, 4}, ((ExitValue) value).getValues());
 	}
 
+	@Test
+	public void arrayTest() {
+		Assert.assertEquals(true, execute("grammar/array.ms"));
+	}
+
 
 	@Test
 	public void templateStringTest() {

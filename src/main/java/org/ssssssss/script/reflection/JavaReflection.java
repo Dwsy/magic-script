@@ -53,6 +53,7 @@ public class JavaReflection {
 		registerFunction(new MathFunctions());
 		registerFunction(new StringFunctions());
 		registerFunction(new MagicScriptFunctions());
+		registerFunction(new ArrayFunctions());
 	}
 
 	public static void registerFunction(Object target) {
