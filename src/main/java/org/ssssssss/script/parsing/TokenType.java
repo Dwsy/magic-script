@@ -65,8 +65,8 @@ public enum TokenType {
 	RShiftEqual(true,">>=", ">>="),
 	RShift2Equal(true,">>>=", ">>>="),
 	// 1.5.0 end
-	SqlAnd("and", "and", true),
-	SqlOr("or", "or", true),
+	SqlAnd("and", "and"),
+	SqlOr("or", "or"),
 	SqlNotEqual("<>", "<>", true),
 
 	QuestionMark("?", "?"),
