@@ -101,4 +101,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_combine(){
 		Assert.assertEquals(1, execute("issues/bug_combine.ms"));
 	}
+
+	@Test
+	public void bug_lambda_call(){
+		Assert.assertNull(execute("issues/bug_lambda_call.ms"));
+	}
 }

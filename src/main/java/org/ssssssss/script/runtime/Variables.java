@@ -66,10 +66,8 @@ public class Variables {
 	public Variables copy(Object[] target, int scopeIndex, int... args) {
 		Variables variables = new Variables(this.elements, scopeIndex, args);
 		variables.parent = this;
-		if (args.length > 0) {
-			for (int i = 0, len = args.length; i < len; i++) {
-				variables.setValue(args[i], target[i]);
-			}
+		for (int i = 0, len = Math.min(args.length, target.length); i < len; i++) {
+			variables.setValue(args[i], target[i]);
 		}
 		return variables;
 	}
