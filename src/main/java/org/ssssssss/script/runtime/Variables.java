@@ -1,6 +1,7 @@
 package org.ssssssss.script.runtime;
 
 import org.ssssssss.script.MagicScriptContext;
+import org.ssssssss.script.parsing.Parser;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -103,6 +104,7 @@ public class Variables {
 				}
 			}
 		}
+		variables.remove(Parser.ANONYMOUS_VARIABLE);
 		return variables;
 	}
 
