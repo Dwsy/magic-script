@@ -9,6 +9,15 @@ class ConstructorInvoker extends JavaInvoker<Constructor> {
 		super(constructor);
 	}
 
+	ConstructorInvoker(JavaInvoker<Constructor> invoker) {
+		super(invoker);
+	}
+
+	@Override
+	public ConstructorInvoker copy() {
+		return new ConstructorInvoker(this);
+	}
+
 	@Override
 	Object invoke(Object target, Object... args) throws InvocationTargetException, IllegalAccessException, InstantiationException {
 		return getExecutable().newInstance(args);

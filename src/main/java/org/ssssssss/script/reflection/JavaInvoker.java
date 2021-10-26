@@ -9,7 +9,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class JavaInvoker<T extends Executable> {
+public class JavaInvoker<T extends Executable> {
 
 	private final Map<Integer, ClassImplicitConvert> converts = new HashMap<>();
 	private final T executable;
@@ -22,6 +22,18 @@ public abstract class JavaInvoker<T extends Executable> {
 		this.executable = executable;
 		this.executable.setAccessible(true);
 		this.parameterTypes = this.executable.getParameterTypes();
+	}
+
+	JavaInvoker(JavaInvoker<T> invoker) {
+		this.executable = invoker.executable;
+		this.parameterTypes = invoker.parameterTypes;
+		this.implicit = invoker.implicit;
+		this.extension = invoker.extension;
+		this.defaultTarget = invoker.defaultTarget;
+	}
+
+	public JavaInvoker<T> copy(){
+		throw new UnsupportedOperationException();
 	}
 
 	public boolean isImplicit() {
@@ -78,7 +90,7 @@ public abstract class JavaInvoker<T extends Executable> {
 					parameters[0] = objs;
 				}
 				arguments = parameters;
-			} else if (isVarArgs() && parameterTypes.length == 1 && arguments.length == 1 && (arguments[0] == null || arguments[0].getClass().isArray())){
+			} else if (isVarArgs() && parameterTypes.length == 1 && arguments.length == 1 && (arguments[0] == null || arguments[0].getClass().isArray())) {
 				return invoke(target, arguments);
 			}
 			return invoke(target, processArguments(variables, arguments));
@@ -91,7 +103,9 @@ public abstract class JavaInvoker<T extends Executable> {
 		}
 	}
 
-	abstract Object invoke(Object target, Object... arguments) throws InvocationTargetException, IllegalAccessException, InstantiationException;
+	Object invoke(Object target, Object... arguments) throws InvocationTargetException, IllegalAccessException, InstantiationException {
+		throw new UnsupportedOperationException();
+	}
 
 	/**
 	 * 给参数设置隐式转换方法
@@ -110,7 +124,7 @@ public abstract class JavaInvoker<T extends Executable> {
 		int count = this.executable.getParameterCount();
 		int maxIndex = Integer.MAX_VALUE;
 		Class<?> componentType = null;
-		if(isVarArgs()){
+		if (isVarArgs()) {
 			componentType = this.executable.getParameterTypes()[count - 1].getComponentType();
 			maxIndex = count - 1;
 		}
@@ -128,13 +142,13 @@ public abstract class JavaInvoker<T extends Executable> {
 				}
 				int len = arguments.length - count + 1;
 				Object varArgs = null;
-				if(len == 1){
+				if (len == 1) {
 					Object target = arguments[arguments.length - 1];
-					if(target != null && target.getClass() == this.executable.getParameterTypes()[count - 1]){
+					if (target != null && target.getClass() == this.executable.getParameterTypes()[count - 1]) {
 						varArgs = target;
 					}
 				}
-				if(varArgs == null){
+				if (varArgs == null) {
 					varArgs = Array.newInstance(componentType, len);
 					if (len > 0) {
 						for (int i = 0; i < len; i++) {

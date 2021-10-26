@@ -185,6 +185,7 @@ public class JavaReflection {
 		for (JavaInvoker<T> invoker : executables) {
 			// Check if the types match.
 			Class<?>[] otherTypes = invoker.getParameterTypes();
+			invoker = invoker.copy();
 			int score = matchTypes(invoker, parameterTypes, otherTypes, true);
 			if (score > -1) {
 				if (foundInvoker == null) {
@@ -208,6 +209,7 @@ public class JavaReflection {
 				if (parameterTypes.length >= fixedParaLength) {
 					Class<?>[] argTypes = new Class<?>[fixedParaLength];
 					System.arraycopy(parameterTypes, 0, argTypes, 0, fixedParaLength);
+					invoker = invoker.copy();
 					score = matchTypes(invoker, argTypes, otherTypes, false);
 					if (score > -1) {
 						Class<?> target = otherTypes[fixedParaLength].getComponentType();

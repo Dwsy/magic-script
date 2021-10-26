@@ -18,6 +18,7 @@ public class MethodCallTests extends BaseTest {
 	@BeforeClass
 	public static void register() {
 		JavaReflection.registerMethodExtension(String.class, new MethodCallTests());
+		JavaReflection.registerFunction(new MethodCallTests());
 		MagicResourceLoader.addModule("test", new DynamicModuleImport(SimpleDateFormat.class, (context) -> new SimpleDateFormat("yyyyMMdd")));
 	}
 
@@ -91,6 +92,16 @@ public class MethodCallTests extends BaseTest {
 	@Test
 	public void method_call_8() {
 		Assert.assertEquals("call_8_20210101", execute("functions/method_call_8.ms"));
+	}
+
+	@org.ssssssss.script.annotation.Function
+	public String function_call(String a, String b, String c){
+		return a + b + c;
+	}
+
+	@Test
+	public void function_call_test() {
+		Assert.assertEquals("123", execute("functions/function_call.ms"));
 	}
 
 }

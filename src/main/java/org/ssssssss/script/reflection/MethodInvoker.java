@@ -9,9 +9,18 @@ public class MethodInvoker extends JavaInvoker<Method> {
 		super(method);
 	}
 
+	public MethodInvoker(MethodInvoker invoker){
+		super(invoker);
+	}
+
 	public MethodInvoker(Method method, Object defaultTarget) {
 		super(method);
 		setDefaultTarget(defaultTarget);
+	}
+
+	@Override
+	public MethodInvoker copy() {
+		return new MethodInvoker(this);
 	}
 
 	@Override
