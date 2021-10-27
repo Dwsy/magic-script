@@ -20,6 +20,8 @@ public class ScriptClass {
 
 	private Object[] enums;
 
+	private boolean module;
+
 	public Object[] getEnums() {
 		return enums;
 	}
@@ -78,6 +80,14 @@ public class ScriptClass {
 
 	public void setAttributes(Set<ScriptAttribute> attributes) {
 		this.attributes = attributes;
+	}
+
+	public boolean isModule() {
+		return module;
+	}
+
+	public void setModule(boolean module) {
+		this.module = module;
 	}
 
 	@Override

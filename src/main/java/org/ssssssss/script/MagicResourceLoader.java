@@ -52,15 +52,18 @@ public class MagicResourceLoader {
 	 */
 	public static Map<String, ScriptClass> getModules() {
 		return MODULES.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> {
+			ScriptClass scriptClass;
 			if (entry.getValue() instanceof Class) {
 				Class<?> clazz = (Class<?>) entry.getValue();
-				return MagicScriptEngine.getScriptClassFromClass(clazz);
+				scriptClass = MagicScriptEngine.getScriptClassFromClass(clazz);
 			} else if (entry.getValue() instanceof DynamicModuleImport) {
 				DynamicModuleImport dmi = (DynamicModuleImport) entry.getValue();
-				return MagicScriptEngine.getScriptClassFromClass(dmi.getTargetClass());
+				scriptClass = MagicScriptEngine.getScriptClassFromClass(dmi.getTargetClass());
 			} else {
-				return MagicScriptEngine.getScriptClassFromClass(entry.getValue().getClass());
+				scriptClass = MagicScriptEngine.getScriptClassFromClass(entry.getValue().getClass());
 			}
+			scriptClass.setModule(true);
+			return scriptClass;
 		}));
 	}
 
