@@ -59,7 +59,7 @@ public class Import extends Node {
 						.invoke(INVOKEVIRTUAL, DynamicModuleImport.class, "getDynamicModule", Object.class, MagicScriptContext.class)
 						.label(end);
 			}
-			compiler.store();    // 保存变量
+			compiler.store(varIndex);    // 保存变量
 		}
 	}
 }

@@ -58,7 +58,7 @@ public class TryStatement extends Node {
 					.store(3)    // 将异常保存至3号变量
 					.pre_store(exceptionVarNode)    //保存异常变量前准备
 					.load3()    // 将异常加载出来
-					.store()    // 保存至用户定义的变量中
+					.store(exceptionVarNode)    // 保存至用户定义的变量中
 					.compile(catchBlock);    // 编译catch代码块
 			if (hasFinally && compiler.finallyBlock() == finallyBlock) {
 				compiler.compile(compiler.finallyBlock());    // 编译finally快

@@ -1,10 +1,8 @@
 package org.ssssssss.script.exception;
 
-import org.ssssssss.script.parsing.Span;
+public class ModuleNotFoundException extends RuntimeException {
 
-public class ModuleNotFoundException extends MagicScriptException {
-
-	public ModuleNotFoundException(String errorMessage, Span location) {
-		super(errorMessage, location);
+	public ModuleNotFoundException(String module) {
+		super(module);
 	}
 }

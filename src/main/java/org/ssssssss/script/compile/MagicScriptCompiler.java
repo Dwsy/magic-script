@@ -378,6 +378,14 @@ public class MagicScriptCompiler implements Opcodes {
 	public MagicScriptCompiler store() {
 		return invoke(INVOKEVIRTUAL, Variables.class, "setValue", void.class, int.class, Object.class);
 	}
+
+	/**
+	 * 配合pre_store使用，保存至数组中
+	 */
+	public MagicScriptCompiler store(VarIndex varIndex) {
+		return varIndex.isScoped() ? scopeStore() : store();
+	}
+
 	/**
 	 * 配合pre_store使用，保存至数组中
 	 */

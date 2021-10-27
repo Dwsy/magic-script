@@ -44,7 +44,7 @@ public class ForStatement extends Node {
 				.compile(mapOrArray)
 				.invoke(INVOKESTATIC, FunctionCallHandle.class, indexOrKey == null ? "newValueIterator" : "newKeyValueIterator", Iterator.class, Object.class)
 				// 保存至临时变量
-				.store()
+				.store(anonymousVariable)
 				.label(start)
 				// 判断是否有值
 				.load(anonymousVariable)
@@ -57,14 +57,14 @@ public class ForStatement extends Node {
 				.load(anonymousVariable)
 				.invoke(INVOKEINTERFACE, Iterator.class, "next", true, Object.class)
 				// 存入到 value 中
-				.store();
+				.store(value);
 		if (indexOrKey != null) {
 			// 获取当前 key
 			compiler.pre_store(indexOrKey)
 					.load(anonymousVariable)
 					.invoke(INVOKEINTERFACE, KeyIterator.class, "getKey", true, Object.class)
 					// 存入到 key 中
-					.store();
+					.store(indexOrKey);
 		}
 		compiler.compile(body)    // 执行循环体
 				// 执行完毕后跳转到循环起始位置

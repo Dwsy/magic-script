@@ -25,7 +25,7 @@ public class AssigmentOperation extends BinaryOperation {
 			if (getRightOperand() instanceof AssigmentOperation) {
 				compiler.visit(((AssigmentOperation) getRightOperand()).getLeftOperand());
 			}
-			compiler.store();
+			compiler.store(((VariableAccess) getLeftOperand()).getVarIndex());
 		} else if (getLeftOperand() instanceof VariableSetter) {
 			((VariableSetter) getLeftOperand()).compile_visit_variable(compiler);
 			compiler.compile(getRightOperand()).call("set_variable_value", 3);

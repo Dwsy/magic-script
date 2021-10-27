@@ -53,6 +53,11 @@ public class IssuesTests extends BaseTest {
 	}
 
 	@Test
+	public void bug_scope_4() {
+		Assert.assertEquals("{a={c1=a}, b={c1=b}, c={c1=c}}", execute("issues/bug_scope_4.ms"));
+	}
+
+	@Test
 	public void i47vni() {
 		Assert.assertNull(execute("issues/I47VNI.ms"));
 	}

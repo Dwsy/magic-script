@@ -66,6 +66,7 @@ public class Parser {
 	private int linqLevel = 0;
 	private boolean requiredNew = true;
 	private TokenStream stream;
+	private final List<String> defines = new ArrayList<>();
 
 	public Set<VarIndex> getVarIndices() {
 		return varIndices;
@@ -88,7 +89,7 @@ public class Parser {
 	}
 
 	private void validateNode(Node node) {
-		if (node instanceof Literal || node instanceof VariableAccess || node instanceof MapOrArrayAccess) {
+		if (node instanceof Literal) {
 			MagicScriptError.error("literal cannot be used alone", node.getSpan());
 		}
 	}
@@ -149,7 +150,7 @@ public class Parser {
 			for (int j = varIndices.size() - 1; j >= 0; j--) {
 				VarIndex varIndex = varIndices.get(j);
 				if (varIndex.getName().equals(name)) {
-					return varIndex;
+					return defines.contains(name) ? varIndex.scoped() : varIndex;
 				}
 			}
 		} while ((varIndices = varIndices.getParent()) != null);
@@ -161,6 +162,9 @@ public class Parser {
 	}
 
 	private VarIndex add(VarIndex varIndex, boolean isRoot) {
+		if(defines.contains(varIndex.getName())){
+			varIndex = varIndex.scoped();
+		}
 		if (isRoot) {
 			rootvarNames.add(varIndex);
 		} else {
@@ -295,6 +299,7 @@ public class Parser {
 			push();
 			if (stream.match("(", true)) {
 				exceptionVarNode = add(stream.expect(Identifier).getText());
+				defines.add(exceptionVarNode.getName());
 				stream.expect(")");
 			}
 			catchBlocks.addAll(parseFunctionBody());
@@ -344,7 +349,9 @@ public class Parser {
 		checkKeyword(token.getSpan());
 		String variableName = token.getSpan().getText();
 		if (stream.match(Assignment, true)) {
-			return new VariableDefine(addSpan(opening, stream.getPrev().getSpan()), forceAdd(variableName, isConst), parseExpression());
+			VarIndex varIndex = forceAdd(variableName, isConst);
+			defines.add(variableName);
+			return new VariableDefine(addSpan(opening, stream.getPrev().getSpan()), varIndex, parseExpression());
 		} else if (isConst) {
 			MagicScriptError.error("const修饰的变量需要给初始值", stream.getPrev().getSpan());
 		}
@@ -376,9 +383,11 @@ public class Parser {
 		Span index = null;
 		Span value = stream.expect(Identifier).getSpan();
 		checkKeyword(value);
+		defines.add(value.getText());
 		if (stream.match(Comma, true)) {
 			index = value;
 			value = stream.expect(Identifier).getSpan();
+			defines.add(value.getText());
 			checkKeyword(value);
 		}
 		VarIndex indexOrKeyNode = null;
@@ -548,6 +557,7 @@ public class Parser {
 	}
 
 	private Expression parseLambdaBody(Span openSpan, List<VarIndex> parameters) {
+		defines.clear();
 		int index = stream.makeIndex();
 		List<Node> childNodes = new ArrayList<>();
 		try {
@@ -569,6 +579,8 @@ public class Parser {
 				childNodes.add(new Return(addSpan("return", 0, 6), node));
 				return new LambdaFunction(addSpan(openSpan, node.getSpan()), parameters, childNodes);
 			}
+		} finally {
+			defines.clear();
 		}
 	}
 
@@ -783,14 +795,9 @@ public class Parser {
 			boolean isStringKey;
 			if (isStringKey = stream.match(StringLiteral, false)) {	// "key" 'key' """key"""
 				key = createStringLiteral(stream.expect(StringLiteral));
-			} else if (stream.match(LeftBracket, false)) {	// [key]
-				Span opening = stream.expect(LeftBracket).getSpan();
-				stream.expect(Identifier);
-				Span closing = stream.expect(RightBracket).getSpan();
-				Span span = new Span(opening, closing);
-				String dynamicKey = span.getText();
-				dynamicKey = dynamicKey.substring(1, dynamicKey.length() - 1);
-				key = new VariableAccess(span, add(dynamicKey));
+			} else if (stream.match(LeftBracket, true)) {	// [key]
+				key = parseExpression();
+				stream.expect(RightBracket);
 			} else {	// key
 				key = createStringLiteral(stream.expect(Identifier));
 			}

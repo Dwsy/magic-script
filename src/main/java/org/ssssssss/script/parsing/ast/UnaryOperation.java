@@ -68,7 +68,7 @@ public class UnaryOperation extends Expression {
 						if (access) { // a++ a--
 							// 执行 ± 操作
 							compiler.compile(operand).pre_store(((VariableAccess) operand).getVarIndex());
-							plus.get().store();
+							plus.get().store(((VariableAccess) operand).getVarIndex());
 						} else {  // map.key++ map.key--
 							compiler.compile(operand);    // 先访问变量，后续返回使用
 							((VariableSetter) operand).compile_visit_variable(compiler); // 赋值前准备
@@ -80,7 +80,7 @@ public class UnaryOperation extends Expression {
 						if (access) { // ++a --a
 							compiler.pre_store(((VariableAccess) operand).getVarIndex());
 							// 执行 ± 操作
-							plus.get().store()   // 结果存入到变量中
+							plus.get().store(((VariableAccess) operand).getVarIndex())   // 结果存入到变量中
 									.visit(operand);
 						} else {  // ++map.key --map.key
 							// 赋值前准备

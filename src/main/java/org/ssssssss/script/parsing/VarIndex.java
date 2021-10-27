@@ -12,15 +12,21 @@ public class VarIndex {
 
 	private final boolean readonly;
 
+	private final boolean scoped;
+
 	VarIndex(String name, int index, boolean reference) {
 		this(name, index, reference, false);
 	}
 
-	public VarIndex(String name, int index, boolean reference, boolean readonly) {
+	public VarIndex(String name, int index, boolean reference, boolean readonly){
+		this(name, index, reference, readonly, false);
+	}
+	public VarIndex(String name, int index, boolean reference, boolean readonly, boolean scoped) {
 		this.name = name;
 		this.index = index;
 		this.reference = reference;
 		this.readonly = readonly;
+		this.scoped = scoped;
 	}
 
 	public String getName() {
@@ -39,6 +45,10 @@ public class VarIndex {
 		return readonly;
 	}
 
+	public boolean isScoped() {
+		return scoped;
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) {
@@ -54,5 +64,9 @@ public class VarIndex {
 	@Override
 	public int hashCode() {
 		return Objects.hash(name, index, reference);
+	}
+
+	public VarIndex scoped(){
+		return new VarIndex(this.name, this.index, this.reference, this.readonly, true);
 	}
 }
