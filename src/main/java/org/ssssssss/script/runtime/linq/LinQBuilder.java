@@ -104,7 +104,7 @@ public class LinQBuilder {
 	}
 
 	public LinQBuilder offset(Object offset) {
-		this.limit = ObjectConvertExtension.asLong(offset, Long.MIN_VALUE);
+		this.offset = ObjectConvertExtension.asLong(offset, Long.MIN_VALUE);
 		return this;
 	}
 
