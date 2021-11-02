@@ -2,6 +2,7 @@ package org.ssssssss.script.runtime;
 
 import org.ssssssss.script.MagicScriptContext;
 import org.ssssssss.script.parsing.Span;
+import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 
 import java.util.List;
 
@@ -29,5 +30,9 @@ public abstract class MagicScriptRuntime {
 
 	public Span getSpan(int index){
 		return spans.get(index);
+	}
+
+	protected MagicScriptLambdaFunction createLambda(MagicScriptLambdaFunction function, Variables variables){
+		return (var, arguments) ->  function.apply(variables, arguments);
 	}
 }

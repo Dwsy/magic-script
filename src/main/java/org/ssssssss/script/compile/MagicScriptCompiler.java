@@ -452,10 +452,12 @@ public class MagicScriptCompiler implements Opcodes {
 	 * @param methodName 方法名
 	 */
 	public MagicScriptCompiler lambda(String methodName) {
+		load0();
 		Handle metaFactory = new Handle(H_INVOKESTATIC, getJvmType(LambdaMetafactory.class), "metafactory", make_descriptor(CallSite.class, MethodHandles.Lookup.class, String.class, MethodType.class, MethodType.class, MethodHandle.class, MethodType.class), false);
 		String descriptor = make_descriptor(Object.class, Variables.class, Object[].class);
 		Handle impl = new Handle(H_INVOKEVIRTUAL, getClassName(), methodName, descriptor, false);
 		self().visitInvokeDynamicInsn("apply", "(L" + getClassName() + ";)" + Type.getType(MagicScriptLambdaFunction.class).getDescriptor(), metaFactory, Type.getType(descriptor), impl, Type.getType(descriptor));
+		load2().self().visitMethodInsn(INVOKEVIRTUAL, getClassName(), "createLambda", make_descriptor(MagicScriptLambdaFunction.class, MagicScriptLambdaFunction.class, Variables.class), false);
 		return this;
 	}
 
