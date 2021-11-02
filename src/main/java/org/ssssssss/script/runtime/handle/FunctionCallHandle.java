@@ -131,6 +131,13 @@ public class FunctionCallHandle {
 			Object[] newArgumentValues = new Object[]{name, Arrays.asList(args)};
 			return invoker.invoke0(target, variables, newArgumentValues);
 		}
+		try {
+			Object function = member_access(target, name, optional, false);
+			if(function != null){
+				return invoke_function(variables, name, false, args, function);
+			}
+		} catch (Exception ignored) {
+		}
 		throw new NoSuchMethodException(String.format("在'%s'中找不到方法%s(%s)", target, name, String.join(",", JavaReflection.getStringTypes(args))));
 	}
 
