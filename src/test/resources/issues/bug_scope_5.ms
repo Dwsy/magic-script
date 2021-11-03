@@ -7,4 +7,4 @@ var func = ()=>{
     }
     return obj;
 }
-return func().save);
+return func().save();
