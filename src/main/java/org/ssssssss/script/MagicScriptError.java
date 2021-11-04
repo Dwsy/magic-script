@@ -98,20 +98,23 @@ public class MagicScriptError {
 			cause = cause.getCause();
 		}
 		Span span = null;
-		List<StackTraceElement> elementList = new ArrayList<>();
-		String className = runtime.getClass().getName();
-		for (StackTraceElement element : elements) {
-			if (element.getLineNumber() > -1 && element.getClassName().equals(className)) {
-				Span currentSpan = runtime.getSpan(element.getLineNumber());
-				elementList.add(new StackTraceElement(element.getClassName(), element.getMethodName(), element.getFileName(), currentSpan.getLine().getLineNumber()));
-				if(span == null){
-					span = currentSpan;
+		if(runtime != null){
+			List<StackTraceElement> elementList = new ArrayList<>();
+			String className = runtime.getClass().getName();
+			for (StackTraceElement element : elements) {
+				if (element.getLineNumber() > -1 && element.getClassName().equals(className)) {
+					Span currentSpan = runtime.getSpan(element.getLineNumber());
+					elementList.add(new StackTraceElement(element.getClassName(), element.getMethodName(), element.getFileName(), currentSpan.getLine().getLineNumber()));
+					if(span == null){
+						span = currentSpan;
+					}
+				} else {
+					elementList.add(element);
 				}
-			} else {
-				elementList.add(element);
 			}
+			cause.setStackTrace(elementList.toArray(new StackTraceElement[0]));
+
 		}
-		cause.setStackTrace(elementList.toArray(new StackTraceElement[0]));
 		MagicScriptError.error(t.getMessage(), span, cause);
 	}
 
