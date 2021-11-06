@@ -5,6 +5,8 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 
 import static java.lang.invoke.MethodHandles.catchException;
 import static java.lang.invoke.MethodHandles.dropArguments;
@@ -14,8 +16,16 @@ public class BitHandle {
 
 	private static final MethodHandle FALLBACK;
 
+	private static final Map<String, String> OPERATORS = new HashMap<>(5);
+
 	static {
 		try {
+			OPERATORS.put("and", "&");
+			OPERATORS.put("or", "|");
+			OPERATORS.put("left_shift", "<<");
+			OPERATORS.put("right_shift2", ">>>");
+			OPERATORS.put("right_shift", ">>");
+			OPERATORS.put("xor", "^");
 			MethodHandles.Lookup lookup = MethodHandles.lookup();
 			FALLBACK = lookup.findStatic(BitHandle.class, "fallback", methodType(Object.class, MethodCallSite.class, Object[].class));
 		} catch (NoSuchMethodException | IllegalAccessException e) {
@@ -43,7 +53,7 @@ public class BitHandle {
 			try {
 				target = callSite.findStatic(callSite.methodName + "_fallback", methodType(Object.class, Object.class, Object.class));
 			} catch (Throwable t) {
-				return reject(args[0], args[1], callSite.methodName);
+				return reject(args[0], args[1], OPERATORS.getOrDefault(callSite.methodName, callSite.methodName));
 			}
 		}
 		target = target.asType(methodType(Object.class, Object.class, Object.class));
@@ -163,10 +173,6 @@ public class BitHandle {
 	}
 	/* bigdecimal < 操作实现 */
 
-	public static Object left_shift_fallback(Object a, Object b) {
-		return reject(a, b, "<<");
-	}
-
 	/* byte >> 操作实现 */
 	public static Object right_shift(Byte a, Byte b) {
 		return a >> b;
@@ -279,10 +285,6 @@ public class BitHandle {
 	}
 	/* bigdecimal > 操作实现 */
 
-	public static Object right_shift_fallback(Object a, Object b) {
-		return reject(a, b, ">>");
-	}
-
 	/* byte >>> 操作实现 */
 	public static Object right_shift2(Byte a, Byte b) {
 		return a >>> b;
@@ -394,10 +396,6 @@ public class BitHandle {
 		return a.longValue() >>> b.longValue();
 	}
 	/* bigdecimal > 操作实现 */
-
-	public static Object right_shift2_fallback(Object a, Object b) {
-		return reject(a, b, ">>>");
-	}
 
 
 	/* byte & 操作实现 */
@@ -763,10 +761,6 @@ public class BitHandle {
 			return ~((BigDecimal)object).longValue();
 		}
 		throw new IllegalArgumentException(String.format("操作符 `~` 不支持 (%s) 类型", object.getClass().getName()));
-	}
-
-	public static Object and_fallback(Object a, Object b) {
-		return reject(a, b, "&");
 	}
 
 	private static Object reject(Object a, Object b, String symbol) throws IllegalArgumentException {

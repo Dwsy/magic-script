@@ -5,6 +5,8 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 
 import static java.lang.invoke.MethodHandles.catchException;
 import static java.lang.invoke.MethodHandles.dropArguments;
@@ -14,8 +16,15 @@ public class ArithmeticHandle {
 
 	private static final MethodHandle FALLBACK;
 
+	private static final Map<String, String> OPERATORS = new HashMap<>(5);
+
 	static {
 		try {
+			OPERATORS.put("plus", "+");
+			OPERATORS.put("minus", "-");
+			OPERATORS.put("mul", "*");
+			OPERATORS.put("divide", "/");
+			OPERATORS.put("divideAndRemainder", "%");
 			MethodHandles.Lookup lookup = MethodHandles.lookup();
 			FALLBACK = lookup.findStatic(ArithmeticHandle.class, "fallback", methodType(Object.class, MethodCallSite.class, Object[].class));
 		} catch (NoSuchMethodException | IllegalAccessException e) {
@@ -43,7 +52,7 @@ public class ArithmeticHandle {
 			try {
 				target = callSite.findStatic(callSite.methodName + "_fallback", methodType(Object.class, Object.class, Object.class));
 			} catch (Throwable t) {
-				return reject(args[0], args[1], callSite.methodName);
+				return reject(args[0], args[1], OPERATORS.getOrDefault(callSite.methodName, callSite.methodName));
 			}
 		}
 		target = target.asType(methodType(Object.class, Object.class, Object.class));
@@ -547,11 +556,6 @@ public class ArithmeticHandle {
 	}
 	/* bigdecimal - 操作实现 */
 
-
-	public static Object minus_fallback(Object a, Object b) {
-		return reject(a, b, "-");
-	}
-
 	/* byte * 操作实现 */
 	public static Object mul(Byte a, Byte b) {
 		return a * b;
@@ -762,10 +766,6 @@ public class ArithmeticHandle {
 	}
 	/* bigdecimal * 操作实现 */
 
-
-	public static Object mul_fallback(Object a, Object b) {
-		return reject(a, b, "*");
-	}
 
 	/* byte / 操作实现 */
 	public static Object divide(Byte a, Byte b) {
@@ -978,11 +978,6 @@ public class ArithmeticHandle {
 	/* bigdecimal / 操作实现 */
 
 
-	public static Object divide_fallback(Object a, Object b) {
-		return reject(a, b, "/");
-	}
-
-
 	/* byte % 操作实现 */
 	public static Object divideAndRemainder(Byte a, Byte b) {
 		return a % b;
@@ -1193,10 +1188,6 @@ public class ArithmeticHandle {
 	}
 	/* bigdecimal % 操作实现 */
 
-
-	public static Object divideAndRemainder_fallback(Object a, Object b) {
-		return reject(a, b, "%");
-	}
 
 	private static Object reject(Object a, Object b, String symbol) throws IllegalArgumentException {
 		throw new IllegalArgumentException(String.format("`%s` 运算不支持 (%s,%s) 类型", symbol, a == null ? "null" : a.getClass().getName(), b == null ? "null" : b.getClass().getName()));

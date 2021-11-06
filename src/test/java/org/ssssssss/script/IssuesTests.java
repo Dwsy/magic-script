@@ -3,6 +3,8 @@ package org.ssssssss.script;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.math.BigDecimal;
+
 public class IssuesTests extends BaseTest {
 
 	@Test
@@ -115,5 +117,10 @@ public class IssuesTests extends BaseTest {
 	@Test
 	public void bug_lambda_call(){
 		Assert.assertNull(execute("issues/bug_lambda_call.ms"));
+	}
+
+	@Test
+	public void bug_divide(){
+		Assert.assertEquals(new BigDecimal("245.0"), execute("issues/bug_divide.ms"));
 	}
 }
