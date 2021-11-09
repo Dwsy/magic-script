@@ -19,4 +19,9 @@ public class CompileTests extends BaseTest {
 		System.out.println(execute("compile/operator.ms"));
 	}
 
+	@Test
+	public void compile_combine_assign() {
+		System.out.println(execute("compile/compile_combine_assign.ms"));
+	}
+
 }

@@ -14,7 +14,8 @@ public class MapExtension {
 
 
 	@Comment("Map类型对象转JavaBean")
-	public static Object asBean(Map<?, ?> source, @Comment("目标Class") Class<?> target) {
+	public static Object asBean(Map<?, ?> source,
+								@Comment(name = "target", value = "目标Class") Class<?> target) {
 		Object result = null;
 		try {
 			result = target.newInstance();
@@ -33,7 +34,8 @@ public class MapExtension {
 	}
 
 	@Comment("map转List")
-	public static List<?> asList(Map<?, ?> source, @Comment("映射函数，如:(key,value,source)=>{'k' : key,'v' : value}") Function<Object[], Object> mapping) {
+	public static List<?> asList(Map<?, ?> source,
+								 @Comment(name = "mapping", value = "映射函数，如:(key,value,source)=>{'k' : key,'v' : value}") Function<Object[], Object> mapping) {
 		List<Object> result = new ArrayList<>();
 		source.forEach((key, value) -> result.add(mapping.apply(new Object[]{key, value, source})));
 		return result;
@@ -59,19 +61,23 @@ public class MapExtension {
 	}
 
 	@Comment(value = "循环Map", origin = true)
-	public Map<?, ?> each(Map<?, ?> source, @Comment("循环函数，如:(key,value,source)=>map['xx'] = key;") Function<Object[], Object> function) {
+	public Map<?, ?> each(Map<?, ?> source,
+						  @Comment(name = "function", value = "循环函数，如:(key,value,source)=>map['xx'] = key;") Function<Object[], Object> function) {
 		source.forEach((key, value) -> function.apply(new Object[]{key, value, source}));
 		return source;
 	}
 
 	@Comment("合并Map")
-	public Map<?, ?> merge(Map<Object, Object> source, @Comment("key") Object key, @Comment("value") Object value) {
+	public Map<?, ?> merge(Map<Object, Object> source,
+						   @Comment(name = "key", value = "key") Object key,
+						   @Comment(name = "value", value = "value") Object value) {
 		source.put(key, value);
 		return source;
 	}
 
 	@Comment("合并Map")
-	public Map<?, ?> merge(Map<Object, Object> source, @Comment("另一个map或多个Map") Map<Object, Object>... targets) {
+	public Map<?, ?> merge(Map<Object, Object> source,
+						   @Comment("另一个map或多个Map") Map<Object, Object>... targets) {
 		if (targets != null) {
 			for (int i = 0, len = targets.length; i < len; i++) {
 				source.putAll(targets[i]);
@@ -81,7 +87,9 @@ public class MapExtension {
 	}
 
 	@Comment("将Map转为String")
-	public String asString(Map<?, ?> source, @Comment("key与key之间的连接符如&") String separator, @Comment("key与value之间的连接符，如=") String join) {
+	public String asString(Map<?, ?> source,
+						   @Comment(name = "separator", value = "key与key之间的连接符如&") String separator,
+						   @Comment(name = "join", value = "key与value之间的连接符，如=") String join) {
 		Set<? extends Map.Entry<?, ?>> entries = source.entrySet();
 		StringBuilder builder = new StringBuilder();
 		for (Map.Entry<?, ?> entry : entries) {
@@ -97,8 +105,9 @@ public class MapExtension {
 	}
 
 	@Comment("将Map转为String")
-	public String asString(Map<?, ?> source, @Comment("key与value之间的连接符，如=") String separator,
-						   @Comment("转换方法，如：(key,value)=>key + '=' + value || ''") Function<Object[], Object> mapping) {
+	public String asString(Map<?, ?> source,
+						   @Comment(name = "separator", value = "key与value之间的连接符，如=") String separator,
+						   @Comment(name = "mapping", value = "转换方法，如：(key,value)=>key + '=' + value || ''") Function<Object[], Object> mapping) {
 		Set<? extends Map.Entry<?, ?>> entries = source.entrySet();
 		StringBuilder builder = new StringBuilder();
 		for (Map.Entry<?, ?> entry : entries) {
@@ -128,7 +137,8 @@ public class MapExtension {
 	}
 
 	@Comment("对Map进行排序")
-	public Map<?, ?> sort(Map<?, ?> source, @Comment("比较器，如:(k1,k2,v1,v2)=>k1.compareTo(k2);") Function<Object[], Object> comparator) {
+	public Map<?, ?> sort(Map<?, ?> source,
+						  @Comment(name = "comparator", value = "比较器，如:(k1,k2,v1,v2)=>k1.compareTo(k2);") Function<Object[], Object> comparator) {
 		Set<?> keys = source.keySet();
 		Map<Object, Object> sortedMap = new LinkedHashMap<>();
 		keys.stream().sorted((Comparator<Object>) (o1, o2) -> ObjectConvertExtension.asInt(comparator.apply(new Object[]{o1, o2, source.get(o1), source.get(o2)}), 0)).forEach(key -> {

@@ -1,6 +1,7 @@
 package org.ssssssss.script.reflection;
 
 import org.ssssssss.script.convert.ClassImplicitConvert;
+import org.ssssssss.script.runtime.RuntimeContext;
 import org.ssssssss.script.runtime.Variables;
 
 import java.lang.reflect.Array;
@@ -17,16 +18,19 @@ public class JavaInvoker<T extends Executable> {
 	private boolean implicit = false;
 	private boolean extension = false;
 	private Object defaultTarget;
+	private boolean hasRuntimeContext;
 
 	JavaInvoker(T executable) {
 		this.executable = executable;
 		this.executable.setAccessible(true);
 		this.parameterTypes = this.executable.getParameterTypes();
+		this.hasRuntimeContext = this.parameterTypes != null && this.parameterTypes.length > 0 && RuntimeContext.class.isAssignableFrom(this.parameterTypes[0]);
 	}
 
 	JavaInvoker(JavaInvoker<T> invoker) {
 		this.executable = invoker.executable;
 		this.parameterTypes = invoker.parameterTypes;
+		this.hasRuntimeContext = invoker.hasRuntimeContext;
 		this.implicit = invoker.implicit;
 		this.extension = invoker.extension;
 		this.defaultTarget = invoker.defaultTarget;
@@ -72,39 +76,45 @@ public class JavaInvoker<T extends Executable> {
 		return this.executable.isVarArgs();
 	}
 
-	public Object invoke0(Object target, Variables variables, Object[] arguments) throws Throwable {
+	public boolean hasRuntimeContext(){
+		return hasRuntimeContext;
+	}
+
+	public Object invoke0(Object target, RuntimeContext runtimeContext, Object[] arguments) throws Throwable {
 		try {
-			Variables.set(variables);
+			if(hasRuntimeContext){
+				arguments = insertArgument(arguments, runtimeContext);
+			}
 			if (extension) {
-				int argumentLength = arguments == null ? 0 : arguments.length;
-				Object[] parameters = new Object[argumentLength + 1];
-				if (argumentLength > 0) {
-					System.arraycopy(arguments, 0, parameters, 1, argumentLength);
-				}
-				parameters[0] = target;
+				arguments = insertArgument(arguments, target);
 				if (target.getClass().isArray()) {
 					Object[] objs = new Object[Array.getLength(target)];
 					for (int i = 0, len = objs.length; i < len; i++) {
 						Array.set(objs, i, Array.get(target, i));
 					}
-					parameters[0] = objs;
+					arguments[0] = objs;
 				}
-				arguments = parameters;
 			} else if (isVarArgs() && parameterTypes.length == 1 && arguments.length == 1 && (arguments[0] == null || arguments[0].getClass().isArray())) {
 				return invoke(target, arguments);
 			}
-			return invoke(target, processArguments(variables, arguments));
+			return invoke(target, processArguments(runtimeContext == null ? null : runtimeContext.getVariables(), arguments));
 		} catch (InvocationTargetException e) {
 			throw e.getTargetException();
 		} catch (IllegalAccessException e1) {
 			throw e1;
-		} finally {
-			Variables.remove();
 		}
 	}
 
 	Object invoke(Object target, Object... arguments) throws InvocationTargetException, IllegalAccessException, InstantiationException {
 		throw new UnsupportedOperationException();
+	}
+
+	protected Object[] insertArgument(Object[] arguments, Object value){
+		int argumentLength = arguments == null ? 0 : arguments.length;
+		Object[] dest = new Object[argumentLength + 1];
+		System.arraycopy(arguments, 0, dest, 1, argumentLength);
+		dest[0] = value;
+		return dest;
 	}
 
 	/**

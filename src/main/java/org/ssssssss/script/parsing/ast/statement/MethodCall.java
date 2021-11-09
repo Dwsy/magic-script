@@ -36,7 +36,7 @@ public class MethodCall extends Expression {
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
 		int size = arguments.size();
-		compiler.load2()    // Variables
+		compiler.newRuntimeContext()
 				.ldc(method.getName().getText())    // 方法名
 				.insn(arguments.stream().anyMatch(it -> it instanceof Spread) ? ICONST_1 : ICONST_0)    // 是否是 (...xxx)
 				.asBoolean()

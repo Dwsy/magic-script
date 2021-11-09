@@ -1,6 +1,7 @@
 package org.ssssssss.script;
 
 import org.ssssssss.script.exception.MagicScriptException;
+import org.ssssssss.script.runtime.RuntimeContext;
 import org.ssssssss.script.runtime.MagicScriptRuntime;
 import org.ssssssss.script.runtime.Variables;
 
@@ -14,7 +15,6 @@ import java.util.*;
  */
 public class MagicScriptContext {
 
-	private final static ThreadLocal<MagicScriptContext> CONTEXT_THREAD_LOCAL = new InheritableThreadLocal<>();
 	/**
 	 * 保存手动设置的环境变量
 	 */
@@ -38,19 +38,7 @@ public class MagicScriptContext {
 		putMapIntoContext(variables);
 	}
 
-	/**
-	 * 从本地线程中获取当前上下文
-	 */
-	public static MagicScriptContext get() {
-		return CONTEXT_THREAD_LOCAL.get();
-	}
 
-	/**
-	 * 从本地线程中移除上下文
-	 */
-	public static void remove() {
-		CONTEXT_THREAD_LOCAL.remove();
-	}
 
 	public String getScriptName() {
 		return scriptName;
@@ -58,13 +46,6 @@ public class MagicScriptContext {
 
 	public void setScriptName(String scriptName) {
 		this.scriptName = scriptName;
-	}
-
-	/**
-	 * 设置上下文到本地线程中
-	 */
-	public static void set(MagicScriptContext context) {
-		CONTEXT_THREAD_LOCAL.set(context);
 	}
 
 	/**
@@ -135,17 +116,13 @@ public class MagicScriptContext {
 	/**
 	 * 从当前上下文中动态执行脚本
 	 *
+	 * @param runtimeContext
 	 * @param script 脚本内容
 	 */
-	public Object eval(String script) {
-		Variables variables = Variables.get();
-		try {
-			Map<String, Object> varMap = new LinkedHashMap<>(this.rootVariables);
-			varMap.putAll(variables.getVariables(this));
-			return eval(script, varMap);
-		} finally {
-			Variables.set(variables);
-		}
+	public Object eval(RuntimeContext runtimeContext, String script) {
+		Map<String, Object> varMap = new LinkedHashMap<>(runtimeContext.getScriptContext().getRootVariables());
+		varMap.putAll(runtimeContext.getVariables().getVariables(runtimeContext.getScriptContext()));
+		return eval(script, varMap);
 	}
 
 	/**

@@ -17,7 +17,8 @@ public class ObjectTypeConditionExtension {
 	 * 判断是否是目标类型
 	 */
 	@Comment("判断对象是否为指定类型的对象")
-	public static boolean is(Object target, @Comment("目标类型") Class<?> clazz) {
+	public static boolean is(Object target,
+							 @Comment(name = "clazz", value = "目标类型") Class<?> clazz) {
 		if (clazz == null) {
 			return false;
 		}
@@ -61,7 +62,8 @@ public class ObjectTypeConditionExtension {
 	 * 判断是否是目标类型
 	 */
 	@Comment("判断对象是否为指定类型的对象，type为null时 返回false，支持类名缩写")
-	public boolean is(Object target, @Comment("类名或全类名或string、int、double、float、long、byte、short、bigdecimal、boolean") String type) {
+	public boolean is(Object target,
+					  @Comment(name = "type", value = "类名或全类名或string、int、double、float、long、byte、short、bigdecimal、boolean") String type) {
 		if (type == null) {
 			return false;
 		}

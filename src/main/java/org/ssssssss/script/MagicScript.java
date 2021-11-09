@@ -92,7 +92,6 @@ public class MagicScript extends CompiledScript {
 
 	public Object execute(MagicScriptContext context) {
 		try {
-			MagicScriptContext.set(context);
 			MagicScriptEngine.getDefaultImports().forEach((name, value) -> {
 				if (value instanceof DynamicModuleImport) {
 					context.set(name, ((DynamicModuleImport) value).getDynamicModule(context));
@@ -107,8 +106,6 @@ public class MagicScript extends CompiledScript {
 			throw e;
 		} catch (Throwable t) {
 			MagicScriptError.transfer(runtime, t);
-		} finally {
-			MagicScriptContext.remove();
 		}
 		return null;
 	}
@@ -176,10 +173,6 @@ public class MagicScript extends CompiledScript {
 		MagicScriptContext magicScriptContext = new MagicScriptContext();
 		magicScriptContext.putMapIntoContext(context.getBindings(ScriptContext.GLOBAL_SCOPE));
 		magicScriptContext.putMapIntoContext(context.getBindings(ScriptContext.ENGINE_SCOPE));
-		MagicScriptContext parentContext = MagicScriptContext.get();
-		if(parentContext != null){
-			magicScriptContext.setScriptName(parentContext.getScriptName());
-		}
 		return execute(magicScriptContext);
 	}
 

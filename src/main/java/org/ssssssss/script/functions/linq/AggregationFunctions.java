@@ -104,7 +104,8 @@ public class AggregationFunctions {
 
 	@Function
 	@Comment("分组后按指定字符串拼接")
-	public String group_concat(@Comment("列，如t.a") Object target, @Comment("分隔符，如`|`") String separator) {
+	public String group_concat(@Comment(name = "target", value = "列，如t.a") Object target,
+							   @Comment(name = "separator", value = "分隔符，如`|`") String separator) {
 		if (target == null) {
 			return null;
 		}
@@ -113,7 +114,7 @@ public class AggregationFunctions {
 
 	@Function
 	@Comment("分组后使用`,`拼接")
-	public String group_concat(@Comment("列，如t.a") Object target) {
+	public String group_concat(@Comment(name = "target", value = "列，如t.a") Object target) {
 		return group_concat(target, ",");
 	}
 }

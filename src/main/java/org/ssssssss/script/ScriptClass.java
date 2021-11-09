@@ -1,6 +1,7 @@
 package org.ssssssss.script;
 
 import org.ssssssss.script.annotation.Comment;
+import org.ssssssss.script.runtime.RuntimeContext;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
@@ -165,8 +166,10 @@ public class ScriptClass {
 			this.returnType = returnType.isArray() ? returnType.getSimpleName() : returnType.getName();
 			Parameter[] parameters = method.getParameters();
 			if (parameters != null) {
-				for (int i = 0; i < parameters.length; i++) {
-					this.parameters.add(new ScriptMethodParameter(parameters[i]));
+				for (Parameter parameter : parameters) {
+					if (!RuntimeContext.class.isAssignableFrom(parameter.getType())) {
+						this.parameters.add(new ScriptMethodParameter(parameter));
+					}
 				}
 			}
 		}
@@ -221,11 +224,16 @@ public class ScriptClass {
 		private String comment;
 
 		public ScriptMethodParameter(Parameter parameter) {
-			this.name = parameter.getName();
 			Class<?> type = parameter.getType();
 			this.varArgs = parameter.isVarArgs();
 			Comment parameterComment = parameter.getAnnotation(Comment.class);
-			this.comment = parameterComment == null ? null : parameterComment.value();
+			this.name = parameter.getName();
+			if (parameterComment != null) {
+				this.comment = parameterComment.value();
+				if (!parameterComment.name().isEmpty()) {
+					this.name = parameterComment.name();
+				}
+			}
 			this.type = type.isArray() ? type.getSimpleName() : type.getName();
 		}
 

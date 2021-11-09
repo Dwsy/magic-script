@@ -6,6 +6,7 @@ import org.ssssssss.script.functions.*;
 import org.ssssssss.script.functions.linq.AggregationFunctions;
 import org.ssssssss.script.functions.linq.LinqFunctions;
 import org.ssssssss.script.functions.linq.MathFunctions;
+import org.ssssssss.script.runtime.RuntimeContext;
 
 import java.lang.reflect.*;
 import java.util.*;
@@ -113,15 +114,27 @@ public class JavaReflection {
 		return classScore + interfaceScore;
 	}
 
+	private static boolean isImplicitConvert(Class<?> from, Class<?> to) {
+		if (isPrimitiveAssignableFrom(from, from) || isPrimitiveAssignableFrom(to, to)) {
+			return false;
+		} else if (Collection.class.isAssignableFrom(to) || Iterator.class.isAssignableFrom(to) || Enumeration.class.isAssignableFrom(to) || to.isArray()) {
+			Class<?> toClazz = getGenericType(to);
+			return toClazz != null && (!isPrimitiveAssignableFrom(toClazz, toClazz));
+		}
+		return Map.class.isAssignableFrom(from);
+	}
+
 	private static int matchTypes(JavaInvoker<?> invoker, Class<?>[] parameterTypes, Class<?>[] otherTypes, boolean matchCount) {
-		if (matchCount && parameterTypes.length != otherTypes.length) {
+		if (matchCount && parameterTypes.length != otherTypes.length - (invoker.hasRuntimeContext() ? 1 : 0)) {
 			return -1;
 		}
 		int score = 0;
 		for (int ii = 0, nn = parameterTypes.length; ii < nn; ii++) {
 			Class<?> type = parameterTypes[ii];
 			Class<?> otherType = otherTypes[ii];
-			if (Null.class.equals(type)) {
+			if(RuntimeContext.class.isAssignableFrom(otherType)){
+				score += 1000;
+			} else if (Null.class.equals(type)) {
 				if (otherType.isPrimitive()) {
 					score = -1;
 					break;
@@ -150,16 +163,6 @@ public class JavaReflection {
 			}
 		}
 		return score;
-	}
-
-	private static boolean isImplicitConvert(Class<?> from, Class<?> to) {
-		if (isPrimitiveAssignableFrom(from, from) || isPrimitiveAssignableFrom(to, to)) {
-			return false;
-		} else if (Collection.class.isAssignableFrom(to) || Iterator.class.isAssignableFrom(to) || Enumeration.class.isAssignableFrom(to) || to.isArray()) {
-			Class<?> toClazz = getGenericType(to);
-			return toClazz != null && (!isPrimitiveAssignableFrom(toClazz, toClazz));
-		}
-		return Map.class.isAssignableFrom(from);
 	}
 
 	private static Class<?> getGenericType(Class<?> target) {
@@ -215,7 +218,9 @@ public class JavaReflection {
 						Class<?> target = otherTypes[fixedParaLength].getComponentType();
 						for (int i = fixedParaLength; i < parameterTypes.length; i++) {
 							Class<?> type = parameterTypes[i];
-							if (Null.class.equals(type)) {
+							if(RuntimeContext.class.isAssignableFrom(type)){
+								score++;
+							} else if (Null.class.equals(type)) {
 								if (!target.isPrimitive()) {
 									score++;
 								} else {

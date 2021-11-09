@@ -19,12 +19,12 @@ public class AndOperation extends BinaryOperation {
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
 		Label end = new Label();
-		compiler.compile(getLeftOperand())
+		compiler.visit(getLeftOperand())
 				.insn(DUP)
 				.invoke(INVOKESTATIC, OperatorHandle.class, "isTrue", boolean.class, Object.class)
 				.jump(IFEQ, end)
 				.insn(POP)
-				.compile(getRightOperand())
+				.visit(getRightOperand())
 				.label(end);
 	}
 }

@@ -27,8 +27,9 @@ public class AssigmentOperation extends BinaryOperation {
 			}
 			compiler.store(((VariableAccess) getLeftOperand()).getVarIndex());
 		} else if (getLeftOperand() instanceof VariableSetter) {
+			compiler.newRuntimeContext();
 			((VariableSetter) getLeftOperand()).compile_visit_variable(compiler);
-			compiler.compile(getRightOperand()).call("set_variable_value", 3);
+			compiler.compile(getRightOperand()).call("set_variable_value", 4);
 		} else {
 			MagicScriptError.error("赋值目标应为变量", getLeftOperand().getSpan());
 		}

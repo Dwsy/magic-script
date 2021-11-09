@@ -1,11 +1,28 @@
 package org.ssssssss.script;
 
 import org.junit.Assert;
+import org.junit.BeforeClass;
 import org.junit.Test;
+import org.ssssssss.script.annotation.Function;
+import org.ssssssss.script.functions.DynamicModuleImport;
+import org.ssssssss.script.functions.MethodCallTests;
+import org.ssssssss.script.reflection.JavaReflection;
+import org.ssssssss.script.runtime.RuntimeContext;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 
 public class IssuesTests extends BaseTest {
+
+	@BeforeClass
+	public static void register() {
+		JavaReflection.registerFunction(new IssuesTests());
+	}
+
+	@Function
+	public Object eval(RuntimeContext runtimeContext, String script){
+		return runtimeContext.eval(script);
+	}
 
 	@Test
 	public void i252vy() {

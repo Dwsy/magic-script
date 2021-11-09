@@ -71,9 +71,10 @@ public class UnaryOperation extends Expression {
 							plus.get().store(((VariableAccess) operand).getVarIndex());
 						} else {  // map.key++ map.key--
 							compiler.compile(operand);    // 先访问变量，后续返回使用
+							compiler.newRuntimeContext();
 							((VariableSetter) operand).compile_visit_variable(compiler); // 赋值前准备
 							plus.get()
-									.call("set_variable_value", 3)   // 赋值操作
+									.call("set_variable_value", 4)   // 赋值操作
 									.insn(POP); // 抛弃 ++ -- 的返回值。
 						}
 					} else {  // ++ -- 在前
@@ -83,10 +84,11 @@ public class UnaryOperation extends Expression {
 							plus.get().store(((VariableAccess) operand).getVarIndex())   // 结果存入到变量中
 									.visit(operand);
 						} else {  // ++map.key --map.key
+							compiler.newRuntimeContext();
 							// 赋值前准备
 							((VariableSetter) operand).compile_visit_variable(compiler);
 							// 将执行结果赋值给变量。
-							plus.get().call("set_variable_value", 3);
+							plus.get().call("set_variable_value", 4);
 						}
 					}
 					break;

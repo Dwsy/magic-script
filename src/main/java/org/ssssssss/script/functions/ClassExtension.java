@@ -2,7 +2,7 @@ package org.ssssssss.script.functions;
 
 import org.ssssssss.script.reflection.JavaInvoker;
 import org.ssssssss.script.reflection.JavaReflection;
-import org.ssssssss.script.runtime.Variables;
+import org.ssssssss.script.runtime.RuntimeContext;
 
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
@@ -14,7 +14,7 @@ public class ClassExtension {
 		return clazz.newInstance();
 	}
 
-	public static Object newInstance(Class<?> clazz, Object... values) throws Throwable {
+	public static Object newInstance(Class<?> clazz, RuntimeContext runtimeContext, Object... values) throws Throwable {
 		if (values == null || values.length == 0) {
 			return newInstance(clazz);
 		}
@@ -28,16 +28,16 @@ public class ClassExtension {
 		if (invoker == null) {
 			throw new RuntimeException(String.format("can not found constructor for [%s] with types: [%s]", clazz, Arrays.toString(parametersTypes)));
 		}
-		return invoker.invoke0(null, Variables.get(), values);
+		return invoker.invoke0(null, runtimeContext, values);
 	}
 
-	public static Object newInstance(Object target, Object... values) throws Throwable {
+	public static Object newInstance(Object target, RuntimeContext runtimeContext, Object... values) throws Throwable {
 		if (target == null) {
 			throw new NullPointerException("NULL不能被new");
 		}
 		if (target instanceof Class) {
-			return newInstance((Class<?>) target, values);
+			return newInstance((Class<?>) target, runtimeContext, values);
 		}
-		return newInstance(target.getClass(), values);
+		return newInstance(target.getClass(), runtimeContext, values);
 	}
 }

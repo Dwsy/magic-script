@@ -15,7 +15,7 @@ public class DateExtension {
 	private static final ZoneId SYSTEM_ZONE_ID = ZoneId.systemDefault();
 
 	@Comment("日期格式化")
-	public static String format(Date source, @Comment("格式，如yyyy-MM-dd") String pattern) {
+	public static String format(Date source, @Comment(name = "pattern", value = "格式，如yyyy-MM-dd") String pattern) {
 		return Instant.ofEpochMilli(source.getTime()).atZone(SYSTEM_ZONE_ID).format(DateTimeFormatter.ofPattern(pattern));
 	}
 }

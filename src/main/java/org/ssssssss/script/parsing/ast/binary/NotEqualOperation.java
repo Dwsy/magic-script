@@ -15,8 +15,8 @@ public class NotEqualOperation extends EqualOperation {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
-		compiler.compile(getLeftOperand())
-				.compile(getRightOperand())
+		compiler.visit(getLeftOperand())
+				.visit(getRightOperand())
 				.lineNumber(getSpan())
 				.operator(accurate ? "not_accurate_equals" : "not_equals");
 	}

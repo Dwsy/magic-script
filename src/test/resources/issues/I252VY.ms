@@ -3,9 +3,8 @@ var ret = {
     ok : false,
     msg : null
 }
-if(true){
-    ret.ok = true;
-    ret.msg = 'success';
-    ret.msg = 'success';
-}
+ret.ok = true;
+ret.msg = 'success';
+ret.msg = 'success';
+println(ret)
 return ret.ok && ret.msg == 'success';

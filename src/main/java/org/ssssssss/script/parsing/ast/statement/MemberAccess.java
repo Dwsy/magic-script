@@ -42,21 +42,25 @@ public class MemberAccess extends Expression implements VariableSetter {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
-		compiler.visit(object)    // 访问目标对象
+		compiler.newRuntimeContext()
+				.visit(object)    // 访问目标对象
 				.ldc(name.getText())    // 成员名
 				.insn(isOptional() ? ICONST_1 : ICONST_0)    // 是否可空调用 ?.
 				.asBoolean()
-				.call("member_access", 3);
+				.insn(ICONST_0)    // 非linq中
+				.asBoolean()
+				.call("member_access", 5);
 	}
 
 	public void compileLinq(MagicScriptCompiler compiler) {
-		compiler.visit(object)    // 访问目标对象
+		compiler.newRuntimeContext()
+				.visit(object)    // 访问目标对象
 				.ldc(name.getText())    // 成员名
 				.insn(optional ? ICONST_1 : ICONST_0)    // 是否可空调用 ?.
 				.asBoolean()
-				.insn(ICONST_1)    // 是否可空调用 ?.
+				.insn(ICONST_1)    // linq中
 				.asBoolean()
-				.call("member_access", 4);
+				.call("member_access", 5);
 	}
 
 	@Override

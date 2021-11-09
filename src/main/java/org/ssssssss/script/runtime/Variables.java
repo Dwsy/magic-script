@@ -20,8 +20,6 @@ public class Variables {
 
 	private int scopeIndex = -1;
 
-	private static final ThreadLocal<Variables> VARIABLES_THREAD_LOCAL = new ThreadLocal<>();
-
 	public Variables(int size) {
 		this.elements = new Object[size];
 	}
@@ -73,18 +71,6 @@ public class Variables {
 		return variables;
 	}
 
-
-	public static void set(Variables variables) {
-		VARIABLES_THREAD_LOCAL.set(variables);
-	}
-
-	public static Variables get() {
-		return VARIABLES_THREAD_LOCAL.get();
-	}
-
-	public Map<String, Object> getVariables() {
-		return getVariables(MagicScriptContext.get());
-	}
 	public Map<String, Object> getVariables(MagicScriptContext context) {
 		Map<String, Object> variables = new LinkedHashMap<>(context.getRootVariables());
 		Variables p = parent;
@@ -106,9 +92,5 @@ public class Variables {
 		}
 		variables.remove(Parser.ANONYMOUS_VARIABLE);
 		return variables;
-	}
-
-	public static void remove() {
-		VARIABLES_THREAD_LOCAL.remove();
 	}
 }

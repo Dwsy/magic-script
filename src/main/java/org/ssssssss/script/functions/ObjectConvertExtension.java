@@ -18,7 +18,8 @@ public class ObjectConvertExtension {
 	 * @param defaultValue 默认值
 	 */
 	@Comment("将值转换为int类型")
-	public static int asInt(Object val, @Comment("转换失败时的默认值") int defaultValue) {
+	public static int asInt(Object val,
+							@Comment(name = "defaultValue", value = "转换失败时的默认值") int defaultValue) {
 		try {
 			return asDecimal(val).intValue();
 		} catch (Exception e) {
@@ -32,7 +33,8 @@ public class ObjectConvertExtension {
 	 * @param defaultValue 默认值
 	 */
 	@Comment("将对象转为double类型")
-	public static double asDouble(Object val, @Comment("转换失败时的默认值") double defaultValue) {
+	public static double asDouble(Object val,
+								  @Comment(name = "defaultValue", value = "转换失败时的默认值") double defaultValue) {
 		try {
 			return asDecimal(val).doubleValue();
 		} catch (Exception e) {
@@ -46,7 +48,8 @@ public class ObjectConvertExtension {
 	 * @param defaultValue 默认值
 	 */
 	@Comment("将对象转为long类型")
-	public static long asLong(Object val, @Comment("转换失败时的默认值") long defaultValue) {
+	public static long asLong(Object val,
+							  @Comment(name = "defaultValue", value = "转换失败时的默认值") long defaultValue) {
 		try {
 			return asDecimal(val).longValue();
 		} catch (Exception e) {
@@ -85,7 +88,8 @@ public class ObjectConvertExtension {
 	 * 转BigDecimal
 	 */
 	@Comment("将对象转为BigDecimal类型")
-	public static BigDecimal asDecimal(Object val, @Comment("转换失败时的默认值") BigDecimal defaultVal) {
+	public static BigDecimal asDecimal(Object val,
+									   @Comment(name = "defaultVal", value = "转换失败时的默认值") BigDecimal defaultVal) {
 		if (val instanceof BigDecimal) {
 			return (BigDecimal) val;
 		}
@@ -100,7 +104,8 @@ public class ObjectConvertExtension {
 	 * 转Date
 	 */
 	@Comment("将对象转为Date类型,支持String、10位、13位时间戳")
-	public static Date asDate(Object val, @Comment("日期格式，如yyyy-MM-dd HH:mm:ss") String format) {
+	public static Date asDate(Object val,
+							  @Comment(name = "format", value = "日期格式，如yyyy-MM-dd HH:mm:ss") String format) {
 		if (val == null) {
 			return null;
 		}
@@ -132,7 +137,8 @@ public class ObjectConvertExtension {
 	 * @param defaultValue 默认值
 	 */
 	@Comment("将对象转为String类型")
-	public static String asString(Object val, @Comment("转换失败时的默认值") String defaultValue) {
+	public static String asString(Object val,
+								  @Comment(name = "defaultValue", value = "转换失败时的默认值") String defaultValue) {
 		return val == null ? defaultValue : val.toString();
 	}
 
@@ -174,7 +180,8 @@ public class ObjectConvertExtension {
 	 * @param defaultValue 默认值
 	 */
 	@Comment("将对象转为byte类型")
-	public byte asByte(Object val, @Comment("转换失败时的默认值") byte defaultValue) {
+	public byte asByte(Object val,
+					   @Comment(name = "defaultValue", value = "转换失败时的默认值") byte defaultValue) {
 		try {
 			return asDecimal(val).byteValue();
 		} catch (Exception e) {
@@ -196,7 +203,8 @@ public class ObjectConvertExtension {
 	 * @param defaultValue 默认值
 	 */
 	@Comment("将对象转为short类型")
-	public short asShort(Object val, @Comment("转换失败时的默认值") short defaultValue) {
+	public short asShort(Object val,
+						 @Comment(name = "defaultValue", value = "转换失败时的默认值") short defaultValue) {
 		try {
 			return asDecimal(val).shortValue();
 		} catch (Exception e) {
@@ -218,7 +226,8 @@ public class ObjectConvertExtension {
 	 * @param defaultValue 默认值
 	 */
 	@Comment("将对象转为float类型")
-	public float asFloat(Object val, @Comment("转换失败时的默认值") float defaultValue) {
+	public float asFloat(Object val,
+						 @Comment(name = "defaultValue", value = "转换失败时的默认值") float defaultValue) {
 		try {
 			return asDecimal(val).floatValue();
 		} catch (Exception e) {

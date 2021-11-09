@@ -12,6 +12,8 @@ public @interface Comment {
 
 	String value();
 
+	String name() default "";
+
 	/**
 	 * 是否返回原类型
 	 */

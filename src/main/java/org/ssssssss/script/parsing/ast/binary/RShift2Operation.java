@@ -16,8 +16,8 @@ public class RShift2Operation extends BinaryOperation {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
-		compiler.compile(getLeftOperand())
-				.compile(getRightOperand())
+		compiler.visit(getLeftOperand())
+				.visit(getRightOperand())
 				.lineNumber(getSpan())
 				.bit("right_shift2");
 	}

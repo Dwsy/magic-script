@@ -9,6 +9,7 @@ import org.ssssssss.script.parsing.ast.Node;
 import org.ssssssss.script.parsing.ast.VariableSetter;
 import org.ssssssss.script.parsing.ast.binary.AssigmentOperation;
 import org.ssssssss.script.parsing.ast.statement.VariableAccess;
+import org.ssssssss.script.runtime.RuntimeContext;
 import org.ssssssss.script.runtime.MagicScriptRuntime;
 import org.ssssssss.script.runtime.Variables;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
@@ -200,6 +201,14 @@ public class MagicScriptCompiler implements Opcodes {
 			return this;
 		}
 		return load1();
+	}
+
+	public MagicScriptCompiler newRuntimeContext(){
+		return this.typeInsn(NEW, RuntimeContext.class)
+				.insn(DUP)
+				.loadContext()
+				.load2()
+				.invoke(INVOKESPECIAL, RuntimeContext.class, "<init>", void.class, MagicScriptContext.class, Variables.class);
 	}
 
 	/**
