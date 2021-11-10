@@ -1,6 +1,5 @@
 package org.ssssssss.script.parsing;
 
-
 import org.ssssssss.script.MagicScriptError;
 import org.ssssssss.script.parsing.ast.*;
 import org.ssssssss.script.parsing.ast.binary.AssigmentOperation;
@@ -258,7 +257,19 @@ public class Parser {
 			if (isStringLiteral) {
 				packageName = createStringLiteral(expected).getValue();
 			} else if (expected.getType() == Identifier) {
-				packageName = expected.getSpan().getText();
+				Span startSpan = expected.getSpan();
+				packageName = startSpan.getText();
+				while (stream.match(true, Period)){
+					isStringLiteral = true;
+					if(stream.match(false, Asterisk)){
+						expected = stream.consume();
+						break;
+					}
+					expected = stream.expect(Identifier);
+				}
+				if(isStringLiteral){
+					packageName = new Span(startSpan, expected.getSpan()).getText();
+				}
 			} else {
 				MagicScriptError.error("Expected identifier or string, but got stream is " + expected.getType().getError(), stream.getPrev().getSpan());
 			}
@@ -269,7 +280,7 @@ public class Parser {
 					checkKeyword(expected.getSpan());
 					varName = expected.getSpan().getText();
 				} else {
-					String temp = createStringLiteral(expected).getValue();
+					String temp = packageName;
 					if (!temp.startsWith("@")) {
 						int index = temp.lastIndexOf(".");
 						if (index != -1) {
