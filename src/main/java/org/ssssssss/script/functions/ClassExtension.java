@@ -1,5 +1,6 @@
 package org.ssssssss.script.functions;
 
+import org.ssssssss.script.annotation.Comment;
 import org.ssssssss.script.reflection.JavaInvoker;
 import org.ssssssss.script.reflection.JavaReflection;
 import org.ssssssss.script.runtime.RuntimeContext;
@@ -14,7 +15,8 @@ public class ClassExtension {
 		return clazz.newInstance();
 	}
 
-	public static Object newInstance(Class<?> clazz, RuntimeContext runtimeContext, Object... values) throws Throwable {
+	public static Object newInstance(Class<?> clazz, RuntimeContext runtimeContext,
+									 @Comment(name = "values", value = "构造参数") Object... values) throws Throwable {
 		if (values == null || values.length == 0) {
 			return newInstance(clazz);
 		}
@@ -31,7 +33,8 @@ public class ClassExtension {
 		return invoker.invoke0(null, runtimeContext, values);
 	}
 
-	public static Object newInstance(Object target, RuntimeContext runtimeContext, Object... values) throws Throwable {
+	public static Object newInstance(Object target, RuntimeContext runtimeContext,
+									 @Comment(name = "values", value = "构造参数") Object... values) throws Throwable {
 		if (target == null) {
 			throw new NullPointerException("NULL不能被new");
 		}

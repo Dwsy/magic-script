@@ -17,7 +17,7 @@ public class AggregationFunctions {
 
 	@Function
 	@Comment("聚合函数-count")
-	public int count(Object target) {
+	public int count(@Comment(name = "value", value = "集合") Object target) {
 		if (target == null) {
 			return 0;
 		} else if (target instanceof Map) {
@@ -32,7 +32,7 @@ public class AggregationFunctions {
 
 	@Function
 	@Comment("聚合函数-max")
-	public Object max(Object target) {
+	public Object max(@Comment(name = "value", value = "集合") Object target) {
 		if (target == null) {
 			return null;
 		} else if (target instanceof Map) {
@@ -49,7 +49,7 @@ public class AggregationFunctions {
 
 	@Function
 	@Comment("聚合函数-sum")
-	public Number sum(Object target) {
+	public Number sum(@Comment(name = "value", value = "集合") Object target) {
 		if (target == null) {
 			return null;
 		} else if (target instanceof Map) {
@@ -68,7 +68,7 @@ public class AggregationFunctions {
 
 	@Function
 	@Comment("聚合函数-min")
-	public Object min(Object target) {
+	public Object min(@Comment(name = "value", value = "集合") Object target) {
 		if (target == null) {
 			return null;
 		} else if (target instanceof Map) {
@@ -85,7 +85,7 @@ public class AggregationFunctions {
 
 	@Function
 	@Comment("聚合函数-avg")
-	public Object avg(Object target) {
+	public Object avg(@Comment(name = "value", value = "集合") Object target) {
 		if (target == null) {
 			return null;
 		} else if (target instanceof Map) {

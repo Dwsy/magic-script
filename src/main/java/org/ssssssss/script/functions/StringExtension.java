@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 public class StringExtension {
 
 	@Comment("校验文本是否符合正则")
-	public boolean match(String source, Pattern pattern) {
+	public boolean match(String source, @Comment(name = "pattern", value = "正则表达式") Pattern pattern) {
 		return pattern.matcher(source).find();
 	}
 

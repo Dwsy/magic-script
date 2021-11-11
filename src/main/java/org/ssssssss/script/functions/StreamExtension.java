@@ -192,7 +192,7 @@ public class StreamExtension {
 
 	@Comment("查找元素")
 	public Object find(Object target,
-					   @Comment(name = "function", value = "匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function){
+					   @Comment(name = "function", value = "匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		for (int i = 0, len = objects.size(); i < len; i++) {
 			Object object = objects.get(i);
@@ -205,7 +205,7 @@ public class StreamExtension {
 
 	@Comment("查找元素索引")
 	public int findIndex(Object target,
-						 @Comment(name = "function", value = "匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function){
+						 @Comment(name = "function", value = "匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		for (int i = 0, len = objects.size(); i < len; i++) {
 			Object object = objects.get(i);
@@ -217,9 +217,9 @@ public class StreamExtension {
 	}
 
 	@Comment(value = "合并多个集合, 返回新的集合", origin = true)
-	public Object concat(Object src, Object ... target){
+	public Object concat(Object src, @Comment(name = "target", value = "集合") Object... target) {
 		List<Object> results = new ArrayList<>(arrayLikeToList(src));
-		if(target != null){
+		if (target != null) {
 			for (Object o : target) {
 				results.addAll(arrayLikeToList(o));
 			}
@@ -230,7 +230,7 @@ public class StreamExtension {
 	@Comment("集合转为Map")
 	public Map<Object, Object> toMap(Object src,
 									 @Comment(name = "mappingKey", value = "key值") Function<Object[], Object> mappingKey,
-									 @Comment(name = "mappingValue", value = "value值") Function<Object[], Object> mappingValue){
+									 @Comment(name = "mappingValue", value = "value值") Function<Object[], Object> mappingValue) {
 		List<Object> target = new ArrayList<>(arrayLikeToList(src));
 		int size = target.size();
 		Map<Object, Object> map = new LinkedHashMap<>(size);
@@ -244,7 +244,7 @@ public class StreamExtension {
 
 	@Comment("集合转为Map")
 	public Map<Object, Object> toMap(Object src,
-									 @Comment(name = "mappingKey", value = "key值") Function<Object[], Object> mappingKey){
+									 @Comment(name = "mappingKey", value = "key值") Function<Object[], Object> mappingKey) {
 		return toMap(src, mappingKey, objects -> objects[0]);
 	}
 
@@ -511,19 +511,19 @@ public class StreamExtension {
 	}
 
 	@Comment("返回集合中的第一个元素")
-	public static Object first(Object source){
+	public static Object first(Object source) {
 		List<Object> objects = arrayLikeToList(source);
 		return objects.size() > 0 ? objects.get(0) : null;
 	}
 
 	@Comment("返回集合中的最后一个元素")
-	public Object last(Object source){
+	public Object last(Object source) {
 		List<Object> objects = arrayLikeToList(source);
 		return objects.size() > 0 ? objects.get(objects.size() - 1) : null;
 	}
 
 	@Comment("返回集合或数组的长度")
-	public int size(Object arrayLike){
+	public int size(Object arrayLike) {
 		if (arrayLike instanceof Collection) {
 			return ((Collection<?>) arrayLike).size();
 		} else if (arrayLike.getClass().isArray()) {
@@ -541,7 +541,7 @@ public class StreamExtension {
 	}
 
 	@Comment("返回集合或数组的长度")
-	public int getLength(Object source){
+	public int getLength(Object source) {
 		return size(source);
 	}
 }

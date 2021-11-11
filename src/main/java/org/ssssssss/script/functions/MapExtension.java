@@ -148,17 +148,22 @@ public class MapExtension {
 	}
 
 	@Comment("对Map的key进行替换")
-	public Map<String, Object> replaceKey(Map<String, Object> source, String target, String replacement) {
+	public Map<String, Object> replaceKey(Map<String, Object> source,
+										  @Comment(name = "target", value = "查找字符串") String target,
+										  @Comment(name = "replacement", value = "替换字符串") String replacement) {
 		return replaceKey(source, src -> src[0].toString().replace(target, replacement));
 	}
 
 	@Comment("对Map的key进行正则替换")
-	public Map<String, Object> replaceAllKey(Map<String, Object> source, String regx, String replacement) {
+	public Map<String, Object> replaceAllKey(Map<String, Object> source,
+											 @Comment(name = "pattern", value = "正则表达式") String regx,
+											 @Comment(name = "replacement", value = "替换字符串") String replacement) {
 		return replaceKey(source, src -> src[0].toString().replaceAll(regx, replacement));
 	}
 
 	@Comment("对Map的key进行替换")
-	public Map<String, Object> replaceKey(Map<String, Object> source, Function<Object[], String> functional) {
+	public Map<String, Object> replaceKey(Map<String, Object> source,
+										  @Comment(name = "function", value = "回调函数") Function<Object[], String> functional) {
 		Map<String, Object> result = new LinkedHashMap<>();
 		Set<Map.Entry<String, Object>> entries = source.entrySet();
 		for (Map.Entry<String, Object> entry : entries) {
