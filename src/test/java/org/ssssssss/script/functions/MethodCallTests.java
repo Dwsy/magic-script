@@ -6,12 +6,14 @@ import org.junit.Test;
 import org.ssssssss.script.BaseTest;
 import org.ssssssss.script.MagicResourceLoader;
 import org.ssssssss.script.reflection.JavaReflection;
+import org.ssssssss.script.runtime.RuntimeContext;
 
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 
 public class MethodCallTests extends BaseTest {
 
@@ -20,6 +22,7 @@ public class MethodCallTests extends BaseTest {
 		JavaReflection.registerMethodExtension(String.class, new MethodCallTests());
 		JavaReflection.registerFunction(new MethodCallTests());
 		MagicResourceLoader.addModule("test", new DynamicModuleImport(SimpleDateFormat.class, (context) -> new SimpleDateFormat("yyyyMMdd")));
+		MagicResourceLoader.addModule("method", new MethodCallTests());
 	}
 
 	public static String call(String source, int val) {
@@ -52,6 +55,18 @@ public class MethodCallTests extends BaseTest {
 
 	public static String call(String source, Function<Object[], Object> function) {
 		return "call_8_" + function.apply(new Object[0]);
+	}
+
+	public static String call(String source, RuntimeContext context, long a, long b) {
+		return "call_9_" + (a + b);
+	}
+
+	public String call(RuntimeContext context, long a, long b) {
+		return "call_10_" + (a + b);
+	}
+
+	public String call(RuntimeContext context, long a, long b, long ...c) {
+		return "call_11_" + (a + b + LongStream.of(c).sum());
 	}
 
 	@Test
@@ -92,6 +107,20 @@ public class MethodCallTests extends BaseTest {
 	@Test
 	public void method_call_8() {
 		Assert.assertEquals("call_8_20210101", execute("functions/method_call_8.ms"));
+	}
+
+	@Test
+	public void method_call_9() {
+		Assert.assertEquals("call_9_3", execute("functions/method_call_9.ms"));
+	}
+	@Test
+	public void method_call_10() {
+		Assert.assertEquals("call_10_3", execute("functions/method_call_10.ms"));
+	}
+
+	@Test
+	public void method_call_11() {
+		Assert.assertEquals("call_11_10", execute("functions/method_call_11.ms"));
 	}
 
 	@org.ssssssss.script.annotation.Function

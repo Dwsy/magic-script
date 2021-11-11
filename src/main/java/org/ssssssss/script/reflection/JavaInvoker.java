@@ -9,12 +9,14 @@ import java.lang.reflect.Executable;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
 public class JavaInvoker<T extends Executable> {
 
 	private final Map<Integer, ClassImplicitConvert> converts = new HashMap<>();
 	private final T executable;
 	private final Class<?>[] parameterTypes;
+	private final Class<?>[] fixedParameterTypes;
 	private boolean implicit = false;
 	private boolean extension = false;
 	private Object defaultTarget;
@@ -24,12 +26,18 @@ public class JavaInvoker<T extends Executable> {
 		this.executable = executable;
 		this.executable.setAccessible(true);
 		this.parameterTypes = this.executable.getParameterTypes();
-		this.hasRuntimeContext = this.parameterTypes != null && this.parameterTypes.length > 0 && RuntimeContext.class.isAssignableFrom(this.parameterTypes[0]);
+		this.hasRuntimeContext = this.parameterTypes != null && Stream.of(this.parameterTypes).anyMatch(RuntimeContext.class::isAssignableFrom);
+		if(this.hasRuntimeContext){
+			this.fixedParameterTypes = Stream.of(this.parameterTypes).filter(it -> !RuntimeContext.class.isAssignableFrom(it)).toArray(Class[]::new);
+		} else {
+			this.fixedParameterTypes = this.parameterTypes;
+		}
 	}
 
 	JavaInvoker(JavaInvoker<T> invoker) {
 		this.executable = invoker.executable;
 		this.parameterTypes = invoker.parameterTypes;
+		this.fixedParameterTypes = invoker.fixedParameterTypes;
 		this.hasRuntimeContext = invoker.hasRuntimeContext;
 		this.implicit = invoker.implicit;
 		this.extension = invoker.extension;
@@ -69,7 +77,7 @@ public class JavaInvoker<T extends Executable> {
 	}
 
 	public Class<?>[] getParameterTypes() {
-		return parameterTypes;
+		return fixedParameterTypes;
 	}
 
 	public boolean isVarArgs() {

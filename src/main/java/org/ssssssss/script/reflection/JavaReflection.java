@@ -125,7 +125,7 @@ public class JavaReflection {
 	}
 
 	private static int matchTypes(JavaInvoker<?> invoker, Class<?>[] parameterTypes, Class<?>[] otherTypes, boolean matchCount) {
-		if (matchCount && parameterTypes.length != otherTypes.length - (invoker.hasRuntimeContext() ? 1 : 0)) {
+		if (matchCount && parameterTypes.length != otherTypes.length) {
 			return -1;
 		}
 		int score = 0;
