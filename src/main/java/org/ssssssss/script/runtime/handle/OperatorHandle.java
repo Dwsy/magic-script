@@ -9,6 +9,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -87,6 +88,10 @@ public class OperatorHandle {
 	public static Object less(Byte a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) < 0;
 	}
+
+	public static Object less(Byte a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) < 0;
+	}
 	/* byte < 操作实现 */
 
 	/* short < 操作实现 */
@@ -116,6 +121,10 @@ public class OperatorHandle {
 
 	public static Object less(Short a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) < 0;
+	}
+
+	public static Object less(Short a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) < 0;
 	}
 	/* short < 操作实现 */
 
@@ -147,6 +156,10 @@ public class OperatorHandle {
 	public static Object less(Integer a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) < 0;
 	}
+
+	public static Object less(Integer a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) < 0;
+	}
 	/* int < 操作实现 */
 
 	/* float < 操作实现 */
@@ -175,8 +188,13 @@ public class OperatorHandle {
 	}
 
 	public static Object less(Float a, BigDecimal b) {
-		return b.add(new BigDecimal(a));
+		return new BigDecimal(a).compareTo(b) < 0;
 	}
+
+	public static Object less(Float a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) < 0;
+	}
+
 	/* float < 操作实现 */
 
 	/* double < 操作实现 */
@@ -206,6 +224,10 @@ public class OperatorHandle {
 
 	public static Object less(Double a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) < 0;
+	}
+
+	public static Object less(Double a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) < 0;
 	}
 	/* double < 操作实现 */
 
@@ -237,6 +259,10 @@ public class OperatorHandle {
 	public static Object less(Long a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) < 0;
 	}
+
+	public static Object less(Long a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) < 0;
+	}
 	/* long < 操作实现 */
 
 	/* bigecimal < 操作实现 */
@@ -267,7 +293,47 @@ public class OperatorHandle {
 	public static Object less(BigDecimal a, BigDecimal b) {
 		return a.compareTo(b) < 0;
 	}
+
+	public static Object less(BigDecimal a, BigInteger b) {
+		return a.compareTo(new BigDecimal(b)) < 0;
+	}
+
 	/* bigdecimal < 操作实现 */
+
+	/* biginteger < 操作实现 */
+	public static Object less(BigInteger a, Byte b) {
+		return a.compareTo(BigInteger.valueOf(b)) < 0;
+	}
+
+	public static Object less(BigInteger a, Short b) {
+		return a.compareTo(BigInteger.valueOf(b)) < 0;
+	}
+
+	public static Object less(BigInteger a, Integer b) {
+		return a.compareTo(BigInteger.valueOf(b)) < 0;
+	}
+
+	public static Object less(BigInteger a, Float b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) < 0;
+	}
+
+	public static Object less(BigInteger a, Double b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) < 0;
+	}
+
+	public static Object less(BigInteger a, Long b) {
+		return a.compareTo(BigInteger.valueOf(b)) < 0;
+	}
+
+	public static Object less(BigInteger a, BigDecimal b) {
+		return new BigDecimal(a).compareTo(b) < 0;
+	}
+
+	public static Object less(BigInteger a, BigInteger b) {
+		return a.compareTo(b) < 0;
+	}
+
+	/* biginteger < 操作实现 */
 
 	public static Object less_fallback(Object a, Object b) {
 		if (a == null || b == null) {
@@ -307,6 +373,10 @@ public class OperatorHandle {
 	public static Object less_equals(Byte a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) <= 0;
 	}
+
+	public static Object less_equals(Byte a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) <= 0;
+	}
 	/* byte <= 操作实现 */
 
 	/* short <= 操作实现 */
@@ -336,6 +406,10 @@ public class OperatorHandle {
 
 	public static Object less_equals(Short a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) <= 0;
+	}
+
+	public static Object less_equals(Short a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) <= 0;
 	}
 	/* short <= 操作实现 */
 
@@ -367,6 +441,10 @@ public class OperatorHandle {
 	public static Object less_equals(Integer a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) <= 0;
 	}
+
+	public static Object less_equals(Integer a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) <= 0;
+	}
 	/* int <= 操作实现 */
 
 	/* float <= 操作实现 */
@@ -395,7 +473,11 @@ public class OperatorHandle {
 	}
 
 	public static Object less_equals(Float a, BigDecimal b) {
-		return b.add(new BigDecimal(a));
+		return new BigDecimal(a).compareTo(b) <= 0;
+	}
+
+	public static Object less_equals(Float a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) <= 0;
 	}
 	/* float <= 操作实现 */
 
@@ -427,6 +509,10 @@ public class OperatorHandle {
 	public static Object less_equals(Double a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) <= 0;
 	}
+
+	public static Object less_equals(Double a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) <= 0;
+	}
 	/* double <= 操作实现 */
 
 	/* long <= 操作实现 */
@@ -456,6 +542,10 @@ public class OperatorHandle {
 
 	public static Object less_equals(Long a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) <= 0;
+	}
+
+	public static Object less_equals(Long a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) <=0;
 	}
 	/* long <= 操作实现 */
 
@@ -487,7 +577,45 @@ public class OperatorHandle {
 	public static Object less_equals(BigDecimal a, BigDecimal b) {
 		return a.compareTo(b) <= 0;
 	}
+
+	public static Object less_equals(BigDecimal a, BigInteger b) {
+		return a.compareTo(new BigDecimal(b)) <= 0;
+	}
 	/* bigdecimal <= 操作实现 */
+
+	/* biginteger <= 操作实现 */
+	public static Object less_equals(BigInteger a, Byte b) {
+		return a.compareTo(BigInteger.valueOf(b)) <= 0;
+	}
+
+	public static Object less_equals(BigInteger a, Short b) {
+		return a.compareTo(BigInteger.valueOf(b)) <= 0;
+	}
+
+	public static Object less_equals(BigInteger a, Integer b) {
+		return a.compareTo(BigInteger.valueOf(b)) <= 0;
+	}
+
+	public static Object less_equals(BigInteger a, Float b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) <= 0;
+	}
+
+	public static Object less_equals(BigInteger a, Double b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) <= 0;
+	}
+
+	public static Object less_equals(BigInteger a, Long b) {
+		return a.compareTo(BigInteger.valueOf(b)) <= 0;
+	}
+
+	public static Object less_equals(BigInteger a, BigDecimal b) {
+		return new BigDecimal(a).compareTo(b) <= 0;
+	}
+
+	public static Object less_equals(BigInteger a, BigInteger b) {
+		return a.compareTo(b) <= 0;
+	}
+	/* biginteger <= 操作实现 */
 
 	public static Object less_equals_fallback(Object a, Object b) {
 		if (a == null || b == null) {
@@ -559,6 +687,10 @@ public class OperatorHandle {
 	public static Object greater(Byte a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) > 0;
 	}
+
+	public static Object greater(Byte a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) > 0;
+	}
 	/* byte > 操作实现 */
 
 	/* short > 操作实现 */
@@ -588,6 +720,10 @@ public class OperatorHandle {
 
 	public static Object greater(Short a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) > 0;
+	}
+
+	public static Object greater(Short a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) > 0;
 	}
 	/* short > 操作实现 */
 
@@ -619,6 +755,10 @@ public class OperatorHandle {
 	public static Object greater(Integer a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) > 0;
 	}
+
+	public static Object greater(Integer a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) > 0;
+	}
 	/* int > 操作实现 */
 
 	/* float > 操作实现 */
@@ -647,7 +787,11 @@ public class OperatorHandle {
 	}
 
 	public static Object greater(Float a, BigDecimal b) {
-		return b.add(new BigDecimal(a));
+		return new BigDecimal(a).compareTo(b) > 0;
+	}
+
+	public static Object greater(Float a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) > 0;
 	}
 	/* float > 操作实现 */
 
@@ -679,6 +823,10 @@ public class OperatorHandle {
 	public static Object greater(Double a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) > 0;
 	}
+
+	public static Object greater(Double a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) > 0;
+	}
 	/* double > 操作实现 */
 
 	/* long > 操作实现 */
@@ -708,6 +856,10 @@ public class OperatorHandle {
 
 	public static Object greater(Long a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) > 0;
+	}
+
+	public static Object greater(Long a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) > 0;
 	}
 	/* long > 操作实现 */
 
@@ -739,7 +891,45 @@ public class OperatorHandle {
 	public static Object greater(BigDecimal a, BigDecimal b) {
 		return a.compareTo(b) > 0;
 	}
+
+	public static Object greater(BigDecimal a, BigInteger b) {
+		return a.compareTo(new BigDecimal(b)) > 0;
+	}
 	/* bigdecimal > 操作实现 */
+
+	/* biginteger > 操作实现 */
+	public static Object greater(BigInteger a, Byte b) {
+		return a.compareTo(BigInteger.valueOf(b)) > 0;
+	}
+
+	public static Object greater(BigInteger a, Short b) {
+		return a.compareTo(BigInteger.valueOf(b)) > 0;
+	}
+
+	public static Object greater(BigInteger a, Integer b) {
+		return a.compareTo(BigInteger.valueOf(b)) > 0;
+	}
+
+	public static Object greater(BigInteger a, Float b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) > 0;
+	}
+
+	public static Object greater(BigInteger a, Double b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) > 0;
+	}
+
+	public static Object greater(BigInteger a, Long b) {
+		return a.compareTo(BigInteger.valueOf(b)) > 0;
+	}
+
+	public static Object greater(BigInteger a, BigDecimal b) {
+		return new BigDecimal(a).compareTo(b) > 0;
+	}
+
+	public static Object greater(BigInteger a, BigInteger b) {
+		return a.compareTo(b) > 0;
+	}
+	/* biginteger > 操作实现 */
 
 	public static Object greater_fallback(Object a, Object b) {
 		if (a == null || b == null) {
@@ -779,6 +969,10 @@ public class OperatorHandle {
 	public static Object greater_equals(Byte a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) >= 0;
 	}
+
+	public static Object greater_equals(Byte a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) >= 0;
+	}
 	/* byte >= 操作实现 */
 
 	/* short >= 操作实现 */
@@ -808,6 +1002,10 @@ public class OperatorHandle {
 
 	public static Object greater_equals(Short a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) >= 0;
+	}
+
+	public static Object greater_equals(Short a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) >= 0;
 	}
 	/* short >= 操作实现 */
 
@@ -839,6 +1037,11 @@ public class OperatorHandle {
 	public static Object greater_equals(Integer a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) >= 0;
 	}
+
+	public static Object greater_equals(Integer a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) >= 0;
+	}
+
 	/* int >= 操作实现 */
 
 	/* float >= 操作实现 */
@@ -867,7 +1070,11 @@ public class OperatorHandle {
 	}
 
 	public static Object greater_equals(Float a, BigDecimal b) {
-		return b.add(new BigDecimal(a));
+		return new BigDecimal(a).compareTo(b) >= 0;
+	}
+
+	public static Object greater_equals(Float a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) >= 0;
 	}
 	/* float >= 操作实现 */
 
@@ -899,6 +1106,10 @@ public class OperatorHandle {
 	public static Object greater_equals(Double a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) >= 0;
 	}
+
+	public static Object greater_equals(Double a, BigInteger b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) >= 0;
+	}
 	/* double >= 操作实现 */
 
 	/* long >= 操作实现 */
@@ -928,6 +1139,10 @@ public class OperatorHandle {
 
 	public static Object greater_equals(Long a, BigDecimal b) {
 		return new BigDecimal(a).compareTo(b) >= 0;
+	}
+
+	public static Object greater_equals(Long a, BigInteger b) {
+		return BigInteger.valueOf(a).compareTo(b) >= 0;
 	}
 	/* long >= 操作实现 */
 
@@ -959,7 +1174,45 @@ public class OperatorHandle {
 	public static Object greater_equals(BigDecimal a, BigDecimal b) {
 		return a.compareTo(b) >= 0;
 	}
+
+	public static Object greater_equals(BigDecimal a, BigInteger b) {
+		return a.compareTo(new BigDecimal(b)) >= 0;
+	}
 	/* bigdecimal >= 操作实现 */
+
+	/* biginteger > 操作实现 */
+	public static Object greater_equals(BigInteger a, Byte b) {
+		return a.compareTo(BigInteger.valueOf(b)) >= 0;
+	}
+
+	public static Object greater_equals(BigInteger a, Short b) {
+		return a.compareTo(BigInteger.valueOf(b)) >= 0;
+	}
+
+	public static Object greater_equals(BigInteger a, Integer b) {
+		return a.compareTo(BigInteger.valueOf(b)) >= 0;
+	}
+
+	public static Object greater_equals(BigInteger a, Float b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) >= 0;
+	}
+
+	public static Object greater_equals(BigInteger a, Double b) {
+		return new BigDecimal(a).compareTo(new BigDecimal(b)) >= 0;
+	}
+
+	public static Object greater_equals(BigInteger a, Long b) {
+		return a.compareTo(BigInteger.valueOf(b)) >= 0;
+	}
+
+	public static Object greater_equals(BigInteger a, BigDecimal b) {
+		return new BigDecimal(a).compareTo(b) >= 0;
+	}
+
+	public static Object greater_equals(BigInteger a, BigInteger b) {
+		return a.compareTo(b) >= 0;
+	}
+	/* biginteger >= 操作实现 */
 
 	public static Object greater_equals_fallback(Object a, Object b) {
 		if (a == null || b == null) {
