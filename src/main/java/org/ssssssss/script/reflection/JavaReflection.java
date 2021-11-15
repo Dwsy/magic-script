@@ -36,6 +36,7 @@ public class JavaReflection {
 		registerMethodExtension(Object.class, new ObjectTypeConditionExtension());
 		registerMethodExtension(Map.class, new MapExtension());
 		registerMethodExtension(Date.class, new DateExtension());
+		registerMethodExtension(TemporalAccessorExtension.class, new TemporalAccessorExtension());
 		registerMethodExtension(Number.class, new NumberExtension());
 		registerMethodExtension(Pattern.class, new PatternExtension());
 		registerMethodExtension(String.class, new StringExtension());

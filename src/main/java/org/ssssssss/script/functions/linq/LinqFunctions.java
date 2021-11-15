@@ -3,8 +3,9 @@ package org.ssssssss.script.functions.linq;
 import org.ssssssss.script.annotation.Comment;
 import org.ssssssss.script.annotation.Function;
 import org.ssssssss.script.functions.DateExtension;
+import org.ssssssss.script.functions.TemporalAccessorExtension;
 
-import java.lang.reflect.Array;
+import java.time.temporal.TemporalAccessor;
 import java.util.Date;
 
 /**
@@ -30,6 +31,14 @@ public class LinqFunctions {
 	@Comment("日期格式化")
 	public String date_format(@Comment(name = "target", value = "目标日期") Date target) {
 		return target == null ? null : DateExtension.format(target, "yyyy-MM-dd HH:mm:ss");
+	}
+
+
+	@Function
+	@Comment("日期格式化")
+	public String date_format(@Comment(name = "target", value = "目标日期") TemporalAccessor target,
+							  @Comment(name = "pattern", value = "格式") String pattern) {
+		return target == null ? null : TemporalAccessorExtension.format(target, pattern);
 	}
 
 	@Function
