@@ -369,7 +369,7 @@ public class StreamExtension {
 	public Map<Object, List<Object>> group(Object target,
 										   @Comment(name = "condition", value = "分组条件，如item=>item.xxx + '_' + item.yyy") Function<Object[], Object> condition) {
 		return arrayLikeToList(target).stream()
-				.collect(Collectors.groupingBy(item -> condition.apply(Stream.of(item).toArray())));
+				.collect(Collectors.groupingBy(item -> condition.apply(Stream.of(item).toArray()), LinkedHashMap::new, Collectors.toList()));
 	}
 
 	/**
@@ -384,6 +384,7 @@ public class StreamExtension {
 									 @Comment(name = "mapping", value = "转换函数，如分组求和(list)=>list.sum()") Function<Object[], Object> mapping) {
 		return arrayLikeToList(target).stream()
 				.collect(Collectors.groupingBy(item -> condition.apply(Stream.of(item).toArray()),
+						LinkedHashMap::new,
 						Collectors.collectingAndThen(Collectors.toList(), list -> mapping.apply(Stream.of(list).toArray()))
 						)
 				);
@@ -403,7 +404,7 @@ public class StreamExtension {
 		return join(source, target, condition, (args) -> {
 			Object left = args[0];
 			Object right = args[1];
-			HashMap<Object, Object> map = new HashMap<>();
+			Map<Object, Object> map = new LinkedHashMap<>();
 			if (left instanceof Map) {
 				map.putAll((Map) left);
 			}
