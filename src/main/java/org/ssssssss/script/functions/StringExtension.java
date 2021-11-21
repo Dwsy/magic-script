@@ -5,7 +5,7 @@ import org.ssssssss.script.annotation.Comment;
 import java.util.regex.Pattern;
 
 /**
- * Pattern 扩展
+ * String 扩展
  */
 public class StringExtension {
 
@@ -14,5 +14,9 @@ public class StringExtension {
 		return pattern.matcher(source).find();
 	}
 
-
+	@Comment("正则替换字符串")
+	public String replace(String source, @Comment(name = "pattern", value = "正则表达式") Pattern pattern,
+						  @Comment(name = "replacement", value = "替换字符串") String replacement){
+		return pattern.matcher(source).replaceAll(replacement);
+	}
 }
