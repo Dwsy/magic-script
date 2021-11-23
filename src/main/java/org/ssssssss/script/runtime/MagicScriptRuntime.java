@@ -32,6 +32,10 @@ public abstract class MagicScriptRuntime {
 		return spans.get(index);
 	}
 
+	public List<Span> getSpans() {
+		return spans;
+	}
+
 	protected MagicScriptLambdaFunction createLambda(MagicScriptLambdaFunction function, Variables variables){
 		return (var, arguments) ->  function.apply(variables, arguments);
 	}

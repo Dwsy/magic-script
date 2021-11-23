@@ -51,6 +51,11 @@ public class MagicScript extends CompiledScript {
 	 */
 	private MagicScriptRuntime runtime;
 
+	/**
+	 * 构造函数
+	 */
+	private Constructor<MagicScriptRuntime> constructor;
+
 	private final boolean debug;
 
 	private static CompileCache compileCache;
@@ -115,7 +120,7 @@ public class MagicScript extends CompiledScript {
 	 */
 	public MagicScriptRuntime compile() throws MagicScriptCompileException {
 		if (runtime != null) {
-			return runtime;
+			return buildRuntime();
 		}
 		if (nodes.size() == 1 && nodes.get(0) instanceof Return) {
 			Return returnNode = (Return) nodes.get(0);
@@ -143,7 +148,7 @@ public class MagicScript extends CompiledScript {
 				compiler.compile(nodeMap.get(Boolean.FALSE));
 			}
 			Class<MagicScriptRuntime> clazz = new MagicScriptClassLoader(Thread.currentThread().getContextClassLoader()).load(compiler.getClassName(), compiler.bytecode());
-			Constructor<MagicScriptRuntime> constructor = clazz.getConstructor();
+			this.constructor = clazz.getConstructor();
 			this.runtime = constructor.newInstance();    // 创建运行时实例
 			// 设置变量名字
 			runtime.setVarNames(varIndices.stream().map(VarIndex::getName).toArray(String[]::new));
@@ -152,6 +157,24 @@ public class MagicScript extends CompiledScript {
 			return runtime;
 		} catch (MagicScriptException mse) {
 			throw new MagicScriptCompileException(mse.getSimpleMessage(), mse);
+		} catch (MagicScriptCompileException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new MagicScriptCompileException(e);
+		}
+	}
+
+	private MagicScriptRuntime buildRuntime() {
+		if(constructor == null){
+			return this.runtime;
+		}
+		try {
+			MagicScriptRuntime target = constructor.newInstance();
+			// 设置变量名字
+			target.setVarNames(this.runtime.getVarNames());
+			// 设置所有Span
+			target.setSpans(this.runtime.getSpans());
+			return target;
 		} catch (Exception e) {
 			throw new MagicScriptCompileException(e);
 		}
