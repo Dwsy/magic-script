@@ -27,10 +27,10 @@ public class ClassConverter extends Expression {
 		register("short", BigDecimal::shortValue);
 		register("string", (target, params) -> process(target::toString, params));
 		register("date", (target, params) -> {
+			if (params.length == 0) {
+				throw new IllegalArgumentException("::date需要日期格式，如::date('yyyy-mm-dd')");
+			}
 			try {
-				if (params.length == 0) {
-					throw new IllegalArgumentException("::date需要日期格式，如::date('yyyy-mm-dd')");
-				}
 				return ObjectConvertExtension.asDate(target, params[0].toString());
 			} catch (Exception e) {
 				return null;
