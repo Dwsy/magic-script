@@ -3,6 +3,7 @@ package org.ssssssss.script.runtime.handle;
 import org.ssssssss.script.exception.MagicScriptRuntimeException;
 import org.ssssssss.script.functions.ClassExtension;
 import org.ssssssss.script.functions.DynamicMethod;
+import org.ssssssss.script.functions.StreamExtension;
 import org.ssssssss.script.parsing.ast.statement.AsyncCall;
 import org.ssssssss.script.parsing.ast.statement.ClassConverter;
 import org.ssssssss.script.reflection.JavaInvoker;
@@ -351,18 +352,14 @@ public class FunctionCallHandle {
 			Object item = args[i];
 			if (item instanceof SpreadValue) {
 				Object value = ((SpreadValue) item).getValue();
-				if (value instanceof Collection) {
-					Object[] spreadValues = ((Collection<?>) value).toArray();
-					int spreadLength = spreadValues.length;
-					if (spreadLength > 0) {
-						Object[] valTemp = dest;
-						dest = new Object[dest.length + spreadLength - 1];
-						System.arraycopy(valTemp, 0, dest, 0, valTemp.length);
-						System.arraycopy(spreadValues, 0, dest, pIndex, spreadLength);
-						pIndex += spreadLength;
-					}
-				} else {
-					throw new MagicScriptRuntimeException("展开的不是一个集合");
+				Object[] spreadValues = StreamExtension.arrayLikeToList(value).toArray();
+				int spreadLength = spreadValues.length;
+				if (spreadLength > 0) {
+					Object[] valTemp = dest;
+					dest = new Object[dest.length + spreadLength - 1];
+					System.arraycopy(valTemp, 0, dest, 0, valTemp.length);
+					System.arraycopy(spreadValues, 0, dest, pIndex, spreadLength);
+					pIndex += spreadLength;
 				}
 			} else {
 				dest[pIndex++] = item;
