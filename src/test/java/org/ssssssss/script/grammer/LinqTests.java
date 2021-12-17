@@ -39,4 +39,8 @@ public class LinqTests extends BaseTest {
 	public void linq_7() {
 		execute("grammar/linq/linq_7.ms");
 	}
+	@Test
+	public void linq_8() {
+		execute("grammar/linq/linq_8.ms");
+	}
 }
