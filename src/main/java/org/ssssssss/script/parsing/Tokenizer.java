@@ -314,8 +314,30 @@ public class Tokenizer {
 	private static boolean regexpToken(CharacterStream stream, List<Token> tokens) {
 		if (tokens.size() > 0) {
 			Token token = tokens.get(tokens.size() - 1);
-			if (token instanceof LiteralToken || token.getType() == TokenType.Identifier) {
+			if (token instanceof LiteralToken) {
 				return false;
+			}
+			switch (token.getType()){
+				case Comma :			// ,
+				case Semicolon :		// ;
+				case Colon:				// :
+				case RightCurly:		// }
+				case LeftBracket:		// [
+				case LeftParantheses:	// (
+				case Assignment:		// =
+				case NotEqual:			// !=
+				case EqualEqualEqual:	// ===
+				case NotEqualEqual:		// !==
+				case Equal:				// ==
+				case And:				// &&
+				case Or:				// ||
+				case SqlAnd:			// and
+				case SqlOr:				// or
+				case SqlNotEqual:		// <>
+				case QuestionMark:		// ?
+				case Lambda:			// => ->
+					break;
+				default: return false;
 			}
 		}
 		if (stream.match("/", false)) {

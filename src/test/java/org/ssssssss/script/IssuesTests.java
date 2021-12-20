@@ -140,4 +140,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_divide(){
 		Assert.assertEquals(new BigDecimal("245.0"), execute("issues/bug_divide.ms"));
 	}
+
+	@Test
+	public void bug_method_div(){
+		Assert.assertNotNull(execute("issues/bug_method_div.ms"));
+	}
 }
