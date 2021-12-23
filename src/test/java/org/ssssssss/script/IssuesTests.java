@@ -145,4 +145,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_method_div(){
 		Assert.assertNotNull(execute("issues/bug_method_div.ms"));
 	}
+
+	@Test
+	public void bug_operator(){
+		Assert.assertEquals(true, execute("issues/bug_operator.ms"));
+	}
 }

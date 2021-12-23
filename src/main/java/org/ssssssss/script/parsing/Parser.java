@@ -32,25 +32,27 @@ public class Parser {
 	private static final TokenType[][] BINARY_OPERATOR_PRECEDENCE = new TokenType[][]{
 			new TokenType[]{Assignment},
 			new TokenType[]{RShift2Equal, RShiftEqual, LShiftEqual, XorEqual, BitOrEqual, BitAndEqual, PercentEqual, ForwardSlashEqual, AsteriskEqual, MinusEqual, PlusEqual},
-			new TokenType[]{Or, And, SqlOr, SqlAnd},
+			new TokenType[]{Or, SqlOr},
+			new TokenType[]{And, SqlAnd},
 			new TokenType[]{BitOr},
 			new TokenType[]{Xor},
 			new TokenType[]{BitAnd},
 			new TokenType[]{EqualEqualEqual, Equal, NotEqualEqual, NotEqual, SqlNotEqual},
-			new TokenType[]{Plus, Minus},
 			new TokenType[]{Less, LessEqual, Greater, GreaterEqual},
+			new TokenType[]{Plus, Minus},
 			new TokenType[]{LShift, RShift, Rshift2},
 			new TokenType[]{Asterisk, ForwardSlash, Percentage}
 	};
 	private static final TokenType[][] LINQ_BINARY_OPERATOR_PRECEDENCE = new TokenType[][]{
 			new TokenType[]{RShift2Equal, RShiftEqual, LShiftEqual, XorEqual, BitOrEqual, BitAndEqual, PercentEqual, ForwardSlashEqual, AsteriskEqual, MinusEqual, PlusEqual},
-			new TokenType[]{Or, And, SqlOr, SqlAnd},
+			new TokenType[]{Or, SqlOr},
+			new TokenType[]{And, SqlAnd},
 			new TokenType[]{BitOr},
 			new TokenType[]{Xor},
 			new TokenType[]{BitAnd},
 			new TokenType[]{Assignment, EqualEqualEqual, Equal, NotEqualEqual, NotEqual, SqlNotEqual},
-			new TokenType[]{Plus, Minus},
 			new TokenType[]{Less, LessEqual, Greater, GreaterEqual},
+			new TokenType[]{Plus, Minus},
 			new TokenType[]{LShift, RShift, Rshift2},
 			new TokenType[]{ForwardSlash, Asterisk, Percentage}
 	};
