@@ -49,7 +49,6 @@ public class ClassExtension {
 	 */
 	@Comment("获取Java类全名")
 	public static String getName(Class<?> clazz) {
-		checkNull(clazz);
 		return clazz.getName();
 	}
 	/**
@@ -57,7 +56,6 @@ public class ClassExtension {
 	 */
 	@Comment("获取Java类名")
 	public static String getSimpleName(Class<?> clazz) {
-		checkNull(clazz);
 		return clazz.getSimpleName();
 	}
 	/**
@@ -65,13 +63,7 @@ public class ClassExtension {
 	 */
 	@Comment("获取Java类规范全名")
 	public static String getCanonicalName(Class<?> clazz) {
-		checkNull(clazz);
 		return clazz.getCanonicalName();
 	}
 
-	private static void checkNull(Class<?> clazz) {
-		if (clazz == null) {
-			throw new NullPointerException("Class为null");
-		}
-	}
 }
