@@ -126,7 +126,7 @@ public class StreamExtension {
 		return collection;
 	}
 
-	private Object toOriginType(Object target, List<Object> results) {
+	private Object toOriginType(Object target, Collection<Object> results) {
 		if (target instanceof Collection) {
 			return results;
 		} else if (target.getClass().isArray()) {
@@ -161,7 +161,7 @@ public class StreamExtension {
 	 */
 	@Comment(value = "将集合进行转换，并返回新集合", origin = true)
 	public Object map(Object target,
-					  @Comment(name = "function", value = "转换函数，如提取属性(item)=>item.xxx") Function<Object[], Object> function) {
+					  @Comment(name = "function", value = "转换函数，如提取属性`(item)=>item.xxx`") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		List<Object> results = new ArrayList<>(objects.size());
 		for (int i = 0, len = objects.size(); i < len; i++) {
@@ -178,7 +178,7 @@ public class StreamExtension {
 	 */
 	@Comment(value = "将集合进行过滤，并返回新集合", origin = true)
 	public Object filter(Object target,
-						 @Comment(name = "function", value = "过滤条件，如(item)=>item.xxx == 1") Function<Object[], Object> function) {
+						 @Comment(name = "function", value = "过滤条件，如`(item)=>item.xxx == 1`") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		List<Object> results = new ArrayList<>(objects.size());
 		for (int i = 0, len = objects.size(); i < len; i++) {
@@ -192,7 +192,7 @@ public class StreamExtension {
 
 	@Comment("查找元素")
 	public Object find(Object target,
-					   @Comment(name = "function", value = "匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function) {
+					   @Comment(name = "function", value = "匹配条件，如`(item)=>item.xxx == 1`") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		for (int i = 0, len = objects.size(); i < len; i++) {
 			Object object = objects.get(i);
@@ -205,7 +205,7 @@ public class StreamExtension {
 
 	@Comment("查找元素索引")
 	public int findIndex(Object target,
-						 @Comment(name = "function", value = "匹配条件，如(item)=>item.xxx == 1") Function<Object[], Object> function) {
+						 @Comment(name = "function", value = "匹配条件，如`(item)=>item.xxx == 1`") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		for (int i = 0, len = objects.size(); i < len; i++) {
 			Object object = objects.get(i);
@@ -255,7 +255,7 @@ public class StreamExtension {
 	 */
 	@Comment(value = "将集合进行循环操作，并返回新集合", origin = true)
 	public Object each(Object target,
-					   @Comment(name = "function", value = "循环函数，如循环添加属性(item)=>{item.xxx = 'newVal'}") Function<Object[], Object> function) {
+					   @Comment(name = "function", value = "循环函数，如循环添加属性`(item)=>{item.xxx = 'newVal'}`") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		List<Object> results = new ArrayList<>(objects.size());
 		for (int i = 0, len = objects.size(); i < len; i++) {
@@ -271,7 +271,7 @@ public class StreamExtension {
 	 */
 	@Comment(value = "将集合进行排序，并返回新集合", origin = true)
 	public Object sort(Object target,
-					   @Comment(name = "function", value = "排序函数，如从大到小(a,b)=>a-b") Function<Object[], Object> function) {
+					   @Comment(name = "function", value = "排序函数，如从大到小`(a,b)=>a-b`") Function<Object[], Object> function) {
 		List<Object> objects = arrayLikeToList(target);
 		objects.sort((o1, o2) -> ObjectConvertExtension.asInt(function.apply(new Object[]{o1, o2}), 0));
 		return toOriginType(target, objects);
@@ -304,7 +304,28 @@ public class StreamExtension {
 	 */
 	@Comment(value = "集合去重", origin = true)
 	public Object distinct(Object target) {
-		return toOriginType(target, arrayLikeToList(target).stream().distinct().collect(Collectors.toList()));
+		return toOriginType(target, new LinkedHashSet<>(arrayLikeToList(target)));
+	}
+
+	/**
+	 * 数组去重
+	 *
+	 * @since 1.6.2
+	 */
+	@Comment(value = "集合去重", origin = true)
+	public Object distinct(Object target,
+						   @Comment(name = "condition", value = "去重转换器，如根据id去重 `item=>item.id`") Function<Object[], Object> condition) {
+		List<Object> list = arrayLikeToList(target);
+		List<Object> result = new ArrayList<>(list.size());
+		Set<Object> sets = new LinkedHashSet<>(list.size());
+		for (Object e : list) {
+			Object res = condition.apply(new Object[]{e});
+			if (!sets.contains(res)) {
+				sets.add(res);
+				result.add(e);
+			}
+		}
+		return toOriginType(target, result);
 	}
 
 	/**
@@ -318,7 +339,7 @@ public class StreamExtension {
 	/**
 	 * 取最大值
 	 */
-	@Comment("取出集合最大值，如果找不到返回null")
+	@Comment("取出集合最大值，如果找不到返回`null`")
 	public Object max(Object target) {
 		return arrayLikeToList(target).stream()
 				.filter(Objects::nonNull)
@@ -329,7 +350,7 @@ public class StreamExtension {
 	/**
 	 * 取最小值
 	 */
-	@Comment("取出集合最小值，如果找不到返回null")
+	@Comment("取出集合最小值，如果找不到返回`null`")
 	public Object min(Object target) {
 		return arrayLikeToList(target).stream()
 				.filter(Objects::nonNull)
@@ -340,7 +361,7 @@ public class StreamExtension {
 	/**
 	 * 取平均值
 	 */
-	@Comment("取出集合平均值，如果无法计算返回null")
+	@Comment("取出集合平均值，如果无法计算返回`null`")
 	public Double avg(Object target) {
 		OptionalDouble average = arrayLikeToList(target).stream()
 				.filter(v -> v instanceof Number)
@@ -367,7 +388,7 @@ public class StreamExtension {
 	 */
 	@Comment("对集合进行分组")
 	public Map<Object, List<Object>> group(Object target,
-										   @Comment(name = "condition", value = "分组条件，如item=>item.xxx + '_' + item.yyy") Function<Object[], Object> condition) {
+										   @Comment(name = "condition", value = "分组条件，如`item=>item.xxx + '_' + item.yyy`") Function<Object[], Object> condition) {
 		return arrayLikeToList(target).stream()
 				.collect(Collectors.groupingBy(item -> condition.apply(Stream.of(item).toArray()), LinkedHashMap::new, Collectors.toList()));
 	}
@@ -380,8 +401,8 @@ public class StreamExtension {
 	 */
 	@Comment("对集合进行分组并转换")
 	public Map<Object, Object> group(Object target,
-									 @Comment(name = "condition", value = "分组条件，如item=>item.xxx + '_' + item.yyy") Function<Object[], Object> condition,
-									 @Comment(name = "mapping", value = "转换函数，如分组求和(list)=>list.sum()") Function<Object[], Object> mapping) {
+									 @Comment(name = "condition", value = "分组条件，如`item=>item.xxx + '_' + item.yyy`") Function<Object[], Object> condition,
+									 @Comment(name = "mapping", value = "转换函数，如分组求和`(list)=>list.sum()`") Function<Object[], Object> mapping) {
 		return arrayLikeToList(target).stream()
 				.collect(Collectors.groupingBy(item -> condition.apply(Stream.of(item).toArray()),
 						LinkedHashMap::new,
@@ -400,7 +421,7 @@ public class StreamExtension {
 	@Comment("将两个集合关联起来")
 	public List<Object> join(Object source,
 							 @Comment(name = "target", value = "另一个集合") Object target,
-							 @Comment(name = "condition", value = "关联条件，如:(left,right)=>left.xxx = right.xxx") Function<Object[], Object> condition) {
+							 @Comment(name = "condition", value = "关联条件，如:`(left,right)=>left.xxx = right.xxx`") Function<Object[], Object> condition) {
 		return join(source, target, condition, (args) -> {
 			Object left = args[0];
 			Object right = args[1];
@@ -426,8 +447,8 @@ public class StreamExtension {
 	@Comment("将两个集合关联并转换")
 	public List<Object> join(Object source,
 							 @Comment(name = "target", value = "另一个集合") Object target,
-							 @Comment(name = "condition", value = "关联条件，如:(left,right)=>left.xxx == right.xxx") Function<Object[], Object> condition,
-							 @Comment(name = "mapping", value = "映射函数，如:(left,right)=>{xxx : left.xxx, yyy : right.yyy}") Function<Object[], Object> mapping) {
+							 @Comment(name = "condition", value = "关联条件，如:`(left,right)=>left.xxx == right.xxx`") Function<Object[], Object> condition,
+							 @Comment(name = "mapping", value = "映射函数，如:`(left,right)=>{xxx : left.xxx, yyy : right.yyy}`") Function<Object[], Object> mapping) {
 		if (target == null) {
 			return null;
 		}
@@ -495,7 +516,7 @@ public class StreamExtension {
 
 	@Comment("循环集合通过给定的计算函数返回一个新值")
 	public Object reduce(Object source,
-						 @Comment(name = "reduceFunction", value = "处理函数，如累加计算：(val,item)=>val + item") Function<Object[], Object> reduceFunction) {
+						 @Comment(name = "reduceFunction", value = "处理函数，如累加计算：`(val,item)=>val + item`") Function<Object[], Object> reduceFunction) {
 		List<Object> objects = arrayLikeToList(source);
 		if (objects.isEmpty()) {
 			return null;
