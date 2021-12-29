@@ -54,6 +54,8 @@ public class MagicScriptEngineFactory implements ScriptEngineFactory {
 			return getLanguageVersion();
 		} else if (ScriptEngine.LANGUAGE.equals(key)) {
 			return getLanguageName();
+		} else if ("THREADING".equals(key)) {
+			return null;
 		}
 		throw new IllegalArgumentException("Invalid key:" + key);
 	}
