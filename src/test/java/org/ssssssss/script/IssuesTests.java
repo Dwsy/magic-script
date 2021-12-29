@@ -150,4 +150,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_operator(){
 		Assert.assertEquals(true, execute("issues/bug_operator.ms"));
 	}
+
+	@Test
+	public void bug_array_assigment(){
+		Assert.assertEquals(300, execute("issues/bug_array_assigment.ms"));
+	}
 }

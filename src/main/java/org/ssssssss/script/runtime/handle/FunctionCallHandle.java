@@ -22,6 +22,7 @@ import java.lang.invoke.CallSite;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.*;
@@ -313,10 +314,17 @@ public class FunctionCallHandle {
 		}
 		if (target instanceof Map) {
 			((Map) target).put(name, value);
-		} else if (target instanceof List) {
+		} else if (target instanceof Collection) {
 			if (name instanceof Number) {
 				// TODO NEW EXCEPTION
 				((List) target).set(((Number) name).intValue(), value);
+			} else {
+				throw new MagicScriptRuntimeException("不支持此赋值操作");
+			}
+		} else if (target.getClass().isArray()){
+			if (name instanceof Number) {
+				// TODO NEW EXCEPTION
+				Array.set(target, ((Number) name).intValue(), value);
 			} else {
 				throw new MagicScriptRuntimeException("不支持此赋值操作");
 			}
