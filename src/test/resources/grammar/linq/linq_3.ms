@@ -9,4 +9,4 @@ var result =
     left join list2 y on x.a = y.a
     group by x.a
 
-result.each(it => System.out.println(it))
+return result.toString()

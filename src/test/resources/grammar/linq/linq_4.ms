@@ -5,4 +5,4 @@ var list = [{
     sex : 1,
     name : '小花'
 }]
-return select * from list t where t.sex = 0
+return (select * from list t where t.sex = 0).toString()

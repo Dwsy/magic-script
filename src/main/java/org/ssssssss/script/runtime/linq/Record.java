@@ -28,7 +28,11 @@ public class Record {
 		return joinValues;
 	}
 
-	public void setVariableValue(Variables variables){
+	public void setVariableValue(Variables variables) {
 		this.joinValues.forEach(joinValue -> variables.setValue(joinValue.getIndex(), joinValue.getValue()));
+	}
+
+	public void removeVariableValue(Variables variables) {
+		this.joinValues.forEach(joinValue -> variables.setValue(joinValue.getIndex(), Collections.emptyMap()));
 	}
 }

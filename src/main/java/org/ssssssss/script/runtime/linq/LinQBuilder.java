@@ -31,6 +31,8 @@ public class LinQBuilder {
 
 	private final List<LinQJoinValue> joins = new ArrayList<>();
 
+	private int joinSize = 0;
+
 	private final List<LinQOrder> orders = new ArrayList<>();
 
 	private long limit = Long.MIN_VALUE;
@@ -75,6 +77,7 @@ public class LinQBuilder {
 
 	public LinQBuilder join(MagicScriptLambdaFunction condition, Object object, boolean isLeftJoin, int aliasIndex) {
 		joins.add(new LinQJoinValue(condition, convertToList(object), isLeftJoin, aliasIndex));
+		joinSize++;
 		return this;
 	}
 
@@ -140,7 +143,7 @@ public class LinQBuilder {
 	}
 
 	private List<SelectValue> processSelect(List<Record> records) {
-		List<SelectValue> result = new ArrayList<>();
+		List<SelectValue> result = new ArrayList<>(records.size());
 		int fieldSize = selects.size();
 		for (Record record : records) {
 			Map<String, Object> row = new LinkedHashMap<>(fieldSize);
@@ -163,6 +166,7 @@ public class LinQBuilder {
 				}
 			}
 			result.add(new SelectValue(row, orderValues));
+			record.removeVariableValue(variables);
 		}
 		return result;
 	}
@@ -216,8 +220,9 @@ public class LinQBuilder {
 		return function.apply(variables, args);
 	}
 
-	private boolean processOtherJoin(List<LinQJoinValue> otherJoins, Map<Integer, List<Object>> container){
-		for (LinQJoinValue join : otherJoins) {
+	private boolean processOtherJoin(int index, Map<Integer, List<Object>> container) {
+		if (index < joinSize) {
+			LinQJoinValue join = joins.get(index);
 			boolean matched = false;
 			for (Object joinItem : join.getTarget()) {
 				// 设置当前关联表所在行的数据
@@ -227,60 +232,29 @@ public class LinQBuilder {
 					matched = true;
 					// 关联上时，把当前结果存放至容器中
 					container.get(join.getAliasIndex()).add(joinItem);
-					if (!join.isLeftJoin()) {    // 如果不是left join，则跳过后续结果
+					// 如果后续关联不上且不是left join时，跳过
+					// 如果后续可以关联上且当前不是left join 也跳过
+					if (processOtherJoin(index + 1, container) || !join.isLeftJoin()) {
 						break;
 					}
 				}
 			}
-			if (!matched) {    // 关联上，直接过滤这一条数据
-				// 当不是left join时 直接过滤这一条数据
-				if(!join.isLeftJoin()){
-					return true;
-				}
-			}
+			variables.setValue(join.getAliasIndex(), Collections.emptyMap());
+			// 没关联上且不是left join 直接过滤这一条数据
+			return !matched && !join.isLeftJoin();
 		}
 		return false;
 	}
 
 	private List<Record> processJoin(Object object) {
 		// 当没有join语句时，直接返回该行数据
-		if (joins.isEmpty()) {
+		if (joinSize == 0) {
 			return Collections.singletonList(new Record(object));
 		}
-		int joinSize = joins.size();
 		// 定义存放关联结果集的容器并初始化
 		Map<Integer, List<Object>> map = new HashMap<>(joinSize);
 		joins.forEach(join -> map.put(join.getAliasIndex(), new ArrayList<>()));
-		LinQJoinValue join = joins.get(0);
-		List<LinQJoinValue> otherJoins = null;
-		if(joinSize > 1){
-			otherJoins = joins.subList(1, joinSize);
-		}
-		boolean matched = false;
-		for (Object joinItem : join.getTarget()) {
-			// 设置当前关联表所在行的数据
-			variables.setValue(join.getAliasIndex(), joinItem);
-			// 判断关联条件是否成立
-			if (OperatorHandle.isTrue(apply(join.getCondition(), variables, EMPTY_PARAMETER))) {
-				matched = true;
-				// 关联上时，把当前结果存放至容器中
-				map.get(join.getAliasIndex()).add(joinItem);
-				if(otherJoins != null){
-					if(processOtherJoin(otherJoins, map)){
-						return Collections.emptyList();
-					}
-				}
-				if (!join.isLeftJoin()) {    // 如果不是left join，则跳过后续结果
-					break;
-				}
-			}
-		}
-		if (!matched) {    // 关联上，直接过滤这一条数据
-			// 当有不是left join时 直接过滤这一条数据
-			if(!joins.stream().allMatch(LinQJoinValue::isLeftJoin)){
-				return Collections.emptyList();
-			}
-		}
+		processOtherJoin(0, map);
 
 		// 计算当前行关联到的行数
 		int maxSize = map.values().stream().mapToInt(Collection::size).max().getAsInt();
@@ -299,7 +273,7 @@ public class LinQBuilder {
 					if (size > i) {
 						joinValues.add(new JoinValue(entry.getKey(), item.get(i)));
 					} else {
-						joinValues.add(new JoinValue(entry.getKey(), item.get(size - 1)));
+						joinValues.add(new JoinValue(entry.getKey(), Collections.emptyMap()));
 					}
 				}
 			}
