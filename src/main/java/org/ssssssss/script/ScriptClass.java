@@ -155,12 +155,15 @@ public class ScriptClass {
 
 		private boolean origin;
 
+		private boolean deprecated;
+
 		private List<ScriptMethodParameter> parameters = new ArrayList<>();
 
 		public ScriptMethod(Method method) {
 			this.name = method.getName();
 			Comment methodComment = method.getAnnotation(Comment.class);
 			comment = methodComment == null ? null : methodComment.value();
+			deprecated = method.getAnnotation(Deprecated.class) != null;
 			origin = methodComment != null && methodComment.origin();
 			Class<?> returnType = method.getReturnType();
 			this.returnType = returnType.isArray() ? returnType.getSimpleName() : returnType.getName();
@@ -192,6 +195,10 @@ public class ScriptClass {
 
 		public List<ScriptMethodParameter> getParameters() {
 			return parameters;
+		}
+
+		public boolean isDeprecated() {
+			return deprecated;
 		}
 
 		@Override

@@ -83,11 +83,12 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 			ScriptClass scriptClass = new ScriptClass();
 			scriptClass.setClassName(clazz.getName());
 			scriptClass.setSuperClass(superClass != null ? superClass.getName() : null);
-			appendAttributes(clazz, scriptClass);
-			appendMethod(clazz, scriptClass);
 			if (clazz.isEnum()) {
 				scriptClass.setEnums(clazz.getEnumConstants());
+			} else {
+				appendAttributes(clazz, scriptClass);
 			}
+			appendMethod(clazz, scriptClass);
 			classList.add(scriptClass);
 			Class<?>[] interfaces = clazz.getInterfaces();
 			List<String> interfaceList = new ArrayList<>();
