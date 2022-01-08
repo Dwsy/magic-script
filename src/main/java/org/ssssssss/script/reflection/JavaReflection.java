@@ -590,7 +590,6 @@ public class JavaReflection {
 						invoker = findInvoker(cls, name, new Class<?>[]{Object[].class});
 					}
 				}
-				methods.put(signature, invoker);
 			} catch (Throwable e) {
 				// fall through
 			}
@@ -604,7 +603,6 @@ public class JavaReflection {
 						} else {
 							invoker = findInvoker(parentClass, name, parameterTypes);
 						}
-						methods.put(signature, invoker);
 						if (invoker != null) {
 							break;
 						}
@@ -621,6 +619,8 @@ public class JavaReflection {
 				extensionInvoker.setExtension(true);
 				invoker = extensionInvoker;
 			}
+		}
+		if(invoker != null){
 			methods.put(signature, invoker);
 		}
 		return invoker;
