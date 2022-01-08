@@ -619,6 +619,8 @@ public class JavaReflection {
 				extensionInvoker.setExtension(true);
 				invoker = extensionInvoker;
 			}
+		}
+		if(invoker != null){
 			methods.put(signature, invoker);
 		}
 		if(invoker != null){
