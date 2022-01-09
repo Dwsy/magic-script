@@ -30,6 +30,26 @@ public class GrammarTests extends BaseTest {
 	}
 
 	@Test
+	public void try2Test() {
+		Assert.assertEquals("trycatchclose2close1finally83311", execute("grammar/try2.ms"));
+	}
+	public static class AutoClose implements AutoCloseable {
+		private final StringBuilder sb;
+		private final String v;
+
+		public AutoClose(StringBuilder sb, String v) {
+			this.sb = sb;
+			this.v = v;
+		}
+
+		@Override
+		public void close() throws Exception {
+			sb.append("close");
+			sb.append(v);
+		}
+	}
+
+	@Test
 	public void newTest() {
 		Assert.assertEquals(new SimpleDateFormat("yyyy-MM-dd").format(new Date()), execute("grammar/new.ms"));
 	}

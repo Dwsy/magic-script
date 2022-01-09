@@ -103,7 +103,7 @@ public class Parser {
 		Node result = null;
 		if (stream.match("import", false)) {
 			result = parseImport();
-		} else if (stream.match(false, "var", "let", "const")) {
+		} else if (matchVarDefine()) {
 			result = parseVarDefine();
 		} else if (stream.match("if", false)) {
 			result = parseIfStatement();
@@ -129,7 +129,7 @@ public class Parser {
 			result = parseThrow();
 		} else {
 			int index = stream.makeIndex();
-			if (stream.match(Identifier, true) && stream.match(Identifier, false)) {
+			if (matchTypeDefine()) {
 				stream.resetIndex(index);
 				result = parseVarDefine();
 			}
@@ -143,6 +143,14 @@ public class Parser {
 			;
 		}
 		return result;
+	}
+
+	private boolean matchTypeDefine() {
+		return stream.match(Identifier, true) && stream.match(Identifier, false);
+	}
+
+	private boolean matchVarDefine() {
+		return stream.match(false, "var", "let", "const");
 	}
 
 	private VarIndex add(String name) {
@@ -303,6 +311,37 @@ public class Parser {
 	private TryStatement parseTryStatement() {
 		Token opening = stream.expect("try");
 		push();
+		List<VariableDefine> tryResources = new ArrayList<>();
+ 		if (stream.match("(", true)) {
+			if (stream.match(")", false)) {
+				// 空的 try-with-resource
+			} else {
+				while (!stream.match(")", false)) {
+					if (stream.match(";", true)) {
+						continue;
+					}
+					VariableDefine result = null;
+					if (matchVarDefine()) {
+						result = parseVarDefine();
+					} else {
+						if (stream.match(false, KEYWORDS.toArray(new String[0]))) {
+							MagicScriptError.error("try 括号中只允许写赋值语句", stream.consume().getSpan());
+						}
+						int index = stream.makeIndex();
+						if (matchTypeDefine()) {
+							stream.resetIndex(index);
+							result = parseVarDefine();
+						}
+						if (result == null) {
+							stream.resetIndex(index);
+							MagicScriptError.error("try 括号中只允许写赋值语句", stream.consume().getSpan());
+						}
+					}
+					tryResources.add(result);
+				}
+			}
+			stream.expect(")");
+		}
 		List<Node> tryBlocks = parseFunctionBody();
 		pop();
 		List<Node> catchBlocks = new ArrayList<>();
@@ -323,7 +362,7 @@ public class Parser {
 			finallyBlocks.addAll(parseFunctionBody());
 			pop();
 		}
-		return new TryStatement(addSpan(opening.getSpan(), stream.getPrev().getSpan()), exceptionVarNode, tryBlocks, catchBlocks, finallyBlocks);
+		return new TryStatement(addSpan(opening.getSpan(), stream.getPrev().getSpan()), exceptionVarNode, tryBlocks, tryResources, catchBlocks, finallyBlocks);
 	}
 
 	private List<Node> parseFunctionBody() {
