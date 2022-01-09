@@ -43,7 +43,7 @@ public class Return extends Node {
 			}
 		}
 		if(block != null){
-			compiler.putHeadFinallyBlock(block);
+			compiler.putFinallyBlock(block);
 		}
 		compiler.insn(ARETURN);     // 返回
 	}

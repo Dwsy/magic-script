@@ -32,4 +32,7 @@ public class VariableDefine extends Node {
 				.scopeStore();    // 保存变量
 	}
 
+	public VarIndex getVarIndex() {
+		return varIndex;
+	}
 }
