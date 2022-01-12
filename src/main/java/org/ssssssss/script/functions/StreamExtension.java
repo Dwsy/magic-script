@@ -304,7 +304,16 @@ public class StreamExtension {
 	 */
 	@Comment(value = "集合去重", origin = true)
 	public Object distinct(Object target) {
-		return toOriginType(target, new LinkedHashSet<>(arrayLikeToList(target)));
+		List<Object> list = arrayLikeToList(target);
+		List<Object> result = new ArrayList<>(list.size());
+		Set<Object> sets = new LinkedHashSet<>(list.size());
+		for (Object e : list) {
+			if (!sets.contains(e)) {
+				sets.add(e);
+				result.add(e);
+			}
+		}
+		return toOriginType(target, result);
 	}
 
 	/**
