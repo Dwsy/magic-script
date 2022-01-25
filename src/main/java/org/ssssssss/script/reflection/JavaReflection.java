@@ -1,6 +1,5 @@
 package org.ssssssss.script.reflection;
 
-import org.ssssssss.script.annotation.UnableCall;
 import org.ssssssss.script.convert.*;
 import org.ssssssss.script.functions.*;
 import org.ssssssss.script.functions.linq.AggregationFunctions;
@@ -8,6 +7,7 @@ import org.ssssssss.script.functions.linq.LinqFunctions;
 import org.ssssssss.script.functions.linq.MathFunctions;
 import org.ssssssss.script.runtime.RuntimeContext;
 
+import java.beans.Transient;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -281,7 +281,7 @@ public class JavaReflection {
 			if (!method.getName().equals(name)) {
 				continue;
 			}
-			if (method.getAnnotation(UnableCall.class) != null) {
+			if (method.getAnnotation(Transient.class) != null) {
 				continue;
 			}
 			if (Modifier.isPublic(method.getModifiers())) {
@@ -421,7 +421,7 @@ public class JavaReflection {
 		if (field == null) {
 			try {
 				field = cls.getDeclaredField(name);
-				if (field.getAnnotation(UnableCall.class) != null) {
+				if (field.getAnnotation(Transient.class) != null) {
 					field = null;
 				} else {
 					field.setAccessible(true);
@@ -436,7 +436,7 @@ public class JavaReflection {
 				while (parentClass != Object.class && parentClass != null) {
 					try {
 						field = parentClass.getDeclaredField(name);
-						if (field.getAnnotation(UnableCall.class) != null) {
+						if (field.getAnnotation(Transient.class) != null) {
 							field = null;
 						} else {
 							field.setAccessible(true);
@@ -483,7 +483,7 @@ public class JavaReflection {
 				EXTENSION_METHOD_CACHE.put(target, cachedMethodMap);
 			}
 			for (Method method : methods) {
-				if (Modifier.isPublic(method.getModifiers()) && method.getParameterCount() > 0 && method.getAnnotation(UnableCall.class) == null) {
+				if (Modifier.isPublic(method.getModifiers()) && method.getParameterCount() > 0 && method.getAnnotation(Transient.class) == null) {
 					List<JavaInvoker<Method>> cachedList = cachedMethodMap.get(method.getName());
 					if (cachedList == null) {
 						cachedList = new ArrayList<>();

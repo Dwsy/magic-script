@@ -2,10 +2,10 @@ package org.ssssssss.script;
 
 import org.ssssssss.script.ScriptClass.ScriptAttribute;
 import org.ssssssss.script.ScriptClass.ScriptMethod;
-import org.ssssssss.script.annotation.UnableCall;
 import org.ssssssss.script.reflection.JavaReflection;
 
 import javax.script.*;
+import java.beans.Transient;
 import java.io.IOException;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -129,7 +129,7 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 			Method[] declaredMethods = clazz.getDeclaredMethods();
 			for (Method declaredMethod : declaredMethods) {
 				if (!Modifier.isVolatile(declaredMethod.getModifiers())) {
-					if (Modifier.isPublic(declaredMethod.getModifiers()) && declaredMethod.getAnnotation(UnableCall.class) == null) {
+					if (Modifier.isPublic(declaredMethod.getModifiers()) && declaredMethod.getAnnotation(Transient.class) == null) {
 						if (Modifier.isPublic(declaredMethod.getModifiers())) {
 							methods.add(new ScriptMethod(declaredMethod));
 						}
@@ -145,7 +145,7 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 		try {
 			Field[] fields = clazz.getDeclaredFields();
 			for (Field field : fields) {
-				if (Modifier.isPublic(field.getModifiers()) && field.getAnnotation(UnableCall.class) == null) {
+				if (Modifier.isPublic(field.getModifiers()) && field.getAnnotation(Transient.class) == null) {
 					target.addAttribute(new ScriptAttribute(field.getType().getName(), field.getName()));
 				}
 			}
