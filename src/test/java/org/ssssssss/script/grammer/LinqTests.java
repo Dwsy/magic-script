@@ -13,7 +13,7 @@ public class LinqTests extends BaseTest {
 
 	@Test
 	public void linq_2() {
-		execute("grammar/linq/linq_2.ms");
+		Assert.assertEquals("[{a=1, count=6}]", execute("grammar/linq/linq_2.ms"));
 	}
 
 	@Test
@@ -43,6 +43,16 @@ public class LinqTests extends BaseTest {
 
 	@Test
 	public void linq_8() {
-		execute("grammar/linq/linq_8.ms");
+		Assert.assertEquals("[{bname=B_1, cname=C_1}, {bname=B_1, cname=C_1}, {bname=B_2, cname=C_2}, {bname=B_2, cname=C_2}, {bname=B_3, cname=C_3}, {bname=B_3, cname=C_3}, {bname=B_10, cname=C_10}, {bname=B_20, cname=C_20}, {bname=B_30, cname=C_30}, {bname=null, cname=C_40}]", execute("grammar/linq/linq_8.ms"));
+	}
+
+	@Test
+	public void linq_9() {
+		execute("grammar/linq/linq_9.ms");
+	}
+
+	@Test
+	public void linq_10() {
+		Assert.assertEquals("[{aname=A1, bname=B1, cname=C1}, {aname=A2, bname=B22, cname=C22}]", execute("grammar/linq/linq_10.ms"));
 	}
 }

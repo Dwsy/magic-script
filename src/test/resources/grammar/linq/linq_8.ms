@@ -44,4 +44,4 @@ const result =
     left join listB b on b.id = c.bid
 
 result.each(row => println(row))
-return result
+return result.toString()
