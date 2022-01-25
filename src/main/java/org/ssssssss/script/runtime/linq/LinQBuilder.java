@@ -230,18 +230,21 @@ public class LinQBuilder {
 				// 判断关联条件是否成立
 				if (OperatorHandle.isTrue(apply(join.getCondition(), variables, EMPTY_PARAMETER))) {
 					matched = true;
+					if (processOtherJoin(index + 1, container)) {
+						// join关联不上时直接跳过当前行
+						continue;
+					}
 					// 关联上时，把当前结果存放至容器中
 					container.get(join.getAliasIndex()).add(joinItem);
-					// 如果后续关联不上且不是left join时，跳过
-					// 如果后续可以关联上且当前不是left join 也跳过
-					if (processOtherJoin(index + 1, container) || !join.isLeftJoin()) {
-						break;
-					}
 				}
 			}
 			variables.setValue(join.getAliasIndex(), Collections.emptyMap());
-			// 没关联上且不是left join 直接过滤这一条数据
-			return !matched && !join.isLeftJoin();
+			if(!matched){
+				if(!join.isLeftJoin()){
+					return true;
+				}
+				return processOtherJoin(index + 1, container);
+			}
 		}
 		return false;
 	}
@@ -254,7 +257,9 @@ public class LinQBuilder {
 		// 定义存放关联结果集的容器并初始化
 		Map<Integer, List<Object>> map = new HashMap<>(joinSize);
 		joins.forEach(join -> map.put(join.getAliasIndex(), new ArrayList<>()));
-		processOtherJoin(0, map);
+		if(processOtherJoin(0, map)){
+			return Collections.emptyList();
+		}
 
 		// 计算当前行关联到的行数
 		int maxSize = map.values().stream().mapToInt(Collection::size).max().getAsInt();

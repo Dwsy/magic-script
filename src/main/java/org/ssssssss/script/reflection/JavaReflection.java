@@ -586,9 +586,9 @@ public class JavaReflection {
 					invoker = findApply(cls);
 				} else {
 					invoker = findInvoker(cls, name, parameterTypes);
-					if (invoker == null) {
-						invoker = findInvoker(cls, name, new Class<?>[]{Object[].class});
-					}
+//					if (invoker == null) {
+//						invoker = findInvoker(cls, name, new Class<?>[]{Object[].class});
+//					}
 				}
 			} catch (Throwable e) {
 				// fall through
