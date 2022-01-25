@@ -2,6 +2,7 @@ package org.ssssssss.script.runtime.handle;
 
 import org.ssssssss.script.exception.MagicScriptRuntimeException;
 import org.ssssssss.script.functions.ClassExtension;
+import org.ssssssss.script.functions.DynamicAttribute;
 import org.ssssssss.script.functions.DynamicMethod;
 import org.ssssssss.script.functions.StreamExtension;
 import org.ssssssss.script.parsing.ast.statement.AsyncCall;
@@ -176,6 +177,8 @@ public class FunctionCallHandle {
 			return target instanceof Class ? target : target.getClass();
 		} else if (target instanceof Map) {
 			return ((Map) target).get(name);
+		} else if(target instanceof DynamicAttribute){
+			return ((DynamicAttribute<?, ?>) target).getDynamicAttribute(name);
 		}
 		String methodName;
 		Field field = JavaReflection.getField(target, name);
@@ -314,6 +317,8 @@ public class FunctionCallHandle {
 		}
 		if (target instanceof Map) {
 			((Map) target).put(name, value);
+		} else if(target instanceof DynamicAttribute){
+			((DynamicAttribute) target).setDynamicAttribute(Objects.toString(name, null), value);
 		} else if (target instanceof Collection) {
 			if (name instanceof Number) {
 				// TODO NEW EXCEPTION
