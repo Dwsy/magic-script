@@ -1294,5 +1294,4 @@ public class OperatorHandle {
 		}
 		return reject(target, key, ".或[]");
 	}
-
 }

@@ -19,7 +19,7 @@ public class ObjectTypeConditionExtension {
 	@Comment("判断对象是否为指定类型的对象")
 	public static boolean is(Object target,
 							 @Comment(name = "clazz", value = "目标类型") Class<?> clazz) {
-		if (clazz == null) {
+		if (target == null || clazz == null) {
 			return false;
 		}
 		return clazz.isAssignableFrom(target.getClass());
