@@ -190,4 +190,10 @@ public class GrammarTests extends BaseTest {
 	public void templateStringTest() {
 		Assert.assertEquals("111222333", execute("grammar/template_string.ms"));
 	}
+
+	@Test
+	public void assertInstanceOf() {
+		Object value = execute("grammar/instanceOf.ms");
+		Assert.assertEquals(Boolean.TRUE, value);
+	}
 }

@@ -131,6 +131,9 @@ public abstract class BinaryOperation extends Expression {
 			case BitOrEqual:
 				expression = new AssigmentOperation(left, span, new BitOrOperation(left, span, right));
 				break;
+			case InstanceOf:
+				expression = new InstanceofOperation(left, span, right);
+				break;
 			default:
 				MagicScriptError.error("[" + operator.getText() + "]操作符未实现", span);
 		}

@@ -38,7 +38,7 @@ public class Parser {
 			new TokenType[]{Xor},
 			new TokenType[]{BitAnd},
 			new TokenType[]{EqualEqualEqual, Equal, NotEqualEqual, NotEqual, SqlNotEqual},
-			new TokenType[]{Less, LessEqual, Greater, GreaterEqual},
+			new TokenType[]{Less, LessEqual, Greater, GreaterEqual, InstanceOf},
 			new TokenType[]{Plus, Minus},
 			new TokenType[]{LShift, RShift, Rshift2},
 			new TokenType[]{Asterisk, ForwardSlash, Percentage}
