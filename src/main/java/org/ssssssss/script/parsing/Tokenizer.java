@@ -338,6 +338,7 @@ public class Tokenizer {
 				case SqlNotEqual:		// <>
 				case QuestionMark:		// ?
 				case Lambda:			// => ->
+				case Not:				// !
 					break;
 				default: return false;
 			}
