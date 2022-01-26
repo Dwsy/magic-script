@@ -155,4 +155,8 @@ public class IssuesTests extends BaseTest {
 	public void bug_array_assigment(){
 		Assert.assertEquals(300, execute("issues/bug_array_assigment.ms"));
 	}
+	@Test
+	public void bug_not_regexp(){
+		Assert.assertEquals(true, execute("issues/bug_not_regexp.ms"));
+	}
 }
