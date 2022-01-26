@@ -11,7 +11,7 @@ import org.ssssssss.script.runtime.handle.OperatorHandle;
 import java.io.Serializable;
 
 /**
- * + 运算
+ * instanceof
  */
 public class InstanceofOperation extends BinaryOperation {
 
