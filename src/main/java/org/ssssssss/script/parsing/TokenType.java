@@ -68,9 +68,9 @@ public enum TokenType {
 	SqlAnd("and", "and"),
 	SqlOr("or", "or"),
 	SqlNotEqual("<>", "<>", true),
-	// 1.7.0 start
+	// 1.8.0 start
 	InstanceOf("instanceof", "instanceof"),
-	// 1.7.0 end
+	// 1.8.0 end
 
 	QuestionMark("?", "?"),
 	DoubleQuote("\"", "\""),
