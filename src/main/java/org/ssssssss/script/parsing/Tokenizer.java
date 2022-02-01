@@ -167,9 +167,9 @@ public class Tokenizer {
 				tokens.add(new LiteralToken(TokenType.NullLiteral, identifierSpan));
 			} else if ("instanceof".equals(identifierSpan.getText())) {
 				tokens.add(new Token(TokenType.InstanceOf, identifierSpan));
-			} else if (TokenType.SqlAnd.getLiteral().equals(identifierSpan.getText())) {
+			} else if (TokenType.SqlAnd.getLiteral().equalsIgnoreCase(identifierSpan.getText())) {
 				tokens.add(new Token(TokenType.SqlAnd, identifierSpan));
-			} else if (TokenType.SqlOr.getLiteral().equals(identifierSpan.getText())) {
+			} else if (TokenType.SqlOr.getLiteral().equalsIgnoreCase(identifierSpan.getText())) {
 				tokens.add(new Token(TokenType.SqlOr, identifierSpan));
 			} else {
 				tokens.add(new Token(TokenType.Identifier, identifierSpan));
