@@ -153,7 +153,7 @@ public class FunctionCallHandle {
 			}
 		} catch (Exception ignored) {
 		}
-		throw new NoSuchMethodException(String.format("在'%s'中找不到方法%s(%s)", target, name, String.join(",", JavaReflection.getStringTypes(args))));
+		throw new NoSuchMethodException(String.format("在'%s'中找不到方法%s(%s)", target.getClass(), name, String.join(",", JavaReflection.getStringTypes(args))));
 	}
 
 	public static Object spread(List<Object> source, List<Object> target) {
