@@ -146,7 +146,18 @@ public class Parser {
 	}
 
 	private boolean matchTypeDefine() {
-		return stream.match(Identifier, true) && stream.match(Identifier, false);
+		boolean typeDefine = stream.match(Identifier, true);
+		if (!typeDefine) {
+			return false;
+		}
+		if (stream.match(Identifier, false)) {
+			return true;
+		}
+		// destructuring support
+		if (stream.match(false, LeftCurly, LeftBracket)) {
+			return true;
+		}
+		return false;
 	}
 
 	private boolean matchVarDefine() {
