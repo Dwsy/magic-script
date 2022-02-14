@@ -396,6 +396,31 @@ public class Parser {
 
 	private VariableDefine parseVarDefine() {
 		Span opening = stream.consume().getSpan();
+		boolean isMapAccess;
+		if ((isMapAccess = stream.match(false, LeftCurly)) || stream.match(false, LeftBracket)) {
+			stream.expect(LeftCurly, LeftBracket);
+			List<Token> tokens = new ArrayList<>();
+			do {
+				Token token = stream.expect(Identifier);
+				tokens.add(token);
+			} while (stream.match(true, Comma));
+			if (isMapAccess) {
+				stream.expect(RightCurly);
+			} else {
+				stream.expect(RightBracket);
+			}
+			stream.match(Assignment, true);
+			boolean isConst = "const".equals(opening.getText());
+			VariableDestructuringDefine destructuring = new VariableDestructuringDefine(addSpan(opening, stream.getPrev().getSpan()), tokens.size(), parseExpression(), isMapAccess);
+			for (Token token : tokens) {
+				String variableName = token.getSpan().getText();
+				VarIndex varIndex = forceAdd(variableName, isConst);
+				defines.add(variableName);
+				VariableDefine variableDefine = new VariableDefine(addSpan(token.getSpan(), stream.getPrev().getSpan()), varIndex, null);
+				destructuring.add(variableDefine);
+			}
+			return destructuring;
+		}
 		Token token = stream.expect(Identifier);
 		boolean isConst = "const".equals(opening.getText());
 		checkKeyword(token.getSpan());

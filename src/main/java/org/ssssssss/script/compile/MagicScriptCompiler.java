@@ -314,6 +314,11 @@ public class MagicScriptCompiler implements Opcodes {
         return this;
     }
 
+    public MagicScriptCompiler load4() {
+        self().visitVarInsn(ALOAD, 4);
+        return this;
+    }
+
     /**
      * 加载变量
      */
