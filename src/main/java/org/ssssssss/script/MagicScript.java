@@ -8,6 +8,7 @@ import org.ssssssss.script.exception.MagicExitException;
 import org.ssssssss.script.exception.MagicScriptException;
 import org.ssssssss.script.functions.DynamicModuleImport;
 import org.ssssssss.script.parsing.Parser;
+import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
 import org.ssssssss.script.parsing.ast.Expression;
 import org.ssssssss.script.parsing.ast.Node;
@@ -49,7 +50,7 @@ public class MagicScript extends CompiledScript {
 	/**
 	 * 编译后的类
 	 */
-	private MagicScriptRuntime runtime;
+	private MagicScriptVariableAccessRuntime accessRuntime;
 
 	/**
 	 * 构造函数
@@ -57,6 +58,10 @@ public class MagicScript extends CompiledScript {
 	private Constructor<MagicScriptRuntime> constructor;
 
 	private final boolean debug;
+
+	private List<Span> spans;
+
+	private String[] varNames;
 
 	private static CompileCache compileCache;
 
@@ -96,6 +101,7 @@ public class MagicScript extends CompiledScript {
 	}
 
 	public Object execute(MagicScriptContext context) {
+		MagicScriptRuntime runtime = null;
 		try {
 			MagicScriptEngine.getDefaultImports().forEach((name, value) -> {
 				if (value instanceof DynamicModuleImport) {
@@ -104,7 +110,8 @@ public class MagicScript extends CompiledScript {
 					context.set(name, value);
 				}
 			});
-			return compile().execute(context);
+			runtime = compile();
+			return runtime.execute(context);
 		} catch (MagicExitException e) {
 			return e.getExitValue();
 		} catch (MagicScriptCompileException e) {
@@ -119,14 +126,13 @@ public class MagicScript extends CompiledScript {
 	 * 编译
 	 */
 	public MagicScriptRuntime compile() throws MagicScriptCompileException {
-		if (runtime != null) {
-			return buildRuntime();
+		if (this.accessRuntime != null) {
+			return this.accessRuntime;
 		}
 		if (nodes.size() == 1 && nodes.get(0) instanceof Return) {
 			Return returnNode = (Return) nodes.get(0);
 			if (returnNode.getReturnValue() instanceof VariableAccess) {
-				this.runtime = new MagicScriptVariableAccessRuntime(((VariableAccess) returnNode.getReturnValue()).getVarIndex().getName());
-				return this.runtime;
+				return this.accessRuntime = new MagicScriptVariableAccessRuntime(((VariableAccess) returnNode.getReturnValue()).getVarIndex().getName());
 			}
 		}
 		try {
@@ -149,12 +155,11 @@ public class MagicScript extends CompiledScript {
 			}
 			Class<MagicScriptRuntime> clazz = new MagicScriptClassLoader(Thread.currentThread().getContextClassLoader()).load(compiler.getClassName(), compiler.bytecode());
 			this.constructor = clazz.getConstructor();
-			this.runtime = constructor.newInstance();    // 创建运行时实例
 			// 设置变量名字
-			runtime.setVarNames(varIndices.stream().map(VarIndex::getName).toArray(String[]::new));
+			this.varNames = varIndices.stream().map(VarIndex::getName).toArray(String[]::new);
 			// 设置所有Span
-			runtime.setSpans(compiler.getSpans());
-			return runtime;
+			this.spans = compiler.getSpans();
+			return buildRuntime();
 		} catch (MagicScriptException mse) {
 			throw new MagicScriptCompileException(mse.getSimpleMessage(), mse);
 		} catch (MagicScriptCompileException e) {
@@ -165,15 +170,12 @@ public class MagicScript extends CompiledScript {
 	}
 
 	private MagicScriptRuntime buildRuntime() {
-		if(constructor == null){
-			return this.runtime;
-		}
 		try {
 			MagicScriptRuntime target = constructor.newInstance();
 			// 设置变量名字
-			target.setVarNames(this.runtime.getVarNames());
+			target.setVarNames(this.varNames);
 			// 设置所有Span
-			target.setSpans(this.runtime.getSpans());
+			target.setSpans(this.spans);
 			return target;
 		} catch (Exception e) {
 			throw new MagicScriptCompileException(e);
