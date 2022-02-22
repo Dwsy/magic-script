@@ -28,10 +28,11 @@ public class FunctionalImplicitConvert implements ClassImplicitConvert {
 				Object[] param;
 				if (args == null) {
 					param = new Object[0];
-				} else {
-					try {
-						param = StreamExtension.arrayLikeToList(args).toArray();
-					} catch (Exception e) {
+				} else{
+					Class<?> aClass = args.getClass();
+					if(aClass.isArray() && aClass.getComponentType() == Object.class){
+						param = (Object[]) args;
+					} else {
 						param = new Object[]{args};
 					}
 				}

@@ -159,4 +159,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_not_regexp(){
 		Assert.assertEquals(true, execute("issues/bug_not_regexp.ms"));
 	}
+
+	@Test
+	public void bug_stream(){
+		Assert.assertEquals("[a, b]", execute("issues/bug_stream.ms"));
+	}
 }
