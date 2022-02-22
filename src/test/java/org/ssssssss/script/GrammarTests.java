@@ -196,4 +196,9 @@ public class GrammarTests extends BaseTest {
 		Object value = execute("grammar/instanceOf.ms");
 		Assert.assertEquals(Boolean.TRUE, value);
 	}
+
+	@Test
+	public void assertDestructuring() {
+		Assert.assertEquals(10, execute("grammar/destructuring.ms"));
+	}
 }
