@@ -152,6 +152,9 @@ public class Parser {
 		}
 		int pos = stream.makeIndex();
 		try {
+			if ("new".equals(stream.getPrev().getText())) {
+				return false;
+			}
 			if (stream.match(Identifier, false)) {
 				return true;
 			}
@@ -174,9 +177,9 @@ public class Parser {
 					}
 				} while (stream.match(true, Comma));
 				if (isMapAccess) {
-					return stream.match(true, RightCurly);
+					return stream.match(true, LeftCurly);
 				} else {
-					return stream.match(true, RightBracket);
+					return stream.match(true, LeftBracket);
 				}
 			}
 			return false;
