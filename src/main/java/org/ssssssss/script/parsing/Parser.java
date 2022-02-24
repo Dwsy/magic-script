@@ -175,9 +175,9 @@ public class Parser {
 				}
 			} while (stream.match(true, Comma));
 			if (isMapAccess) {
-				return stream.match(true, LeftCurly);
+				return stream.match(true, RightCurly);
 			} else {
-				return stream.match(true, LeftBracket);
+				return stream.match(true, RightBracket);
 			}
 		}
 		return false;
