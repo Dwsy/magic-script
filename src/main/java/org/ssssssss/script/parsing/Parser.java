@@ -150,7 +150,7 @@ public class Parser {
 		if (!typeDefine) {
 			return false;
 		}
-		int pos = stream.makeIndex();
+		int index = stream.makeIndex();
 		try {
 			if ("new".equals(stream.getPrev().getText())) {
 				return false;
@@ -164,28 +164,23 @@ public class Parser {
 				return false;
 			}
 		} finally {
-			stream.resetIndex(pos);
-		}
-		// destructuring support
-		int index = stream.makeIndex();
-		try {
-			boolean isMapAccess;
-			if ((isMapAccess = stream.match(true, LeftCurly)) || stream.match(true, LeftBracket)) {
-				do {
-					if (!stream.match(true, Identifier)) {
-						return false;
-					}
-				} while (stream.match(true, Comma));
-				if (isMapAccess) {
-					return stream.match(true, LeftCurly);
-				} else {
-					return stream.match(true, LeftBracket);
-				}
-			}
-			return false;
-		} finally {
 			stream.resetIndex(index);
 		}
+		// destructuring support
+		boolean isMapAccess;
+		if ((isMapAccess = stream.match(true, LeftCurly)) || stream.match(true, LeftBracket)) {
+			do {
+				if (!stream.match(true, Identifier)) {
+					return false;
+				}
+			} while (stream.match(true, Comma));
+			if (isMapAccess) {
+				return stream.match(true, LeftCurly);
+			} else {
+				return stream.match(true, LeftBracket);
+			}
+		}
+		return false;
 	}
 
 	private boolean matchVarDefine() {
