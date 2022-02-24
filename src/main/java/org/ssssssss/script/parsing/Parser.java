@@ -154,10 +154,23 @@ public class Parser {
 			return true;
 		}
 		// destructuring support
-		if (stream.match(false, LeftCurly, LeftBracket)) {
-			return true;
+		int index = stream.makeIndex();
+		try {
+			if (stream.match(true, LeftCurly, LeftBracket)) {
+				do {
+					if (!stream.match(true, Identifier)) {
+						return false;
+					}
+				} while (stream.match(true, Comma));
+				if (!stream.match(true, LeftCurly, LeftBracket)) {
+					return false;
+				}
+				return true;
+			}
+			return false;
+		} finally {
+			stream.resetIndex(index);
 		}
-		return false;
 	}
 
 	private boolean matchVarDefine() {
