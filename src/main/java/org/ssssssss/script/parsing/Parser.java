@@ -150,6 +150,9 @@ public class Parser {
 		if (!typeDefine) {
 			return false;
 		}
+		if ("new".equals(stream.getPrev().getText())) {
+			return false;
+		}
 		if (stream.match(Identifier, false)) {
 			return true;
 		}
@@ -197,7 +200,7 @@ public class Parser {
 	}
 
 	private VarIndex add(VarIndex varIndex, boolean isRoot) {
-		if(defines.contains(varIndex.getName())){
+		if (defines.contains(varIndex.getName())) {
 			varIndex = varIndex.scoped();
 		}
 		if (isRoot) {
@@ -295,15 +298,15 @@ public class Parser {
 			} else if (expected.getType() == Identifier) {
 				Span startSpan = expected.getSpan();
 				packageName = startSpan.getText();
-				while (stream.match(true, Period)){
+				while (stream.match(true, Period)) {
 					isStringLiteral = true;
-					if(stream.match(false, Asterisk)){
+					if (stream.match(false, Asterisk)) {
 						expected = stream.consume();
 						break;
 					}
 					expected = stream.expect(Identifier);
 				}
-				if(isStringLiteral){
+				if (isStringLiteral) {
 					packageName = new Span(startSpan, expected.getSpan()).getText();
 				}
 			} else {
@@ -338,7 +341,7 @@ public class Parser {
 		Token opening = stream.expect("try");
 		push();
 		List<VariableDefine> tryResources = new ArrayList<>();
- 		if (stream.match("(", true)) {
+		if (stream.match("(", true)) {
 			if (stream.match(")", false)) {
 				// 空的 try-with-resource
 			} else {
@@ -896,12 +899,12 @@ public class Parser {
 				}
 			}
 			boolean isStringKey;
-			if (isStringKey = stream.match(StringLiteral, false)) {	// "key" 'key' """key"""
+			if (isStringKey = stream.match(StringLiteral, false)) {    // "key" 'key' """key"""
 				key = createStringLiteral(stream.expect(StringLiteral));
-			} else if (stream.match(LeftBracket, true)) {	// [key]
+			} else if (stream.match(LeftBracket, true)) {    // [key]
 				key = parseExpression();
 				stream.expect(RightBracket);
-			} else {	// key
+			} else {    // key
 				key = createStringLiteral(stream.expect(Identifier));
 			}
 			keys.add(key);
@@ -980,8 +983,7 @@ public class Parser {
 				Span closingSpan = stream.expect(RightParantheses).getSpan();
 				if (target instanceof VariableAccess || target instanceof MapOrArrayAccess) {
 					target = new FunctionCall(addSpan(target.getSpan(), closingSpan), target, arguments, linqLevel > 0);
-				}
-				else if (target instanceof MemberAccess) {
+				} else if (target instanceof MemberAccess) {
 					target = new MethodCall(addSpan(target.getSpan(), closingSpan), (MemberAccess) target, arguments, linqLevel > 0);
 				} else {
 					MagicScriptError.error("Expected a variable, field or method.", stream);
