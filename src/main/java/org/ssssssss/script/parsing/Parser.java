@@ -156,16 +156,18 @@ public class Parser {
 		// destructuring support
 		int index = stream.makeIndex();
 		try {
-			if (stream.match(true, LeftCurly, LeftBracket)) {
+			boolean isMapAccess;
+			if ((isMapAccess = stream.match(true, LeftCurly)) || stream.match(true, LeftBracket)) {
 				do {
 					if (!stream.match(true, Identifier)) {
 						return false;
 					}
 				} while (stream.match(true, Comma));
-				if (!stream.match(true, LeftCurly, LeftBracket)) {
-					return false;
+				if (isMapAccess) {
+					return stream.match(true, LeftCurly);
+				} else {
+					return stream.match(true, LeftBracket);
 				}
-				return true;
 			}
 			return false;
 		} finally {
