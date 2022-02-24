@@ -150,8 +150,18 @@ public class Parser {
 		if (!typeDefine) {
 			return false;
 		}
-		if (stream.match(Identifier, false)) {
-			return true;
+		int pos = stream.makeIndex();
+		try {
+			if (stream.match(Identifier, false)) {
+				return true;
+			}
+			int end = stream.prev().getSpan().getEnd();
+			stream.next();
+			if (stream.hasMore() && stream.consume().getSpan().getStart() == end) {
+				return false;
+			}
+		} finally {
+			stream.resetIndex(pos);
 		}
 		// destructuring support
 		int index = stream.makeIndex();
@@ -164,9 +174,9 @@ public class Parser {
 					}
 				} while (stream.match(true, Comma));
 				if (isMapAccess) {
-					return stream.match(true, LeftCurly);
+					return stream.match(true, RightCurly);
 				} else {
-					return stream.match(true, LeftBracket);
+					return stream.match(true, RightBracket);
 				}
 			}
 			return false;
