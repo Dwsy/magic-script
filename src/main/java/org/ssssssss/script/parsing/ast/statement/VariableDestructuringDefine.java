@@ -23,7 +23,6 @@ public class VariableDestructuringDefine extends VariableDefine {
 	}
 
 	public void add(VariableDefine variableDefine) {
-		int index = defines.size();
 		defines.add(variableDefine);
 	}
 
