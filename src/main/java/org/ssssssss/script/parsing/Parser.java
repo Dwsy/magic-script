@@ -158,8 +158,7 @@ public class Parser {
 			if (stream.match(Identifier, false)) {
 				return true;
 			}
-			int end = stream.prev().getSpan().getEnd();
-			stream.next();
+			int end = stream.getPrev().getSpan().getEnd();
 			if (stream.hasMore() && stream.consume().getSpan().getStart() == end) {
 				return false;
 			}
