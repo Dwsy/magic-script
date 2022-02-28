@@ -1,5 +1,6 @@
 package org.ssssssss.script.runtime.handle;
 
+import org.ssssssss.script.functions.DynamicAttribute;
 import org.ssssssss.script.functions.ObjectConvertExtension;
 import org.ssssssss.script.parsing.ast.literal.BooleanLiteral;
 
@@ -545,7 +546,7 @@ public class OperatorHandle {
 	}
 
 	public static Object less_equals(Long a, BigInteger b) {
-		return BigInteger.valueOf(a).compareTo(b) <=0;
+		return BigInteger.valueOf(a).compareTo(b) <= 0;
 	}
 	/* long <= 操作实现 */
 
@@ -1291,6 +1292,8 @@ public class OperatorHandle {
 				int length = Array.getLength(target);
 				return index < length ? Array.get(target, ((Number) key).intValue()) : null;
 			}
+		} else if (target instanceof DynamicAttribute && key instanceof String) {
+			return ((DynamicAttribute<?, ?>) target).getDynamicAttribute((String) key);
 		}
 		return reject(target, key, ".或[]");
 	}
