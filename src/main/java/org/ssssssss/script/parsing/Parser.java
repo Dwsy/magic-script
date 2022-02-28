@@ -554,7 +554,7 @@ public class Parser {
 
 	private Node parseReturn() {
 		Span returnSpan = stream.expect("return").getSpan();
-		if (stream.match(";", false)) {
+		if (stream.match(false, ";", "}")) {
 			return new Return(returnSpan, null);
 		}
 		Expression returnValue = parseExpression();
