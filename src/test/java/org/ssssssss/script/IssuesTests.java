@@ -164,4 +164,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_stream(){
 		Assert.assertEquals("[a, b]", execute("issues/bug_stream.ms"));
 	}
+
+	@Test
+	public void bug_try_nested(){
+		Assert.assertEquals(1, execute("issues/bug_try_nested.ms"));
+	}
 }

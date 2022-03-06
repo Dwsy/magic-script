@@ -16,7 +16,6 @@ public class TryStatement extends Node {
 	private final List<VariableDefine> tryResources;
 	private final List<Node> catchBlock;
 	private final List<Node> finallyBlock;
-	private final Node autoClose;
 
 	public TryStatement(Span span, VarIndex exceptionVarNode, List<Node> tryBlock, List<VariableDefine> tryResources, List<Node> catchBlock, List<Node> finallyBlock) {
 		super(span);
@@ -24,19 +23,20 @@ public class TryStatement extends Node {
 		this.tryBlock = tryBlock;
 		this.tryResources = tryResources;
 		Collections.reverse(this.tryResources);
-		this.autoClose = new Node(new Span("auto close")) {
-			@Override
-			public void visitMethod(MagicScriptCompiler compiler) {
-				tryResources.forEach(it -> it.visitMethod(compiler));
-			}
-			@Override
-			public void compile(MagicScriptCompiler compiler) {
-				tryResources.forEach(it -> compiler.load(it.getVarIndex()).invoke(INVOKESTATIC, TryStatement.class, "autoClose", void.class, Object.class));
-			}
-		};
 		this.catchBlock = catchBlock;
 		this.finallyBlock = finallyBlock;
-		this.finallyBlock.add(0, autoClose);
+		if(!this.tryResources.isEmpty()){
+			this.finallyBlock.add(0, new Node(new Span("auto close")) {
+				@Override
+				public void visitMethod(MagicScriptCompiler compiler) {
+					tryResources.forEach(it -> it.visitMethod(compiler));
+				}
+				@Override
+				public void compile(MagicScriptCompiler compiler) {
+					tryResources.forEach(it -> compiler.load(it.getVarIndex()).invoke(INVOKESTATIC, TryStatement.class, "autoClose", void.class, Object.class));
+				}
+			});
+		}
 	}
 
 	@Override
@@ -66,21 +66,15 @@ public class TryStatement extends Node {
 		Label end = new Label();
 		boolean hasCatch = exceptionVarNode != null;
 		boolean hasFinally = !finallyBlock.isEmpty();
-		compiler.tryCatch(l0, l1, l2, MagicExitException.class);
-		if(hasCatch){
-			compiler.tryCatch(l0, l1, l3, Throwable.class);
-		}
 		if (hasFinally) { // try + catch + finally
-			compiler.tryCatch(l0, l1, l4, null);
-			compiler.tryCatch(l2, l5, l4, null);
 			compiler.putFinallyBlock(finallyBlock);
 		}
 		compiler.label(l0)
 				.compile(tryResources)
-				.compile(tryBlock);    // try
+				.compile(tryBlock)	// try
+				.label(l1);
 		if (hasFinally) {
-			compiler.label(l1)
-					.compile(finallyBlock)
+			compiler.compile(finallyBlock)
 					.jump(GOTO, end);    // 跳转至结束
 		}
 		compiler.label(l2)    // catch MagicExitException
@@ -106,8 +100,14 @@ public class TryStatement extends Node {
 					.insn(ATHROW);
 			compiler.getFinallyBlock();
 		}
-
-
 		compiler.label(end);
+		compiler.tryCatch(l0, l1, l2, MagicExitException.class);
+		if(hasCatch){
+			compiler.tryCatch(l0, l1, l3, Throwable.class);
+		}
+		if (hasFinally) { // try + catch + finally
+			compiler.tryCatch(l0, l1, l4, null);
+			compiler.tryCatch(l2, l5, l4, null);
+		}
 	}
 }
