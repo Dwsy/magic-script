@@ -25,18 +25,16 @@ public class TryStatement extends Node {
 		Collections.reverse(this.tryResources);
 		this.catchBlock = catchBlock;
 		this.finallyBlock = finallyBlock;
-		if(!this.tryResources.isEmpty()){
-			this.finallyBlock.add(0, new Node(new Span("auto close")) {
-				@Override
-				public void visitMethod(MagicScriptCompiler compiler) {
-					tryResources.forEach(it -> it.visitMethod(compiler));
-				}
-				@Override
-				public void compile(MagicScriptCompiler compiler) {
-					tryResources.forEach(it -> compiler.load(it.getVarIndex()).invoke(INVOKESTATIC, TryStatement.class, "autoClose", void.class, Object.class));
-				}
-			});
-		}
+		this.finallyBlock.add(0, new Node(new Span("auto close")) {
+			@Override
+			public void visitMethod(MagicScriptCompiler compiler) {
+				tryResources.forEach(it -> it.visitMethod(compiler));
+			}
+			@Override
+			public void compile(MagicScriptCompiler compiler) {
+				tryResources.forEach(it -> compiler.load(it.getVarIndex()).invoke(INVOKESTATIC, TryStatement.class, "autoClose", void.class, Object.class));
+			}
+		});
 	}
 
 	@Override
