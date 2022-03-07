@@ -141,9 +141,9 @@ public class JavaReflection {
 					break;
 				}
 				score += 1000;
-			} else if (!otherType.isAssignableFrom(type)) {
+			} else if (!isPrimitiveAssignableFrom(type, otherType)) {
 				score += 1000;
-				if (!isPrimitiveAssignableFrom(type, otherType)) {
+				if (!otherType.isAssignableFrom(type)) {
 					score += 1000;
 					if (!isCoercible(type, otherType)) {
 						score += 2000;
@@ -228,9 +228,9 @@ public class JavaReflection {
 									score = -1;
 									break;
 								}
-							} else if (!target.isAssignableFrom(type)) {
+							} else if (!isPrimitiveAssignableFrom(type, target)) {
 								score++;
-								if (!isPrimitiveAssignableFrom(type, target)) {
+								if (!target.isAssignableFrom(type)) {
 									score++;
 									if (!isCoercible(type, target)) {
 										boolean found = false;

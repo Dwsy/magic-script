@@ -169,4 +169,9 @@ public class IssuesTests extends BaseTest {
 	public void bug_try_nested(){
 		Assert.assertEquals(1, execute("issues/bug_try_nested.ms"));
 	}
+
+	@Test
+	public void bug_list_remove(){
+		Assert.assertEquals("[2, 3, 4]", execute("issues/bug_list_remove.ms"));
+	}
 }
