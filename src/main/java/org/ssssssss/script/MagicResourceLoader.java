@@ -1,6 +1,6 @@
 package org.ssssssss.script;
 
-import org.ssssssss.script.exception.ModuleNotFoundException;
+import org.ssssssss.script.exception.ResourceNotFoundException;
 import org.ssssssss.script.functions.DynamicModuleImport;
 
 import java.util.*;
@@ -108,7 +108,7 @@ public class MagicResourceLoader {
 	public static Object loadModule(String moduleName) {
 		Object module = MODULES.get(moduleName);
 		if (module == null){
-			throw new ModuleNotFoundException("找不到模块：" + moduleName);
+			throw new ResourceNotFoundException("找不到模块：" + moduleName);
 		}
 		return module;
 	}
@@ -175,7 +175,7 @@ public class MagicResourceLoader {
 			} catch (Exception ignored) {
 			}
 		}
-		return null;
+		throw new ResourceNotFoundException("找不到语言：" + name);
 	}
 
 	/**
@@ -193,6 +193,6 @@ public class MagicResourceLoader {
 			} catch (Exception ignored) {
 			}
 		}
-		return null;
+		throw new ResourceNotFoundException("找不到函数：" + name);
 	}
 }
