@@ -17,6 +17,16 @@ import java.util.stream.LongStream;
 
 public class MethodCallTests extends BaseTest {
 
+	private ClassType classType;
+
+	public enum ClassType {
+		NORMAL_CLASS,SERVICE_CLASS
+	}
+
+	public ClassType getClassType(){
+		return classType;
+	}
+
 	@BeforeClass
 	public static void register() {
 		JavaReflection.registerMethodExtension(String.class, new MethodCallTests());
@@ -131,6 +141,11 @@ public class MethodCallTests extends BaseTest {
 	@Test
 	public void function_call_test() {
 		Assert.assertEquals("123", execute("functions/function_call.ms"));
+	}
+
+	@Test
+	public void enum_test() {
+		Assert.assertEquals(ClassType.NORMAL_CLASS, execute("functions/enum.ms"));
 	}
 
 }
