@@ -185,6 +185,10 @@ public class FunctionCallHandle {
 		if (field != null) {
 			return JavaReflection.getFieldValue(target, field);
 		} else {
+			Object innerClass = JavaReflection.getInnerClass(target, name);
+			if (innerClass != null) {
+				return innerClass;
+			}
 			if (name.length() > 1) {
 				methodName = name.substring(0, 1).toUpperCase() + name.substring(1);
 			} else {
@@ -194,16 +198,12 @@ public class FunctionCallHandle {
 			try {
 				if (invoker != null) {
 					return invoker.invoke0(target, runtimeContext, EMPTY_ARGS);
-				} else if ((invoker = JavaReflection.getMethod(target, "get" + methodName, EMPTY_ARGS)) != null) {
+				} else if ((invoker = JavaReflection.getMethod(target, "is" + methodName, EMPTY_ARGS)) != null) {
 					return invoker.invoke0(target, runtimeContext, EMPTY_ARGS);
 				}
 			} catch (Throwable throwable) {
 				throw new MagicScriptRuntimeException(throwable);
 			}
-		}
-		Object innerClass = JavaReflection.getInnerClass(target, name);
-		if (innerClass != null) {
-			return innerClass;
 		}
 		if (target instanceof List) {
 			List<?> list = (List<?>) target;
