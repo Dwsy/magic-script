@@ -12,7 +12,7 @@ public class MemberAccess extends Expression implements VariableSetter {
 	private final boolean whole;
 
 	public MemberAccess(Expression object, boolean optional, Span name, boolean whole) {
-		super(name);
+		super(new Span(object.getSpan(), name));
 		this.object = object;
 		this.name = name;
 		this.optional = optional;
@@ -49,6 +49,7 @@ public class MemberAccess extends Expression implements VariableSetter {
 				.asBoolean()
 				.insn(ICONST_0)    // 非linq中
 				.asBoolean()
+				.lineNumber(name)
 				.call("member_access", 5);
 	}
 
@@ -60,6 +61,7 @@ public class MemberAccess extends Expression implements VariableSetter {
 				.asBoolean()
 				.insn(ICONST_1)    // linq中
 				.asBoolean()
+				.lineNumber(name)
 				.call("member_access", 5);
 	}
 

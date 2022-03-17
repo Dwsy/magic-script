@@ -55,7 +55,7 @@ public class MethodCall extends Expression {
 			compiler.insn(AASTORE);
 		}
 		compiler.visit(method.getObject())    // 访问目标对象
-				.lineNumber(getSpan())
+				.lineNumber(new Span(getSpan().getSource(), method.getName().getStart(), getSpan().getEnd()))
 				.call("invoke_method", 6);    // 调用方法
 	}
 }
