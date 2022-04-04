@@ -6,14 +6,14 @@ import org.ssssssss.script.functions.NumberExtension;
 
 public class MathFunctions {
 
-	@Comment("四射五入保留N为小数")
+	@Comment("四舍五入保留N为小数")
 	@Function
 	public double round(@Comment(name = "target", value = "目标值") Number target,
 						@Comment(name = "len", value = "保留的小数位数") int len) {
 		return NumberExtension.round(target, len);
 	}
 
-	@Comment("四射五入保留N为小数")
+	@Comment("四舍五入保留N为小数")
 	@Function
 	public double round(@Comment(name = "target", value = "目标值") Number target) {
 		return NumberExtension.round(target, 0);
@@ -40,7 +40,7 @@ public class MathFunctions {
 
 	@Comment("求百分比")
 	@Function
-	public String precent(@Comment(name = "target", value = "目标值") Number target) {
+	public String percent(@Comment(name = "target", value = "目标值") Number target) {
 		return NumberExtension.asPercent(target, 0);
 	}
 }
