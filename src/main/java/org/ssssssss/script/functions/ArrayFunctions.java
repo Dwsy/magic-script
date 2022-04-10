@@ -14,6 +14,12 @@ public class ArrayFunctions {
 	}
 
 	@Function
+	@Comment("创建`short`数组")
+	public short[] new_short_array(@Comment(name = "size", value = "数组大小") int size) {
+		return new short[size];
+	}
+
+	@Function
 	@Comment("创建`double`数组")
 	public double[] new_double_array(@Comment(name = "size", value = "数组大小") int size) {
 		return new double[size];
@@ -71,6 +77,12 @@ public class ArrayFunctions {
 	@Function
 	@Comment("创建`int`数组")
 	public int[] new_array(@Comment(name = "size", value = "数组大小") int... array) {
+		return array;
+	}
+
+	@Function
+	@Comment("创建`short`数组")
+	public short[] new_array(@Comment(name = "size", value = "数组大小") short... array) {
 		return array;
 	}
 
