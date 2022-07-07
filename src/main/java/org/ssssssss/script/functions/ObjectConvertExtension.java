@@ -5,6 +5,8 @@ import org.ssssssss.script.annotation.Comment;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 
 /**
@@ -127,6 +129,8 @@ public class ObjectConvertExtension {
 			} else if (val.toString().length() == 13) {    //13位时间戳
 				return new Date(number.longValue());
 			}
+		} else if (val instanceof LocalDateTime) { //LocalDateTime类型
+			return Date.from(((LocalDateTime) val).atZone(ZoneId.systemDefault()).toInstant());
 		}
 		return null;
 	}
