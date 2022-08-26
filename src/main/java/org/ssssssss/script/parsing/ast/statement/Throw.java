@@ -22,6 +22,7 @@ public class Throw extends Node {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
+		// throw MagicScriptRuntimeException.create(expr);
 		compiler.visit(expression)
 				.invoke(INVOKESTATIC, MagicScriptRuntimeException.class, "create", MagicScriptRuntimeException.class, Object.class)
 				.insn(ATHROW);
