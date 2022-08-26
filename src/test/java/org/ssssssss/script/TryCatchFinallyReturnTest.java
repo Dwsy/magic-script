@@ -49,6 +49,42 @@ public class TryCatchFinallyReturnTest extends BaseTest {
 		}
 	}
 
+	@Test
+	public void tryFinallyNestedReturn() {
+		Assert.assertEquals(tryFinallyNestedReturnJAVA().toString(), execute("grammar/try_catch_finally_return_6.ms").toString());
+	}
+
+	private static List<Object> tryFinallyNestedReturnJAVA() {
+		int a = 1;
+		StringBuilder sb = new StringBuilder();
+		try {
+			a++;
+			try {
+				a++;
+				try {
+					a++;
+					try {
+						a++;
+						sb.append("a: " + a++ + ", ");
+						return returnWarp(a, sb);
+					} finally {
+						sb.append("b: " + a++ + ", ");
+						return returnWarp(a, sb);
+					}
+				} finally {
+					sb.append("c: " + a++ + ", ");
+					return returnWarp(a, sb);
+				}
+			} finally {
+				sb.append("d: " + a++ + ", ");
+				return returnWarp(a, sb);
+			}
+		} finally {
+			sb.append("e: " + a++ + ", ");
+			return returnWarp(a, sb);
+		}
+	}
+
 	private static List<Object> returnWarp(int a, StringBuilder sb) {
 		List<Object> ret = new ArrayList<>(2);
 		ret.add(a);
