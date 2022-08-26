@@ -4,6 +4,8 @@ import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.ast.Node;
 
+import java.util.Deque;
+import java.util.LinkedList;
 import java.util.List;
 
 public class Return extends Node {
@@ -41,8 +43,9 @@ public class Return extends Node {
 			if (finallyBlock != null) {
 				// 编译return_1的finallyBlock_1，此时若finallyBlock_1中存在return_2，不会再在return_2中编译finallyBlock_1
 				compiler.compile(finallyBlock);
-				// 编译栈中剩余的finallyBlock
-				for (List<Node> fb : compiler.finallyBlockStack()) {
+				// 编译栈中剩余的finallyBlock。这里需要拷贝到新的Deque，防止编译finallyBlock的return时抛出ConcurrentModificationException
+				Deque<List<Node>> finallyBlockStack = new LinkedList<>(compiler.finallyBlockStack());
+				for (List<Node> fb : finallyBlockStack) {
 					compiler.compile(fb);
 				}
 				// 压入finallyBlock_1，供try-catch-finally其他地方的return再次编译finallyBlock_1
@@ -59,8 +62,9 @@ public class Return extends Node {
 				compiler.store(3);
 				// 编译return_1的finallyBlock_1，此时若finallyBlock_1中存在return_2，不会再在return_2中编译finallyBlock_1
 				compiler.compile(finallyBlock);
-				// 编译栈中剩余的finallyBlock
-				for (List<Node> fb : compiler.finallyBlockStack()) {
+				// 编译栈中剩余的finallyBlock。这里需要拷贝到新的Deque，防止编译finallyBlock的return时抛出ConcurrentModificationException
+				Deque<List<Node>> finallyBlockStack = new LinkedList<>(compiler.finallyBlockStack());
+				for (List<Node> fb : finallyBlockStack) {
 					compiler.compile(fb);
 				}
 				// 加载返回结果
