@@ -1,7 +1,12 @@
 package org.ssssssss.script.compile;
 
 import org.ssssssss.script.MagicScriptContext;
-import org.ssssssss.script.asm.*;
+import org.ssssssss.script.asm.ClassWriter;
+import org.ssssssss.script.asm.Handle;
+import org.ssssssss.script.asm.Label;
+import org.ssssssss.script.asm.MethodVisitor;
+import org.ssssssss.script.asm.Opcodes;
+import org.ssssssss.script.asm.Type;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.VarIndex;
 import org.ssssssss.script.parsing.ast.Expression;
@@ -9,8 +14,8 @@ import org.ssssssss.script.parsing.ast.Node;
 import org.ssssssss.script.parsing.ast.VariableSetter;
 import org.ssssssss.script.parsing.ast.binary.AssigmentOperation;
 import org.ssssssss.script.parsing.ast.statement.VariableAccess;
-import org.ssssssss.script.runtime.RuntimeContext;
 import org.ssssssss.script.runtime.MagicScriptRuntime;
+import org.ssssssss.script.runtime.RuntimeContext;
 import org.ssssssss.script.runtime.Variables;
 import org.ssssssss.script.runtime.function.MagicScriptLambdaFunction;
 import org.ssssssss.script.runtime.handle.ArithmeticHandle;
@@ -18,8 +23,18 @@ import org.ssssssss.script.runtime.handle.BitHandle;
 import org.ssssssss.script.runtime.handle.FunctionCallHandle;
 import org.ssssssss.script.runtime.handle.OperatorHandle;
 
-import java.lang.invoke.*;
-import java.util.*;
+import java.lang.invoke.CallSite;
+import java.lang.invoke.LambdaMetafactory;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Set;
+import java.util.Stack;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.ssssssss.script.asm.ClassWriter.COMPUTE_FRAMES;
@@ -63,7 +78,10 @@ public class MagicScriptCompiler implements Opcodes {
 
     private final Stack<Label[]> labelStack = new Stack<>();
 
-    private final Stack<List<Node>> finallyStack = new Stack<>();
+    /*
+     * 替换为双端队列实现栈，因为Stack在for遍历时先从栈尾开始
+     */
+    private final Deque<List<Node>> finallyStack = new LinkedList<>();
 
     private final Set<VarIndex> varIndices;
 
@@ -117,7 +135,6 @@ public class MagicScriptCompiler implements Opcodes {
         visitor.visitCode();
         methodVisitors.push(visitor);
         vars.push(new ArrayList<>());
-        finallyStack.push(null);
         labelStack.push(new Label[2]);
         return this;
     }
@@ -252,6 +269,11 @@ public class MagicScriptCompiler implements Opcodes {
         return pop && node instanceof Expression ? insn(POP) : this;
     }
 
+    /**
+     * 设定tryCatch跳转
+     * 如果在Label start到Label end代码范围内捕获到type异常，则跳转到Label handler
+     * type为null则表示finally，只要抛异常就跳转到handler
+     */
     public MagicScriptCompiler tryCatch(Label start, Label end, Label handle, Class<?> target) {
         self().visitTryCatchBlock(start, end, handle, getJvmType(target));
         return this;
@@ -649,30 +671,19 @@ public class MagicScriptCompiler implements Opcodes {
         return visitMethod(methodName, childNodes, parameters, () -> this.compile(childNodes));
     }
 
-    public List<Node> finallyBlock() {
-        if (finallyStack.isEmpty()) {
-            return null;
-        }
-        return finallyStack.peek();
+    public Deque<List<Node>> finallyBlockStack() {
+        return finallyStack;
     }
 
-    public void putHeadFinallyBlock(List<Node> finallyBlock) {
-        finallyStack.insertElementAt(finallyBlock, 0);
+    public void pushFinallyBlock(List<Node> finallyBlock) {
+        finallyStack.addFirst(finallyBlock);
     }
 
-    public void putFinallyBlock(List<Node> finallyBlock) {
-        finallyStack.push(finallyBlock);
-    }
-
-    public List<Node> getFinallyBlock() {
-        if (finallyStack.isEmpty()) {
-            return null;
-        }
-        return finallyStack.pop();
+    public List<Node> popFinallyBlock() {
+        return finallyStack.pollFirst();
     }
 
     public MagicScriptCompiler pop() {
-        getFinallyBlock();
         MethodVisitor visitor = methodVisitors.pop();
         visitor.visitInsn(ACONST_NULL);
         visitor.visitInsn(ARETURN);
