@@ -30,6 +30,7 @@ public class TryStatement extends Node {
 			public void visitMethod(MagicScriptCompiler compiler) {
 				tryResources.forEach(it -> it.visitMethod(compiler));
 			}
+
 			@Override
 			public void compile(MagicScriptCompiler compiler) {
 				tryResources.forEach(it -> compiler.load(it.getVarIndex()).invoke(INVOKESTATIC, TryStatement.class, "autoClose", void.class, Object.class));
@@ -55,57 +56,103 @@ public class TryStatement extends Node {
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
-		Label l0 = new Label();
-		Label l1 = new Label();
-		Label l2 = new Label();
-		Label l3 = new Label();
-		Label l4 = new Label();
-		Label l5 = new Label();
-		Label end = new Label();
 		boolean hasCatch = exceptionVarNode != null;
 		boolean hasFinally = !finallyBlock.isEmpty();
-		if (hasFinally) { // try + catch + finally
-			compiler.putFinallyBlock(finallyBlock);
-		}
-		compiler.label(l0)
-				.compile(tryResources)
-				.compile(tryBlock)	// try
-				.label(l1);
 		if (hasFinally) {
-			compiler.compile(finallyBlock)
-					.jump(GOTO, end);    // 跳转至结束
+			compileWithFinally(compiler, hasCatch);
+		} else {
+			compileWithoutFinally(compiler, hasCatch);
 		}
-		compiler.label(l2)    // catch MagicExitException
-				.store(3)
-//				.compile(this.autoClose)
-				.load3()
-				.insn(ATHROW);    // throw e
-		if(hasCatch){
-			compiler.label(l3)
+	}
+
+	private void compileWithFinally(MagicScriptCompiler compiler, boolean hasCatch) {
+		Label tryStart = new Label();
+		Label tryEnd = new Label();
+		Label catchMagicExitException = new Label();
+		Label catchThrowable = new Label();
+		Label catchEnd = new Label();
+		Label finallyStart = new Label();
+		Label finallyThrowStart = new Label();
+		Label end = new Label();
+		// try中如果有return语句，需要取这里压入的finallyBlock在return之前执行
+		compiler.pushFinallyBlock(finallyBlock);
+		compiler.label(tryStart)
+				// tryResources
+				.compile(tryResources)
+				// try
+				.compile(tryBlock)
+				.label(tryEnd);
+		// 弹出自身压入的finallyBlock
+		compiler.popFinallyBlock();
+		compiler
+				.label(finallyStart)
+				.compile(finallyBlock)
+				// 跳转至结束
+				.jump(GOTO, end);
+		compiler.label(catchMagicExitException)
+				// catch (MagicExitException e) { throw e; }
+				.insn(ATHROW);
+		if (hasCatch) {
+			// catch中如果有return语句，需要取这里压入的finallyBlock在return之前执行
+			compiler.pushFinallyBlock(finallyBlock);
+			compiler.label(catchThrowable)
+					// catch (Throwable e) { }
+					// 将异常变量存入variables
 					.store(3)
-					.pre_store(exceptionVarNode)    //保存异常变量前准备
+					.pre_store(exceptionVarNode)
 					.load3()
 					.store(exceptionVarNode)
-					.compile(catchBlock);    // 编译catch代码块
-
+					.compile(catchBlock)
+					.label(catchEnd);
+			// 弹出自身压入的finallyBlock
+			compiler.popFinallyBlock();
+			compiler
+					// 跳转至finally
+					.jump(GOTO, finallyStart);
 		}
-		if (hasFinally) {
-			compiler.label(l5).compile(finallyBlock).jump(GOTO, end);    // 跳转至结束
-			compiler.label(l4)
-					.store(3)
-					.compile(finallyBlock)
-					.load3()
-					.insn(ATHROW);
-			compiler.getFinallyBlock();
-		}
+		compiler.label(finallyThrowStart)
+				.store(3)
+				.compile(finallyBlock)
+				.load3()
+				.insn(ATHROW);
 		compiler.label(end);
-		compiler.tryCatch(l0, l1, l2, MagicExitException.class);
-		if(hasCatch){
-			compiler.tryCatch(l0, l1, l3, Throwable.class);
+
+		compiler.tryCatch(tryStart, tryEnd, finallyThrowStart, MagicExitException.class);
+		if (hasCatch) {
+			compiler.tryCatch(tryStart, tryEnd, catchThrowable, Throwable.class);
+			compiler.tryCatch(catchThrowable, catchEnd, finallyThrowStart, null);
 		}
-		if (hasFinally) { // try + catch + finally
-			compiler.tryCatch(l0, l1, l4, null);
-			compiler.tryCatch(l2, l5, l4, null);
+		compiler.tryCatch(tryStart, tryEnd, finallyThrowStart, null);
+	}
+
+	private void compileWithoutFinally(MagicScriptCompiler compiler, boolean hasCatch) {
+		Label tryStart = new Label();
+		Label tryEnd = new Label();
+		Label catchMagicExitException = new Label();
+		Label catchThrowable = new Label();
+		compiler.label(tryStart)
+				// tryResources
+				.compile(tryResources)
+				// try
+				.compile(tryBlock)
+				.label(tryEnd);
+		compiler.label(catchMagicExitException)
+				// catch (MagicExitException e) { throw e; }
+				.insn(ATHROW);
+		if (hasCatch) {
+			compiler.label(catchThrowable)
+					// catch (Throwable e) { }
+					// 将异常变量存入variables
+					.store(3)
+					.pre_store(exceptionVarNode)
+					.load3()
+					.store(exceptionVarNode)
+					.compile(catchBlock);
+		}
+
+		compiler.tryCatch(tryStart, tryEnd, catchMagicExitException, MagicExitException.class);
+		if (hasCatch) {
+			compiler.tryCatch(tryStart, tryEnd, catchThrowable, Throwable.class);
 		}
 	}
 }
