@@ -1,5 +1,6 @@
 package org.ssssssss.script.parsing.ast.literal;
 
+import org.ssssssss.script.MagicScriptError;
 import org.ssssssss.script.compile.MagicScriptCompiler;
 import org.ssssssss.script.parsing.Span;
 import org.ssssssss.script.parsing.ast.Literal;
@@ -7,10 +8,10 @@ import org.ssssssss.script.parsing.ast.Literal;
 /**
  * long 常量
  */
-public class LongLiteral extends Literal {
+public class LongLiteral extends NumberLiteral {
 
 	public LongLiteral(Span literal) {
-		this(literal, Long.parseLong(literal.getText().substring(0, literal.getText().length() - 1).replace("_","")));
+		super(literal);
 	}
 
 	public LongLiteral(Span span, Object value) {
@@ -20,6 +21,12 @@ public class LongLiteral extends Literal {
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
+		try {
+			String text = getText();
+			this.value = Long.parseLong(text.substring(0, text.length() - 1).replace("_", ""));
+		} catch (NumberFormatException e) {
+			MagicScriptError.error("定义long变量值不合法", getSpan(), e);
+		}
 		context.ldc(value).invoke(INVOKESTATIC, Long.class, "valueOf", Long.class, long.class);
 	}
 }

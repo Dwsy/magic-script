@@ -9,16 +9,17 @@ import java.math.BigDecimal;
 /**
  * int常量
  */
-public class BigDecimalLiteral extends Literal {
+public class BigDecimalLiteral extends NumberLiteral {
 	public BigDecimalLiteral(Span literal) {
-		super(literal, literal.getText().substring(0, literal.getText().length() - 1).replace("_",""));
+		super(literal);
 	}
 
 	@Override
 	public void compile(MagicScriptCompiler compiler) {
+		String text = getText();
 		compiler.typeInsn(NEW, BigDecimal.class)
 				.insn(DUP)
-				.ldc(value)
+				.ldc(text.substring(0, text.length() - 1).replace("_", ""))
 				.invoke(INVOKESPECIAL, BigDecimal.class, "<init>", void.class, String.class);
 	}
 }

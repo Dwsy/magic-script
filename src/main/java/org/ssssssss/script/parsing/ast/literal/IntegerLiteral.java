@@ -8,15 +8,10 @@ import org.ssssssss.script.parsing.ast.Literal;
 /**
  * int常量
  */
-public class IntegerLiteral extends Literal {
+public class IntegerLiteral extends NumberLiteral {
 
 	public IntegerLiteral(Span literal) {
 		super(literal);
-		try {
-			setValue(Integer.parseInt(literal.getText().replace("_","")));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义int变量值不合法", literal, e);
-		}
 	}
 
 	public IntegerLiteral(Span span, Object value) {
@@ -25,6 +20,11 @@ public class IntegerLiteral extends Literal {
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
+		try {
+			this.value = Integer.parseInt(getText().replace("_",""));
+		} catch (NumberFormatException e) {
+			MagicScriptError.error("定义int变量值不合法", getSpan(), e);
+		}
 		context.visitInt((Integer) value)
 				.invoke(INVOKESTATIC, Integer.class, "valueOf", Integer.class, int.class);
 	}

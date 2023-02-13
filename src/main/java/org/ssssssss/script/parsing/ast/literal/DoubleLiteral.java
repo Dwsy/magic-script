@@ -8,19 +8,19 @@ import org.ssssssss.script.parsing.ast.Literal;
 /**
  * double常量
  */
-public class DoubleLiteral extends Literal {
+public class DoubleLiteral extends NumberLiteral {
 
 	public DoubleLiteral(Span literal) {
 		super(literal);
-		try {
-			setValue(Double.parseDouble(literal.getText().replace("_","")));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义double变量值不合法", literal, e);
-		}
 	}
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
+		try {
+			setValue(Double.parseDouble(getText().replace("_", "")));
+		} catch (NumberFormatException e) {
+			MagicScriptError.error("定义double变量值不合法", getSpan(), e);
+		}
 		context.ldc(value).invoke(INVOKESTATIC, Double.class, "valueOf", Double.class, double.class);
 	}
 }

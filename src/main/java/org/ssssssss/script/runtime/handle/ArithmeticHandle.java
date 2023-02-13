@@ -65,11 +65,11 @@ public class ArithmeticHandle {
 
 	/* byte + 操作实现 */
 	public static Object plus(Byte a, Byte b) {
-		return a + b;
+		return (byte)(a + b);
 	}
 
 	public static Object plus(Byte a, Short b) {
-		return a + b;
+		return (short)(a + b);
 	}
 
 	public static Object plus(Byte a, Integer b) {
@@ -103,11 +103,11 @@ public class ArithmeticHandle {
 
 	/* short + 操作实现 */
 	public static Object plus(Short a, Byte b) {
-		return a + b;
+		return (short)(a + b);
 	}
 
 	public static Object plus(Short a, Short b) {
-		return a + b;
+		return (short)(a + b);
 	}
 
 	public static Object plus(Short a, Integer b) {
@@ -419,11 +419,11 @@ public class ArithmeticHandle {
 
 	/* byte - 操作实现 */
 	public static Object minus(Byte a, Byte b) {
-		return a - b;
+		return (byte)(a - b);
 	}
 
 	public static Object minus(Byte a, Short b) {
-		return a - b;
+		return (short)(a - b);
 	}
 
 	public static Object minus(Byte a, Integer b) {
@@ -453,11 +453,11 @@ public class ArithmeticHandle {
 
 	/* short - 操作实现 */
 	public static Object minus(Short a, Byte b) {
-		return a - b;
+		return (short)(a - b);
 	}
 
 	public static Object minus(Short a, Short b) {
-		return a - b;
+		return (short)(a - b);
 	}
 
 	public static Object minus(Short a, Integer b) {
@@ -687,11 +687,11 @@ public class ArithmeticHandle {
 
 	/* byte * 操作实现 */
 	public static Object mul(Byte a, Byte b) {
-		return a * b;
+		return (byte)(a * b);
 	}
 
 	public static Object mul(Byte a, Short b) {
-		return a * b;
+		return (short)(a * b);
 	}
 
 	public static Object mul(Byte a, Integer b) {
@@ -721,11 +721,11 @@ public class ArithmeticHandle {
 
 	/* short * 操作实现 */
 	public static Object mul(Short a, Byte b) {
-		return a * b;
+		return (short)(a * b);
 	}
 
 	public static Object mul(Short a, Short b) {
-		return a * b;
+		return (short)(a * b);
 	}
 
 	public static Object mul(Short a, Integer b) {
@@ -889,7 +889,7 @@ public class ArithmeticHandle {
 	}
 	/* long * 操作实现 */
 
-	/* bigecimal * 操作实现 */
+	/* bigdecimal * 操作实现 */
 	public static Object mul(BigDecimal a, Byte b) {
 		return a.multiply(new BigDecimal(b));
 	}
@@ -960,11 +960,11 @@ public class ArithmeticHandle {
 
 	/* byte / 操作实现 */
 	public static Object divide(Byte a, Byte b) {
-		return a / b;
+		return (byte)(a / b);
 	}
 
 	public static Object divide(Byte a, Short b) {
-		return a / b;
+		return (short)(a / b);
 	}
 
 	public static Object divide(Byte a, Integer b) {
@@ -994,11 +994,11 @@ public class ArithmeticHandle {
 
 	/* short / 操作实现 */
 	public static Object divide(Short a, Byte b) {
-		return a / b;
+		return (short)(a / b);
 	}
 
 	public static Object divide(Short a, Short b) {
-		return a / b;
+		return (short)(a / b);
 	}
 
 	public static Object divide(Short a, Integer b) {
@@ -1235,11 +1235,11 @@ public class ArithmeticHandle {
 
 	/* byte % 操作实现 */
 	public static Object divideAndRemainder(Byte a, Byte b) {
-		return a % b;
+		return (byte)(a % b);
 	}
 
 	public static Object divideAndRemainder(Byte a, Short b) {
-		return a % b;
+		return (short)(a % b);
 	}
 
 	public static Object divideAndRemainder(Byte a, Integer b) {
@@ -1265,11 +1265,11 @@ public class ArithmeticHandle {
 
 	/* short % 操作实现 */
 	public static Object divideAndRemainder(Short a, Byte b) {
-		return a % b;
+		return (short)(a % b);
 	}
 
 	public static Object divideAndRemainder(Short a, Short b) {
-		return a % b;
+		return (short)(a % b);
 	}
 
 	public static Object divideAndRemainder(Short a, Integer b) {
@@ -1433,7 +1433,7 @@ public class ArithmeticHandle {
 	}
 	/* long % 操作实现 */
 
-	/* bigecimal % 操作实现 */
+	/* bigdecimal % 操作实现 */
 	public static Object divideAndRemainder(BigDecimal a, Byte b) {
 		return a.divideAndRemainder(new BigDecimal(b));
 	}
@@ -1501,6 +1501,36 @@ public class ArithmeticHandle {
 	}
 	/* biginteger % 操作实现 */
 
+	/* neg - 操作实现 */
+	public static Object neg(Byte a, Object v){
+		return (byte)-a;
+	}
+
+	public static Object neg(Short a, Object v){
+		return (short)-a;
+	}
+
+	public static Object neg(Float a, Object v){
+		return -a;
+	}
+
+	public static Object neg(Double a, Object v){
+		return -a;
+	}
+
+	public static Object neg(Integer a, Object v){
+		return -a;
+	}
+
+	public static Object neg(Long a, Object v){
+		return -a;
+	}
+	public static Object neg(BigInteger a, Object v){
+		return a.negate();
+	}
+	public static Object neg(BigDecimal a, Object v){
+		return a.negate();
+	}
 
 	private static Object reject(Object a, Object b, String symbol) throws IllegalArgumentException {
 		throw new IllegalArgumentException(String.format("`%s` 运算不支持 (%s,%s) 类型", symbol, a == null ? "null" : a.getClass().getName(), b == null ? "null" : b.getClass().getName()));

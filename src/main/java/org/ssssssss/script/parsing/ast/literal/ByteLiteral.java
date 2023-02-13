@@ -8,17 +8,12 @@ import org.ssssssss.script.parsing.ast.Literal;
 /**
  * byte常量
  */
-public class ByteLiteral extends Literal {
+public class ByteLiteral extends NumberLiteral {
 
 	private byte value;
 
 	public ByteLiteral(Span literal) {
 		super(literal);
-		try {
-			this.value = Byte.parseByte(literal.getText().substring(0, literal.getText().length() - 1).replace("_",""));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义byte变量值不合法", literal, e);
-		}
 	}
 
 	public ByteLiteral(Span span, Object value) {
@@ -28,6 +23,12 @@ public class ByteLiteral extends Literal {
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
+		try {
+			String text = getText();
+			this.value = Byte.parseByte(text.substring(0, text.length() - 1).replace("_",""));
+		} catch (NumberFormatException e) {
+			MagicScriptError.error("定义byte变量值不合法", getSpan(), e);
+		}
 		context.bipush(this.value).invoke(INVOKESTATIC, Byte.class, "valueOf", Byte.class, byte.class);
 	}
 }

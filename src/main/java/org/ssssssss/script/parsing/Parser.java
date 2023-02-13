@@ -617,7 +617,13 @@ public class Parser {
 
 	private Expression parseUnaryOperator(boolean expectRightCurly) {
 		if (stream.match(false, UNARY_OPERATORS)) {
-			return new UnaryOperation(stream.consume(), parseUnaryOperator(expectRightCurly));
+			Token operator = stream.consume();
+			Expression operand = parseUnaryOperator(expectRightCurly);
+			if (operator.getType() == TokenType.Minus && operand instanceof NumberLiteral) {
+				((NumberLiteral) operand).setNeg(true);
+				return operand;
+			}
+			return new UnaryOperation(operator, operand);
 		} else {
 			if (stream.match(LeftParantheses, false)) {    //(
 				Span openSpan = stream.expect(LeftParantheses).getSpan();

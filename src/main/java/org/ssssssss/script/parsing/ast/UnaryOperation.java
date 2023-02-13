@@ -96,9 +96,8 @@ public class UnaryOperation extends Expression {
 				throw new MagicScriptCompileException("此处不支持++/--操作");
 			case Negate:
 				compiler.visit(operand)
-						.visitInt(-1)
-						.asInteger()
-						.arithmetic("mul");
+						.insn(ACONST_NULL)
+						.arithmetic("neg");
 				break;
 			default:break;
 		}

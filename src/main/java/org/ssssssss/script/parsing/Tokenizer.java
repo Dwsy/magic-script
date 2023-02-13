@@ -272,7 +272,12 @@ public class Tokenizer {
 	}
 
 	private static LiteralToken autoNumberType(Span span, int radix) {
-		long value = Long.parseLong(span.getText().substring(2).replace("_",""), radix);
+		String text = span.getText();
+		// fix 0b 0B -0b -0B
+		if(text.length() == 2 && radix == 2) {
+			return new LiteralToken(TokenType.ByteLiteral, span, 0);
+		}
+		long value = Long.parseLong(text.substring(2).replace("_",""), radix);
 		if (value > Integer.MAX_VALUE || value < Integer.MIN_VALUE) {
 			return new LiteralToken(TokenType.LongLiteral, span, value);
 		} else if (value > Byte.MAX_VALUE || value < Byte.MIN_VALUE) {
