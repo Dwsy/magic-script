@@ -10,6 +10,7 @@ import org.ssssssss.script.reflection.JavaReflection;
 import org.ssssssss.script.runtime.RuntimeContext;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 public class IssuesTests extends BaseTest {
 
