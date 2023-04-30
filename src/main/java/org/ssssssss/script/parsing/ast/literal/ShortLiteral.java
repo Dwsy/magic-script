@@ -17,11 +17,13 @@ public class ShortLiteral extends NumberLiteral {
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
-		try {
-			String text = getText();
-			setValue(Short.parseShort(text.substring(0, text.length() - 1).replace("_","")));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义short变量值不合法", getSpan(), e);
+		if(this.value == null){
+			try {
+				String text = getText();
+				setValue(Short.parseShort(text.substring(0, text.length() - 1).replace("_","")));
+			} catch (NumberFormatException e) {
+				MagicScriptError.error("定义short变量值不合法", getSpan(), e);
+			}
 		}
 		context.ldc(value).invoke(INVOKESTATIC, Short.class, "valueOf", Short.class, short.class);
 	}

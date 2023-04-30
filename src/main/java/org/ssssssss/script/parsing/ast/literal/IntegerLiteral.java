@@ -20,10 +20,12 @@ public class IntegerLiteral extends NumberLiteral {
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
-		try {
-			this.value = Integer.parseInt(getText().replace("_",""));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义int变量值不合法", getSpan(), e);
+		if(this.value == null){
+			try {
+				this.value = Integer.parseInt(getText().replace("_",""));
+			} catch (NumberFormatException e) {
+				MagicScriptError.error("定义int变量值不合法", getSpan(), e);
+			}
 		}
 		context.visitInt((Integer) value)
 				.invoke(INVOKESTATIC, Integer.class, "valueOf", Integer.class, int.class);

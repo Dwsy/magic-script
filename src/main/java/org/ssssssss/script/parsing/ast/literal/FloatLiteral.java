@@ -16,10 +16,12 @@ public class FloatLiteral extends NumberLiteral {
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
-		try {
-			setValue(Float.parseFloat(getText().replace("_", "")));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义float变量值不合法", getSpan(), e);
+		if(this.value == null) {
+			try {
+				setValue(Float.parseFloat(getText().replace("_", "")));
+			} catch (NumberFormatException e) {
+				MagicScriptError.error("定义float变量值不合法", getSpan(), e);
+			}
 		}
 		context.ldc(value).invoke(INVOKESTATIC, Float.class, "valueOf", Float.class, float.class);
 	}

@@ -16,10 +16,12 @@ public class DoubleLiteral extends NumberLiteral {
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
-		try {
-			setValue(Double.parseDouble(getText().replace("_", "")));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义double变量值不合法", getSpan(), e);
+		if(this.value == null){
+			try {
+				setValue(Double.parseDouble(getText().replace("_", "")));
+			} catch (NumberFormatException e) {
+				MagicScriptError.error("定义double变量值不合法", getSpan(), e);
+			}
 		}
 		context.ldc(value).invoke(INVOKESTATIC, Double.class, "valueOf", Double.class, double.class);
 	}

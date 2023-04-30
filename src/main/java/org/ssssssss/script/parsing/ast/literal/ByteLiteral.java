@@ -10,7 +10,7 @@ import org.ssssssss.script.parsing.ast.Literal;
  */
 public class ByteLiteral extends NumberLiteral {
 
-	private byte value;
+	private Byte value;
 
 	public ByteLiteral(Span literal) {
 		super(literal);
@@ -18,16 +18,18 @@ public class ByteLiteral extends NumberLiteral {
 
 	public ByteLiteral(Span span, Object value) {
 		super(span, value);
-		this.value = ((Number) value).byteValue();
+		this.value = (Byte) value;
 	}
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
-		try {
-			String text = getText();
-			this.value = Byte.parseByte(text.substring(0, text.length() - 1).replace("_",""));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义byte变量值不合法", getSpan(), e);
+		if(this.value == null){
+			try {
+				String text = getText();
+				this.value = Byte.parseByte(text.substring(0, text.length() - 1).replace("_",""));
+			} catch (NumberFormatException e) {
+				MagicScriptError.error("定义byte变量值不合法", getSpan(), e);
+			}
 		}
 		context.bipush(this.value).invoke(INVOKESTATIC, Byte.class, "valueOf", Byte.class, byte.class);
 	}

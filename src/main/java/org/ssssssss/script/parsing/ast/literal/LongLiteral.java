@@ -15,17 +15,18 @@ public class LongLiteral extends NumberLiteral {
 	}
 
 	public LongLiteral(Span span, Object value) {
-		super(span);
-		this.value = value;
+		super(span, value);
 	}
 
 	@Override
 	public void compile(MagicScriptCompiler context) {
-		try {
-			String text = getText();
-			this.value = Long.parseLong(text.substring(0, text.length() - 1).replace("_", ""));
-		} catch (NumberFormatException e) {
-			MagicScriptError.error("定义long变量值不合法", getSpan(), e);
+		if(this.value == null){
+			try {
+				String text = getText();
+				this.value = Long.parseLong(text.substring(0, text.length() - 1).replace("_", ""));
+			} catch (NumberFormatException e) {
+				MagicScriptError.error("定义long变量值不合法", getSpan(), e);
+			}
 		}
 		context.ldc(value).invoke(INVOKESTATIC, Long.class, "valueOf", Long.class, long.class);
 	}
