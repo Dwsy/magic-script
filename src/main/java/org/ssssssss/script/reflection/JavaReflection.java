@@ -623,9 +623,6 @@ public class JavaReflection {
 		if(invoker != null){
 			methods.put(signature, invoker);
 		}
-		if(invoker != null){
-			methods.put(signature, invoker);
-		}
 		return invoker;
 	}
 
