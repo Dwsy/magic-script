@@ -118,7 +118,7 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 
 	public static Set<ScriptClass> getScriptClass(String className) {
 		try {
-			return new LinkedHashSet<>(getScriptClass(Class.forName(className)));
+			return new LinkedHashSet<>(getScriptClass(MagicResourceLoader.forName(className)));
 		} catch (ClassNotFoundException e) {
 			return Collections.emptySet();
 		}
