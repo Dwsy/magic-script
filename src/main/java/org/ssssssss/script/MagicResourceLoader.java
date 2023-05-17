@@ -123,6 +123,16 @@ public class MagicResourceLoader {
 	}
 
 	/**
+	 * 通过类全名获取类
+	 *
+	 * @param className 类全限定名
+	 */
+	public static Class<?> forName(String className) throws ClassNotFoundException{
+		Object obj = classLoader.apply(className);
+		return obj instanceof Class ? (Class<?>)obj : obj.getClass();
+	}
+
+	/**
 	 * 获取可用的模块列表
 	 */
 	public static Set<String> getModuleNames() {
