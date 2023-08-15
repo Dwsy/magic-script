@@ -107,17 +107,19 @@ public class ObjectConvertExtension {
 	 */
 	@Comment("将对象转为Date类型,支持String、10位、13位时间戳")
 	public static Date asDate(Object val,
-							  @Comment(name = "format", value = "日期格式，如yyyy-MM-dd HH:mm:ss") String format) {
+							  @Comment(name = "format", value = "日期格式，如yyyy-MM-dd HH:mm:ss") String... formats) {
 		if (val == null) {
 			return null;
 		}
 		if (val instanceof String) {
-			try {
-				return new SimpleDateFormat(format).parse(val.toString());
-			} catch (ParseException e) {
-				long longVal = asLong(val, -1);
-				if (longVal > 0) {
-					return asDate(longVal, format);
+			for (String format : formats) {
+				try {
+					return new SimpleDateFormat(format).parse(val.toString());
+				} catch (ParseException e) {
+					long longVal = asLong(val, -1);
+					if (longVal > 0) {
+						return asDate(longVal, format);
+					}
 				}
 			}
 		} else if (val instanceof Date) {
