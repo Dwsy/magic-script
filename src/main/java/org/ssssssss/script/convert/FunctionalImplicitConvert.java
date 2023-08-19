@@ -45,6 +45,8 @@ public class FunctionalImplicitConvert implements ClassImplicitConvert {
 			}
 			if ("toString".equalsIgnoreCase(method.getName())) {
 				return "Proxy(" + source + "," + target + ")";
+			}else if ("hashCode".equals(method.getName()) || "equals".equals(method.getName())) {
+				return method.invoke(source,args);
 			}
 			return null;
 		});
