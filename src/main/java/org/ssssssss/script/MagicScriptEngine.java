@@ -107,7 +107,7 @@ public class MagicScriptEngine extends AbstractScriptEngine implements ScriptEng
 			scriptClass.addMethod(method);
 			String methodName = method.getName();
 			if (method.getParameters().isEmpty() && ((methodName.startsWith("get") && methodName.length() > 3) || (methodName.startsWith("is") && methodName.length() > 2))) {
-				String attributeName = method.getName().substring(3);
+				String attributeName = method.getName().substring(methodName.startsWith("get") ? 3 : 2);
 				attributeName = attributeName.substring(0, 1).toLowerCase() + attributeName.substring(1);
 				if (!"class".equalsIgnoreCase(attributeName)) {
 					scriptClass.addAttribute(new ScriptAttribute(method.getReturnType(), attributeName));
