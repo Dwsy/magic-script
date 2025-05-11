@@ -179,4 +179,9 @@ public class IssuesTests extends BaseTest {
 	public void i6egal(){
 		Assert.assertEquals("{byteMax1=127, byteMax2=127, byteMax3=128, byteMax4=-128, byteMin1=-127, byteMin2=-128, byteMin3=-128, byteMin4=-128, byteMin5=-129, byteMin6=127, byteMin7=2147483521, byteZero1=0, byteZero2=0, byteZero3=0, byteZero4=0, byteZero5=0, shortMax1=32767, shortMax2=32767, shortMax3=32768, shortMin1=-32767, shortMin2=-32768, shortMin3=-32768, shortMin4=-32768, shortMin5=-32769, shortMin6=32767, shortMin7=2, shortMin8=-2147450881, shortZero1=0, shortZero2=0, shortZero3=0, shortZero4=0, intMax1=2147483647, intMax2=2147483647, intMax3=-2147483648, intMin1=-2147483647, intMin2=-2147483648, intMin3=-2147483648, intMin5=2147483647, intMin6=-2147483648}", Objects.toString(execute("issues/I6EGAL.ms")));
 	}
+
+	@Test
+	public void i9nlxj(){
+		Assert.assertEquals("{1,2,3}", Objects.toString(execute("issues/I9NLXJ.ms")));
+	}
 }

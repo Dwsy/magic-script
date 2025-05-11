@@ -821,7 +821,7 @@ public class Parser {
 
 	private Expression parseAccessOrCallOrLiteral(boolean expectRightCurly) {
 		Expression expression = null;
-		if (expectRightCurly && stream.match("}", false)) {
+		if (expectRightCurly && stream.match(RightCurly, false)) {
 			return null;
 		} else if (stream.match(Spread, false)) {
 			expression = parseSpreadAccess();
