@@ -345,12 +345,12 @@ public class Parser {
 		Token opening = stream.expect("try");
 		push();
 		List<VariableDefine> tryResources = new ArrayList<>();
- 		if (stream.match("(", true)) {
-			if (stream.match(")", false)) {
+ 		if (stream.match(LeftParantheses, true)) {
+			if (stream.match(RightParantheses, false)) {
 				// 空的 try-with-resource
 			} else {
-				while (!stream.match(")", false)) {
-					if (stream.match(";", true)) {
+				while (!stream.match(RightParantheses, false)) {
+					if (stream.match(Semicolon, true)) {
 						continue;
 					}
 					VariableDefine result = null;
@@ -373,7 +373,7 @@ public class Parser {
 					tryResources.add(result);
 				}
 			}
-			stream.expect(")");
+			stream.expect(RightParantheses);
 		}
 		List<Node> tryBlocks = parseFunctionBody();
 		pop();
@@ -382,10 +382,10 @@ public class Parser {
 		VarIndex exceptionVarNode = null;
 		if (stream.match("catch", true)) {
 			push();
-			if (stream.match("(", true)) {
+			if (stream.match(LeftParantheses, true)) {
 				exceptionVarNode = add(stream.expect(Identifier).getText());
 				defines.add(exceptionVarNode.getName());
-				stream.expect(")");
+				stream.expect(RightParantheses);
 			}
 			catchBlocks.addAll(parseFunctionBody());
 			pop();
@@ -399,9 +399,9 @@ public class Parser {
 	}
 
 	private List<Node> parseFunctionBody() {
-		stream.expect("{");
+		stream.expect(LeftCurly);
 		List<Node> blocks = new ArrayList<>();
-		while (stream.hasMore() && !stream.match("}", false)) {
+		while (stream.hasMore() && !stream.match(RightCurly, false)) {
 			Node node = parseStatement(true);
 			if (node != null) {
 				validateNode(node);
@@ -488,7 +488,7 @@ public class Parser {
 
 	private ForStatement parseForStatement() {
 		Span openingFor = stream.expect("for").getSpan();
-		stream.expect("(");
+		stream.expect(LeftParantheses);
 		push();
 		Span index = null;
 		Span value = stream.expect(Identifier).getSpan();
@@ -507,7 +507,7 @@ public class Parser {
 		VarIndex valueNode = forceAdd(value.getText());
 		stream.expect("in");
 		Expression mapOrArray = parseExpression();
-		stream.expect(")");
+		stream.expect(RightParantheses);
 		List<Node> body = parseFunctionBody();
 		VarIndex anonymous = forceAdd(ANONYMOUS_VARIABLE);
 		pop();
@@ -518,7 +518,7 @@ public class Parser {
 		if (!stream.hasMore()) {
 			MagicScriptError.error("Did not find closing }.", stream.prev().getSpan());
 		}
-		return stream.expect("}").getSpan();
+		return stream.expect(RightCurly).getSpan();
 	}
 
 	private Node parseIfStatement() {
@@ -554,7 +554,7 @@ public class Parser {
 
 	private Node parseReturn() {
 		Span returnSpan = stream.expect("return").getSpan();
-		if (stream.match(false, ";", "}")) {
+		if (stream.match(false, Semicolon, RightCurly)) {
 			return new Return(returnSpan, null);
 		}
 		Expression returnValue = parseExpression();
@@ -620,7 +620,7 @@ public class Parser {
 			Token operator = stream.consume();
 			Expression operand = parseUnaryOperator(expectRightCurly);
 			if (operator.getType() == TokenType.Minus && operand instanceof NumberLiteral) {
-				((NumberLiteral) operand).setNeg(true);
+				((NumberLiteral) operand).useNeg();
 				return operand;
 			}
 			return new UnaryOperation(operator, operand);
@@ -683,7 +683,7 @@ public class Parser {
 		} catch (Exception e) {
 			stream.resetIndex(index);
 			if (stream.match(LeftCurly, true)) {
-				while (stream.hasMore() && !stream.match(false, "}")) {
+				while (stream.hasMore() && !stream.match(false, RightCurly)) {
 					Node node = parseStatement(true);
 					validateNode(node);
 					childNodes.add(node);
@@ -894,7 +894,7 @@ public class Parser {
 
 		List<Expression> keys = new ArrayList<>();
 		List<Expression> values = new ArrayList<>();
-		while (stream.hasMore() && !stream.match("}", false)) {
+		while (stream.hasMore() && !stream.match(RightCurly, false)) {
 			Expression key;
 			if (stream.hasPrev()) {
 				Token prev = stream.getPrev();
@@ -926,14 +926,14 @@ public class Parser {
 					values.add(key);
 				}
 			} else {
-				stream.expect(":");
+				stream.expect(Colon);
 				values.add(parseExpression());
-				if (!stream.match("}", false)) {
+				if (!stream.match(RightCurly, false)) {
 					stream.expect(Comma);
 				}
 			}
 		}
-		Span closeCurly = stream.expect("}").getSpan();
+		Span closeCurly = stream.expect(RightCurly).getSpan();
 		return new MapLiteral(addSpan(openCurly, closeCurly), keys, values);
 	}
 

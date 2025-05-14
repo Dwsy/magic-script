@@ -184,4 +184,9 @@ public class IssuesTests extends BaseTest {
 	public void i9nlxj(){
 		Assert.assertEquals("{1,2,3}", Objects.toString(execute("issues/I9NLXJ.ms")));
 	}
+
+	@Test
+	public void iaccdt(){
+		Assert.assertEquals(123123,execute("issues/IACCDT.ms"));
+	}
 }

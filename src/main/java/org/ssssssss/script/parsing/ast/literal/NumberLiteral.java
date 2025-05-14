@@ -19,7 +19,7 @@ public class NumberLiteral extends Literal {
 		return (neg ? "-" : "") + getSpan().getText();
 	}
 
-	public void setNeg(boolean neg) {
-		this.neg = neg;
+	public void useNeg() {
+		this.neg = !this.neg;
 	}
 }
